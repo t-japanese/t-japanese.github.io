@@ -287,7 +287,11 @@ function render() {
     setRoute(state.user ? "practice" : "profile");
     return;
   }
-  document.querySelector("#page-label").textContent = state.route === "profile" && !state.user ? "Đăng nhập" : labels[state.route];
+  // Study pages show the Japanese subtitle in the topbar instead of a duplicated in-page heading
+  const pageEm = { practice: "練習", grammar: "文法", kanji: "漢字" }[state.route];
+  const pageLabel = document.querySelector("#page-label");
+  if (state.route === "profile" && !state.user) pageLabel.textContent = "Đăng nhập";
+  else pageLabel.innerHTML = `${escapeHtml(labels[state.route])}${pageEm ? ` <em lang="ja">${pageEm}</em>` : ""}`;
   document.querySelectorAll("[data-nav]").forEach((item) => item.classList.toggle("active", item.dataset.nav === state.route));
   updateUserChrome();
   if (state.route === "practice") view.innerHTML = renderPractice();
@@ -356,10 +360,10 @@ function renderPractice() {
   if (!cards.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
-    return `<section class="page-intro compact-intro"><h1>Flashcards <em>練習</em></h1></section>${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? "Đăng nhập để luyện tập" : accessPending ? "Chưa được cấp quyền học" : "Chưa có thẻ ghi nhớ"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm thẻ từ/cụm từ và nghĩa trong phần quản trị bài học."}</p></div>`;
+    return `${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? "Đăng nhập để luyện tập" : accessPending ? "Chưa được cấp quyền học" : "Chưa có thẻ ghi nhớ"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm thẻ từ/cụm từ và nghĩa trong phần quản trị bài học."}</p></div>`;
   }
   if (!state.practiceQueue.length) {
-    return `<section class="page-intro compact-intro"><h1>Flashcards <em>練習</em></h1></section>${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button></section>`;
+    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button></section>`;
   }
   const cardById = new Map(cards.map((card) => [card.id, card]));
   const card = cardById.get(state.practiceQueue[0]);
@@ -372,8 +376,7 @@ function renderPractice() {
     ? `<ruby><span lang="ja">${escapeHtml(card.front)}</span><rt lang="ja">${escapeHtml(card.reading)}</rt></ruby>`
     : `<span lang="ja">${escapeHtml(card.front)}</span>`;
   const speakButton = `<button type="button" class="flashcard-speak" data-action="speak-card" aria-label="Phát âm từ tiếng Nhật" title="Phát âm">🔊</button>`;
-  return `<section class="page-intro compact-intro"><h1>Flashcards <em>練習</em></h1></section>
-    <section class="practice-wrap">${lessonSelector}<div class="practice-topline">
+  return `<section class="practice-wrap">${lessonSelector}<div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${notKnown}</i>Chưa thuộc</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${known}" aria-label="Tiến độ lượt học"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
@@ -464,16 +467,15 @@ function renderGrammarDetail(point) {
 function renderGrammar() {
   const points = grammarPoints();
   const lessonSelector = renderGrammarLessonSelector();
-  const header = `<section class="page-intro compact-intro"><h1>Ngữ pháp <em>文法</em></h1></section>`;
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
-    return `${header}${lessonSelector}<div class="empty-state"><span>文</span><strong>${guest ? "Đăng nhập để học ngữ pháp" : accessPending ? "Chưa được cấp quyền học" : "Chưa có ngữ pháp"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm ngữ pháp trong phần quản trị."}</p></div>`;
+    return `${lessonSelector}<div class="empty-state"><span>文</span><strong>${guest ? "Đăng nhập để học ngữ pháp" : accessPending ? "Chưa được cấp quyền học" : "Chưa có ngữ pháp"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm ngữ pháp trong phần quản trị."}</p></div>`;
   }
   if (state.grammarStudyMode) {
     syncGrammarDeck(points);
     if (!state.grammarQueue.length) {
-      return `${header}${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.grammarQueue[0]);
@@ -482,7 +484,7 @@ function renderGrammar() {
     const progressPercent = points.length ? Math.round((known / points.length) * 100) : 0;
     const pattern = String(point.pattern || point.title || "").trim();
     const meaning = String(point.meaning || "").trim() || String(point.title || "").trim();
-    return `${header}${lessonSelector}
+    return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>Chưa thuộc</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="Tiến độ luyện thẻ ngữ pháp"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
@@ -522,7 +524,7 @@ function renderGrammar() {
       ${isOpen ? renderGrammarDetail(point) : ""}
     </article>`;
   }).join("");
-  return `${header}${lessonSelector}
+  return `${lessonSelector}
     <section class="grammar-wrap">
       <div class="grammar-toolbar"><button class="button button-primary" data-action="grammar-enter-study">🎴 Luyện thẻ</button><span class="grammar-count">${points.length} mẫu câu</span></div>
       <div class="grammar-list">${list}</div>
@@ -551,16 +553,15 @@ function renderKanjiDetail(point) {
 function renderKanji() {
   const points = kanjiPoints();
   const lessonSelector = renderKanjiLessonSelector();
-  const header = `<section class="page-intro compact-intro"><h1>Kanji <em>漢字</em></h1></section>`;
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
-    return `${header}${lessonSelector}<div class="empty-state"><span>漢</span><strong>${guest ? "Đăng nhập để học kanji" : accessPending ? "Chưa được cấp quyền học" : "Chưa có kanji"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm kanji trong phần quản trị."}</p></div>`;
+    return `${lessonSelector}<div class="empty-state"><span>漢</span><strong>${guest ? "Đăng nhập để học kanji" : accessPending ? "Chưa được cấp quyền học" : "Chưa có kanji"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm kanji trong phần quản trị."}</p></div>`;
   }
   if (state.kanjiStudyMode) {
     syncKanjiDeck(points);
     if (!state.kanjiQueue.length) {
-      return `${header}${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${points.length} kanji. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${points.length} kanji. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.kanjiQueue[0]);
@@ -570,7 +571,7 @@ function renderKanji() {
     const kanji = String(point.kanji || "").trim();
     const meaning = String(point.meaning || "").trim();
     const hanViet = String(point.hanViet || "").trim();
-    return `${header}${lessonSelector}
+    return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>Chưa thuộc</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="Tiến độ luyện thẻ kanji"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
@@ -611,7 +612,7 @@ function renderKanji() {
       ${isOpen ? renderKanjiDetail(point) : ""}
     </article>`;
   }).join("");
-  return `${header}${lessonSelector}
+  return `${lessonSelector}
     <section class="grammar-wrap">
       <div class="grammar-toolbar"><button class="button button-primary" data-action="kanji-enter-study">🎴 Luyện thẻ</button><span class="grammar-count">${points.length} kanji</span></div>
       <div class="grammar-list">${list}</div>

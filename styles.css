@@ -129,6 +129,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .topbar { height: 76px; flex: 0 0 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .breadcrumb { display: flex; align-items: center; gap: 10px; color: var(--quiet); font-size: 11px; }
 .breadcrumb strong { color: var(--text); font-weight: 500; }
+.breadcrumb strong em { margin-left: 6px; color: var(--accent); font-family: "Noto Sans JP", sans-serif; font-size: .85em; font-style: normal; font-weight: 400; }
 .crumb-separator { color: var(--border-strong); }
 .topbar-actions { display: flex; align-items: center; gap: 17px; }
 .today-label { color: var(--muted); font-size: 11px; }
