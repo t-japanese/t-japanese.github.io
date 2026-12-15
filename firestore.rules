@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // users/{uid}: email + role (admin | student) + preferences
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      // Self-signup: users can only create their own account with the default "student" role
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'student';
+      // Users can update their own preferences but CANNOT change their own role; admins can update everything
+      allow update: if (isSignedIn() && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // students/{uid}: student profile (displayName, status, maxLevel)
+    match /students/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      // Students can update their own displayName/lastActiveAt but CANNOT change their own status/maxLevel
+      allow update: if (isSignedIn() && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'maxLevel']))
+        || isAdmin();
+      allow delete: if isAdmin();
+
+      // Learning sessions (flashcard study time)
+      match /learningSessions/{sessionId} {
+        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        allow create, update: if isSignedIn() && request.auth.uid == uid;
+        allow delete: if false;
+      }
+
+      // Lesson progress
+      match /progress/{lessonId} {
+        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        allow create, update, delete: if isSignedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // lessons: readable by any signed-in user; writable by admins only
+    match /lessons/{lessonId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // grammar: readable by any signed-in user; writable by admins only
+    match /grammar/{grammarId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // kanji: readable by any signed-in user; writable by admins only
+    match /kanji/{kanjiId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
