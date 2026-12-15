@@ -620,7 +620,7 @@ function renderKanji() {
 
 function renderDictionary() {
   const resultRows = state.dictionaryResults.length
-    ? state.dictionaryResults.map((item) => `<article class="dictionary-card"><div class="dictionary-word"><strong lang="ja">${escapeHtml(item.japanese || "—")}</strong><span lang="ja">${escapeHtml(item.reading || "")}</span></div><div class="dictionary-meaning">${(item.senses || []).slice(0, 2).map((sense) => `${sense.vietnamese_definitions?.length ? `<p class="meaning-vietnamese" lang="vi">${escapeHtml(sense.vietnamese_definitions.join("; "))}</p>` : ""}${sense.english_definitions?.length ? `<small class="meaning-english" lang="en">${escapeHtml(sense.english_definitions.join("; "))}</small>` : ""}`).join("")}</div></article>`).join("")
+    ? state.dictionaryResults.map((item) => `<article class="dictionary-card"><div class="dictionary-word"><div class="dictionary-word-text"><strong lang="ja">${escapeHtml(item.japanese || "—")}</strong><span lang="ja">${escapeHtml(item.reading || "")}</span></div><button type="button" class="dictionary-speak" data-action="dictionary-speak" data-text="${escapeHtml(item.reading || item.japanese || "")}" aria-label="Đọc từ tiếng Nhật" title="Phát âm">🔊</button></div><div class="dictionary-meaning">${(item.senses || []).slice(0, 2).map((sense) => `${sense.vietnamese_definitions?.length ? `<p class="meaning-vietnamese" lang="vi">${escapeHtml(sense.vietnamese_definitions.join("; "))}</p>` : ""}${sense.english_definitions?.length ? `<small class="meaning-english" lang="en">${escapeHtml(sense.english_definitions.join("; "))}</small>` : ""}`).join("")}</div></article>`).join("")
     : `<div class="dictionary-empty"><span class="dictionary-mark">辞</span><strong>${state.dictionaryQuery ? "Không tìm thấy kết quả" : "Bạn muốn tra từ nào?"}</strong><p>${state.dictionaryQuery ? "Thử từ khóa khác nhé." : "Tìm bằng tiếng Nhật, romaji hoặc tiếng Việt."}</p></div>`;
   const appResultRows = state.dictionaryAppResults.map((lesson) => `<article class="dictionary-card dictionary-app-card"><span class="dictionary-word"><strong>${escapeHtml(lesson.title)}</strong><span>${escapeHtml(lesson.level || "")} · ${escapeHtml(lesson.japanese || "")}</span></span><span class="dictionary-meaning"><span>${escapeHtml(lesson.description || "")}</span></span></article>`).join("");
   const showAppResults = state.dictionaryAppSearchActive || state.dictionarySource === "n4";
@@ -2453,6 +2453,13 @@ document.addEventListener("click", async (event) => {
   if (target.dataset.action === "kanji-speak-card") {
     event.stopPropagation();
     speakKanjiCard();
+    return;
+  }
+  if (target.dataset.action === "dictionary-speak") {
+    event.stopPropagation();
+    speakJapaneseText(target.dataset.text || "");
+    target.classList.add("is-speaking");
+    window.setTimeout(() => target.classList.remove("is-speaking"), 1200);
     return;
   }
   if (target.id === "flashcard") {
