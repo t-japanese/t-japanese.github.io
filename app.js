@@ -40,11 +40,15 @@ const state = {
   practiceKnown: [],
   practiceDeckSignature: "",
   practiceOriginalQueue: [],
-  practiceLessonId: "all",
+  practiceLevel: "N5",
+  practiceSelectedLessons: [],
+  practiceMultiSelect: false,
   practiceShuffled: false,
   practiceRevealed: false,
   grammarLessons: [],
-  grammarLessonId: "all",
+  grammarLevel: "N5",
+  grammarSelectedNumbers: [],
+  grammarMultiSelect: false,
   grammarStudyMode: false,
   grammarOpenId: null,
   grammarEditId: null,
@@ -55,7 +59,9 @@ const state = {
   grammarShuffled: false,
   grammarRevealed: false,
   kanjiLessons: [],
-  kanjiLessonId: "all",
+  kanjiLevel: "N5",
+  kanjiSelectedNumbers: [],
+  kanjiMultiSelect: false,
   kanjiStudyMode: false,
   kanjiOpenId: null,
   kanjiEditId: null,
@@ -114,13 +120,28 @@ const lessonPracticeCards = (lesson) => {
 const practiceLessonOptions = () => accessibleLessons()
   .filter((lesson) => lesson.published !== false && lessonPracticeCards(lesson).length)
   .sort((left, right) => (left.order || 0) - (right.order || 0));
-const selectedPracticeLessonId = () => practiceLessonOptions().some((lesson) => lesson.id === state.practiceLessonId)
-  ? state.practiceLessonId
-  : "all";
+// Lesson picker: chọn cấp độ trước, sau đó chọn bài (đơn / nhiều / theo dải). Không chọn gì = học cả cấp độ.
+const pickerFields = {
+  practice: { level: "practiceLevel", selected: "practiceSelectedLessons", multi: "practiceMultiSelect", signature: "practiceDeckSignature" },
+  grammar: { level: "grammarLevel", selected: "grammarSelectedNumbers", multi: "grammarMultiSelect", signature: "grammarDeckSignature" },
+  kanji: { level: "kanjiLevel", selected: "kanjiSelectedNumbers", multi: "kanjiMultiSelect", signature: "kanjiDeckSignature" }
+};
+const practiceLevels = () => {
+  const levels = [...new Set(practiceLessonOptions().map((lesson) => lesson.level || "N5"))];
+  return levelOrder.filter((level) => levels.includes(level));
+};
+const selectedPracticeLevel = () => practiceLevels().includes(state.practiceLevel) ? state.practiceLevel : practiceLevels()[0] || "N5";
+const practiceLessonsForLevel = (level) => practiceLessonOptions().filter((lesson) => (lesson.level || "N5") === level);
+const practicePickerLessons = () => practiceLessonsForLevel(selectedPracticeLevel())
+  .map((lesson, index) => ({ key: lesson.id, number: lesson.order || index + 1, label: lesson.title || "Bài học", title: lesson.title }));
+const selectedPracticeLessonKeys = () => {
+  const validKeys = new Set(practicePickerLessons().map((lesson) => lesson.key));
+  return state.practiceSelectedLessons.filter((key) => validKeys.has(key));
+};
 const practiceFlashcards = () => {
-  const selectedLessonId = selectedPracticeLessonId();
-  return accessibleLessons()
-    .filter((lesson) => lesson.published !== false && (selectedLessonId === "all" || lesson.id === selectedLessonId))
+  const selected = new Set(selectedPracticeLessonKeys());
+  return practiceLessonsForLevel(selectedPracticeLevel())
+    .filter((lesson) => !selected.size || selected.has(lesson.id))
     .flatMap(lessonPracticeCards);
 };
 // Grammar helpers: deterministic doc id per (lesson, order) keeps imports idempotent
@@ -130,14 +151,23 @@ const accessibleGrammar = () => {
   if (!state.user || !studentAccessReady()) return [];
   return state.grammarLessons.filter((item) => item.published !== false);
 };
-const grammarLessonNumbers = () => [...new Set(accessibleGrammar().map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
-const selectedGrammarLessonId = () => {
-  const selected = String(state.grammarLessonId);
-  return grammarLessonNumbers().includes(Number(selected)) ? selected : "all";
+// Data ngữ pháp chưa có field level — mặc định N5; khi thêm level vào JSON sẽ tự lọc theo cấp độ
+const grammarItemLevel = (item) => item.level || "N5";
+const grammarLevels = () => {
+  const levels = [...new Set(accessibleGrammar().map(grammarItemLevel))];
+  return levelOrder.filter((level) => levels.includes(level));
+};
+const selectedGrammarLevel = () => grammarLevels().includes(state.grammarLevel) ? state.grammarLevel : grammarLevels()[0] || "N5";
+const grammarLessonNumbers = (level = selectedGrammarLevel()) => [...new Set(accessibleGrammar().filter((item) => grammarItemLevel(item) === level).map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
+const grammarPickerLessons = () => grammarLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: `Bài ${number}` }));
+const selectedGrammarNumbers = () => {
+  const valid = new Set(grammarLessonNumbers());
+  return state.grammarSelectedNumbers.map(Number).filter((number) => valid.has(number));
 };
 const grammarPoints = () => {
-  const selected = selectedGrammarLessonId();
-  return accessibleGrammar().filter((item) => selected === "all" || Number(item.lessonNumber) === Number(selected));
+  const selected = new Set(selectedGrammarNumbers());
+  const level = selectedGrammarLevel();
+  return accessibleGrammar().filter((item) => grammarItemLevel(item) === level && (!selected.size || selected.has(Number(item.lessonNumber) || 0)));
 };
 // Kanji helpers: deterministic doc id per (lesson, order) keeps imports idempotent
 const kanjiDocId = (lessonNumber, order) => `bai-${String(lessonNumber).padStart(2, "0")}-${String(order).padStart(2, "0")}`;
@@ -146,14 +176,23 @@ const accessibleKanji = () => {
   if (!state.user || !studentAccessReady()) return [];
   return state.kanjiLessons.filter((item) => item.published !== false);
 };
-const kanjiLessonNumbers = () => [...new Set(accessibleKanji().map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
-const selectedKanjiLessonId = () => {
-  const selected = String(state.kanjiLessonId);
-  return kanjiLessonNumbers().includes(Number(selected)) ? selected : "all";
+// Data kanji chưa có field level — mặc định N5; khi thêm level vào JSON sẽ tự lọc theo cấp độ
+const kanjiItemLevel = (item) => item.level || "N5";
+const kanjiLevels = () => {
+  const levels = [...new Set(accessibleKanji().map(kanjiItemLevel))];
+  return levelOrder.filter((level) => levels.includes(level));
+};
+const selectedKanjiLevel = () => kanjiLevels().includes(state.kanjiLevel) ? state.kanjiLevel : kanjiLevels()[0] || "N5";
+const kanjiLessonNumbers = (level = selectedKanjiLevel()) => [...new Set(accessibleKanji().filter((item) => kanjiItemLevel(item) === level).map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
+const kanjiPickerLessons = () => kanjiLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: `Bài ${number}` }));
+const selectedKanjiNumbers = () => {
+  const valid = new Set(kanjiLessonNumbers());
+  return state.kanjiSelectedNumbers.map(Number).filter((number) => valid.has(number));
 };
 const kanjiPoints = () => {
-  const selected = selectedKanjiLessonId();
-  return accessibleKanji().filter((item) => selected === "all" || Number(item.lessonNumber) === Number(selected));
+  const selected = new Set(selectedKanjiNumbers());
+  const level = selectedKanjiLevel();
+  return accessibleKanji().filter((item) => kanjiItemLevel(item) === level && (!selected.size || selected.has(Number(item.lessonNumber) || 0)));
 };
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -345,11 +384,41 @@ function syncKanjiDeck(points) {
   state.kanjiRevealed = false;
 }
 
+function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiSelect, ariaLabel }) {
+  const selectedSet = new Set(selectedKeys);
+  const levelChips = levels.map((item) => `<button type="button" class="lesson-chip lesson-chip-level${item === level ? " is-selected" : ""}" data-action="${page}-level" data-level="${item}" aria-pressed="${item === level}">${item}</button>`).join("");
+  const numbers = lessons.map((lesson) => lesson.number);
+  const minNumber = Math.min(...numbers);
+  const maxNumber = Math.max(...numbers);
+  const lessonChips = lessons.map((lesson) => {
+    const isSelected = selectedSet.has(lesson.key);
+    const name = lesson.title || `Bài ${lesson.number}`;
+    return `<button type="button" class="lesson-chip lesson-chip-lesson${isSelected ? " is-selected" : ""}" data-action="${page}-lesson" data-lesson="${escapeHtml(lesson.key)}" aria-pressed="${isSelected}" aria-label="${escapeHtml(name)}" title="${escapeHtml(name)}"><i>${lesson.number}</i>${lesson.label ? `<span>${escapeHtml(lesson.label)}</span>` : ""}</button>`;
+  }).join("");
+  const clearChip = selectedKeys.length ? `<button type="button" class="lesson-chip lesson-chip-clear" data-action="${page}-clear" aria-label="Bỏ chọn hết" title="Bỏ chọn hết (học cả cấp độ)">✕</button>` : "";
+  return `<div class="lesson-picker">
+    <div class="lesson-picker-bar">
+      <span class="lesson-picker-caption">Cấp độ</span>${levelChips}
+      <span class="lesson-picker-sep" aria-hidden="true"></span>
+      <button type="button" class="lesson-chip lesson-chip-mode${multiSelect ? " is-selected" : ""}" data-action="${page}-multi" aria-pressed="${multiSelect}">⬚ Chọn nhiều</button>
+      <span class="lesson-range"><input type="number" inputmode="numeric" id="${page}-range-from" min="${minNumber}" max="${maxNumber}" placeholder="Từ bài" aria-label="Từ bài số"><span class="lesson-range-arrow" aria-hidden="true">→</span><input type="number" inputmode="numeric" id="${page}-range-to" min="${minNumber}" max="${maxNumber}" placeholder="Đến bài" aria-label="Đến bài số"><button type="button" class="lesson-chip lesson-chip-apply" data-action="${page}-range">Áp dụng</button></span>
+    </div>
+    <div class="lesson-picker-chips" role="group" aria-label="${escapeHtml(ariaLabel)}">${lessonChips}${clearChip}</div>
+  </div>`;
+}
+
 function renderPracticeLessonSelector() {
-  const options = practiceLessonOptions();
-  if (!options.length) return "";
-  const selectedLessonId = selectedPracticeLessonId();
-  return `<div class="practice-lesson-filter"><label for="practice-lesson-select">Chọn bài học</label><select id="practice-lesson-select" aria-label="Chọn bài học để luyện tập"><option value="all" ${selectedLessonId === "all" ? "selected" : ""}>Tất cả bài học</option>${options.map((lesson) => `<option value="${escapeHtml(lesson.id)}" ${selectedLessonId === lesson.id ? "selected" : ""}>${escapeHtml(`${lesson.level ? `${lesson.level} · ` : ""}${lesson.title || "Bài học"}`)}</option>`).join("")}</select></div>`;
+  const levels = practiceLevels();
+  const lessons = practicePickerLessons();
+  if (!levels.length || !lessons.length) return "";
+  return renderLessonPicker("practice", {
+    levels,
+    level: selectedPracticeLevel(),
+    lessons,
+    selectedKeys: selectedPracticeLessonKeys(),
+    multiSelect: state.practiceMultiSelect,
+    ariaLabel: "Chọn bài học để luyện tập"
+  });
 }
 
 function renderPractice() {
@@ -445,10 +514,17 @@ function speakPracticeCard() {
 }
 
 function renderGrammarLessonSelector() {
-  const numbers = grammarLessonNumbers();
-  if (!numbers.length) return "";
-  const selected = selectedGrammarLessonId();
-  return `<div class="practice-lesson-filter"><label for="grammar-lesson-select">Chọn bài học</label><select id="grammar-lesson-select" aria-label="Chọn bài ngữ pháp"><option value="all" ${selected === "all" ? "selected" : ""}>Tất cả bài học</option>${numbers.map((number) => `<option value="${number}" ${selected === String(number) ? "selected" : ""}>Bài ${number}</option>`).join("")}</select></div>`;
+  const levels = grammarLevels();
+  const lessons = grammarPickerLessons();
+  if (!levels.length || !lessons.length) return "";
+  return renderLessonPicker("grammar", {
+    levels,
+    level: selectedGrammarLevel(),
+    lessons,
+    selectedKeys: selectedGrammarNumbers().map(String),
+    multiSelect: state.grammarMultiSelect,
+    ariaLabel: "Chọn bài ngữ pháp"
+  });
 }
 
 function renderGrammarDetail(point) {
@@ -532,10 +608,56 @@ function renderGrammar() {
 }
 
 function renderKanjiLessonSelector() {
-  const numbers = kanjiLessonNumbers();
-  if (!numbers.length) return "";
-  const selected = selectedKanjiLessonId();
-  return `<div class="practice-lesson-filter"><label for="kanji-lesson-select">Chọn bài học</label><select id="kanji-lesson-select" aria-label="Chọn bài kanji"><option value="all" ${selected === "all" ? "selected" : ""}>Tất cả bài học</option>${numbers.map((number) => `<option value="${number}" ${selected === String(number) ? "selected" : ""}>Bài ${number}</option>`).join("")}</select></div>`;
+  const levels = kanjiLevels();
+  const lessons = kanjiPickerLessons();
+  if (!levels.length || !lessons.length) return "";
+  return renderLessonPicker("kanji", {
+    levels,
+    level: selectedKanjiLevel(),
+    lessons,
+    selectedKeys: selectedKanjiNumbers().map(String),
+    multiSelect: state.kanjiMultiSelect,
+    ariaLabel: "Chọn bài kanji"
+  });
+}
+
+function handleLessonPickerAction(page, verb, target) {
+  const fields = pickerFields[page];
+  if (verb === "level") {
+    state[fields.level] = target.dataset.level || "";
+    state[fields.selected] = [];
+  } else if (verb === "multi") {
+    state[fields.multi] = !state[fields.multi];
+  } else if (verb === "lesson") {
+    const key = target.dataset.lesson || "";
+    const current = state[fields.selected];
+    state[fields.selected] = state[fields.multi]
+      ? (current.includes(key) ? current.filter((item) => item !== key) : [...current, key])
+      : (current.length === 1 && current[0] === key ? [] : [key]);
+  } else if (verb === "clear") {
+    state[fields.selected] = [];
+  } else if (verb === "range") {
+    applyLessonRange(page);
+    return;
+  }
+  state[fields.signature] = "";
+  if (page === "grammar") state.grammarOpenId = null;
+  if (page === "kanji") state.kanjiOpenId = null;
+  render();
+}
+
+function applyLessonRange(page) {
+  const fields = pickerFields[page];
+  const lessons = page === "practice" ? practicePickerLessons() : page === "grammar" ? grammarPickerLessons() : kanjiPickerLessons();
+  const from = Number(document.querySelector(`#${page}-range-from`)?.value);
+  const to = Number(document.querySelector(`#${page}-range-to`)?.value);
+  if (!lessons.length || !Number.isFinite(from) || !Number.isFinite(to)) return;
+  const keys = lessons.filter((lesson) => lesson.number >= Math.min(from, to) && lesson.number <= Math.max(from, to)).map((lesson) => lesson.key);
+  state[fields.selected] = [...new Set([...state[fields.selected], ...keys])];
+  state[fields.signature] = "";
+  if (page === "grammar") state.grammarOpenId = null;
+  if (page === "kanji") state.kanjiOpenId = null;
+  render();
 }
 
 function renderKanjiDetail(point) {
@@ -1583,11 +1705,15 @@ function updateLearningSessionResult(known) {
 
 async function ensurePracticeLearningSession(cards) {
   if (!cards.length || !state.user || hasManagementAccess() || !studentAccessReady()) return;
-  const selectedLessonId = selectedPracticeLessonId();
-  const lesson = practiceLessonOptions().find((item) => item.id === selectedLessonId);
-  const title = selectedLessonId === "all" ? "Tất cả bài học" : lesson?.title || "Bài học";
+  const lessons = practicePickerLessons();
+  const selectedSet = new Set(selectedPracticeLessonKeys());
+  const chosen = lessons.filter((lesson) => selectedSet.has(lesson.key));
+  const level = selectedPracticeLevel();
+  const numberList = chosen.map((lesson) => lesson.number).join(", ");
+  const lessonId = chosen.length === 1 ? chosen[0].key : chosen.length ? `multi:${level}:${chosen.map((lesson) => lesson.number).join(",")}` : `all:${level}`;
+  const title = chosen.length === 1 ? chosen[0].title : chosen.length ? (numberList.length <= 40 ? `Bài ${numberList}` : "Nhiều bài học") : "Tất cả bài học";
   try {
-    await startLearningSession("flashcard", selectedLessonId, title, cards.length);
+    await startLearningSession("flashcard", lessonId, title, cards.length);
   } catch (error) {
     console.error("Could not start flashcard learning session.", error);
     showToast("Không thể ghi nhận thời gian luyện thẻ. Hãy thử lại.", "error");
@@ -2371,6 +2497,11 @@ document.addEventListener("click", async (event) => {
   const target = event.target.closest("[data-action], [data-admin-tab], #flashcard, #grammar-flashcard, #kanji-flashcard, #theme-button, #profile-shortcut, #signout-button");
   if (!target) return;
   if (target.dataset.nav) return;
+  const pickerMatch = typeof target.dataset.action === "string" ? target.dataset.action.match(/^(practice|grammar|kanji)-(level|multi|lesson|clear|range)$/) : null;
+  if (pickerMatch) {
+    handleLessonPickerAction(pickerMatch[1], pickerMatch[2], target);
+    return;
+  }
   if (target.dataset.adminTab) {
     state.adminTab = target.dataset.adminTab;
     state.editId = null;
@@ -2782,33 +2913,20 @@ document.addEventListener("change", (event) => {
     void importLessonFlashcards(event.target);
     return;
   }
-  if (event.target.id === "practice-lesson-select") {
-    state.practiceLessonId = event.target.value;
-    state.practiceDeckSignature = "";
-    render();
-    return;
-  }
-  if (event.target.id === "grammar-lesson-select") {
-    state.grammarLessonId = event.target.value;
-    state.grammarOpenId = null;
-    state.grammarDeckSignature = "";
-    render();
-    return;
-  }
   if (event.target.matches("[data-grammar-json-file]")) {
     void importGrammarFiles(event.target);
-    return;
-  }
-  if (event.target.id === "kanji-lesson-select") {
-    state.kanjiLessonId = event.target.value;
-    state.kanjiOpenId = null;
-    state.kanjiDeckSignature = "";
-    render();
     return;
   }
   if (event.target.matches("[data-kanji-json-file]")) {
     void importKanjiFiles(event.target);
     return;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.matches(".lesson-range input")) {
+    event.preventDefault();
+    applyLessonRange(event.target.id.split("-")[0]);
   }
 });
 

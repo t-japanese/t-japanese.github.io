@@ -222,9 +222,25 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .page-intro.compact-intro h1 { margin-bottom: 0; font-size: clamp(21px, 2.4vw, 27px); }
 .page-intro.compact-intro h1 em { margin-left: 5px; font-size: .8em; }
 .practice-wrap { width: min(100%, 900px); margin: 0 auto; }
-.practice-lesson-filter { width: min(100%, 420px); display: grid; gap: 5px; margin: 0 0 12px; }
-.practice-lesson-filter label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .7px; }
-.practice-lesson-filter select { width: 100%; min-height: 42px; padding: 8px 34px 8px 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 12px; }
+.lesson-picker { display: grid; gap: 7px; margin: 0 0 12px; }
+.lesson-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lesson-picker-caption { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.lesson-picker-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 3px; }
+.lesson-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 11px; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.lesson-chip:hover { border-color: var(--accent); }
+.lesson-chip.is-selected { background: var(--accent-dark); border-color: var(--accent); }
+.lesson-chip-lesson i { font-style: normal; min-width: 14px; text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lesson-chip-lesson.is-selected i { color: var(--accent); }
+.lesson-chip-lesson span { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-chip-clear { padding: 4px 9px; color: var(--red); }
+.lesson-chip-clear:hover { border-color: var(--red); }
+.lesson-range { display: inline-flex; align-items: center; gap: 5px; }
+.lesson-range input { width: 72px; min-height: 30px; padding: 4px 9px; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface); color: var(--text); font-size: 12px; }
+.lesson-range input::placeholder { color: var(--quiet); }
+.lesson-range input::-webkit-outer-spin-button, .lesson-range input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.lesson-range input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.lesson-range-arrow { color: var(--quiet); font-size: 11px; }
+.lesson-picker-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .practice-topline { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
 .practice-progress { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .practice-progress-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #7c6bff)); transition: width .35s ease; }
