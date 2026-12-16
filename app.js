@@ -19,6 +19,7 @@ const state = {
   adminRequested: false,
   preferenceWriteQueue: Promise.resolve(),
   textScale: 1,
+  kanjiReadingSide: "front",
   user: null,
   isAdmin: false,
   lessons: [],
@@ -237,6 +238,10 @@ function adjustTextScale(change) {
 }
 
 function applyStoredPreferences(preferences) {
+  if (preferences?.kanjiReadingSide === "front" || preferences?.kanjiReadingSide === "back") {
+    state.kanjiReadingSide = preferences.kanjiReadingSide;
+    localStorage.setItem("haru-kanji-reading-side", preferences.kanjiReadingSide);
+  }
   const textScale = Number(preferences?.textScale);
   if (!themeOrder.includes(preferences?.theme) || !Number.isFinite(textScale) || textScale < 0.8 || textScale > 1.3) return false;
   document.documentElement.dataset.theme = preferences.theme;
@@ -256,7 +261,8 @@ async function savePreferencesToAccount() {
     theme: themeOrder.includes(document.documentElement.dataset.theme)
       ? document.documentElement.dataset.theme
       : "dark",
-    textScale: state.textScale
+    textScale: state.textScale,
+    kanjiReadingSide: state.kanjiReadingSide === "back" ? "back" : "front"
   };
   const previousWrite = state.preferenceWriteQueue;
   const currentWrite = previousWrite.catch(() => {}).then(() =>
@@ -483,7 +489,9 @@ function renderPractice() {
   const known = state.practiceKnown.length;
   const notKnown = cards.length - known;
   const progressPercent = cards.length ? Math.round((known / cards.length) * 100) : 0;
-  const front = card.reading
+  // Cài đặt "Cách đọc Kanji": mặt trước (ruby trên kanji) hoặc mặt sau (cùng nghĩa tiếng Việt)
+  const readingOnBack = state.kanjiReadingSide === "back" && Boolean(card.reading);
+  const front = card.reading && !readingOnBack
     ? `<ruby><span lang="ja">${escapeHtml(card.front)}</span><rt lang="ja">${escapeHtml(card.reading)}</rt></ruby>`
     : `<span lang="ja">${escapeHtml(card.front)}</span>`;
   const speakButton = `<button type="button" class="flashcard-speak" data-action="speak-card" aria-label="Phát âm từ tiếng Nhật" title="Phát âm">🔊</button>`;
@@ -497,7 +505,7 @@ function renderPractice() {
         <button class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" aria-label="Lật thẻ để xem mặt sau" aria-pressed="${state.practiceRevealed}">
           <span class="flashcard-inner">
             <span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>
-            <span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong><small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>
+            <span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
@@ -821,6 +829,7 @@ function renderSettings() {
     <section class="settings-panel">
       <div class="settings-row"><div><strong>Giao diện</strong><small>Hiện tại: ${themeNames[currentTheme]}</small></div><div class="theme-options" role="radiogroup" aria-label="Chọn giao diện">${themeOrder.map((theme) => `<button type="button" class="theme-option theme-${theme} ${currentTheme === theme ? "selected" : ""}" data-action="set-theme" data-theme="${theme}" role="radio" aria-checked="${currentTheme === theme}" aria-label="${themeNames[theme]}"><span></span>${themeNames[theme]}</button>`).join("")}</div></div>
       <div class="settings-row"><div><strong>Cỡ chữ</strong><small>Hiện tại: ${Math.round(state.textScale * 100)}%</small></div><div class="text-size-controls" role="group" aria-label="Điều chỉnh cỡ chữ"><button class="text-size-button" data-action="text-smaller" aria-label="Giảm cỡ chữ">A−</button><button class="text-size-button" data-action="text-larger" aria-label="Tăng cỡ chữ">A+</button></div></div>
+      <div class="settings-row"><div><strong>Cách đọc Kanji</strong><small>Hiện tại: ${state.kanjiReadingSide === "back" ? "Mặt sau" : "Mặt trước"} · Áp dụng cho từ có kanji; từ không có kanji vẫn hiện cách đọc ở mặt trước</small></div><div class="reading-side-options" role="radiogroup" aria-label="Vị trí hiển thị cách đọc">${[["front", "Mặt trước"], ["back", "Mặt sau"]].map(([side, sideLabel]) => `<button type="button" class="reading-side-option${state.kanjiReadingSide === side ? " selected" : ""}" data-action="set-kanji-reading-side" data-side="${side}" role="radio" aria-checked="${state.kanjiReadingSide === side}">${sideLabel}</button>`).join("")}</div></div>
     </section>`;
 }
 
@@ -2703,6 +2712,13 @@ document.addEventListener("click", async (event) => {
       if (state.route === "settings") render();
       await savePreferencesToAccount();
       break;
+    case "set-kanji-reading-side": {
+      state.kanjiReadingSide = target.dataset.side === "back" ? "back" : "front";
+      localStorage.setItem("haru-kanji-reading-side", state.kanjiReadingSide);
+      if (state.route === "settings") render();
+      await savePreferencesToAccount();
+      break;
+    }
     case "practice-skip":
       animatePracticeResult("not-known");
       break;
@@ -3125,6 +3141,7 @@ window.addEventListener("pagehide", () => {
 document.documentElement.dataset.theme = themeOrder.includes(localStorage.getItem("haru-theme"))
   ? localStorage.getItem("haru-theme")
   : "dark";
+if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadingSide = "back";
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 render();
 initializeFirebase();
