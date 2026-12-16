@@ -71,6 +71,8 @@ const state = {
   kanjiOriginalQueue: [],
   kanjiShuffled: false,
   kanjiRevealed: false,
+  lessonPickerOpen: null,
+  lessonPickerSearch: "",
   learningSession: null,
   learningSessionQueue: Promise.resolve(),
   learningSessionInterval: null,
@@ -384,26 +386,66 @@ function syncKanjiDeck(points) {
   state.kanjiRevealed = false;
 }
 
+const lessonPickerSummary = (lessons, selectedKeys) => {
+  if (!selectedKeys.length) return "Tất cả bài";
+  if (selectedKeys.length === 1) {
+    const lesson = lessons.find((item) => item.key === selectedKeys[0]);
+    if (lesson?.title) return lesson.title.length > 30 ? `${lesson.title.slice(0, 29)}…` : lesson.title;
+  }
+  const byKey = new Map(lessons.map((lesson) => [lesson.key, lesson.number]));
+  const numbers = selectedKeys.map((key) => byKey.get(key)).filter((number) => Number.isFinite(number)).sort((left, right) => left - right);
+  if (!numbers.length) return "Tất cả bài";
+  const runs = [];
+  let start = numbers[0];
+  let prev = numbers[0];
+  for (const number of numbers.slice(1)) {
+    if (number === prev + 1) {
+      prev = number;
+      continue;
+    }
+    runs.push(start === prev ? `${start}` : `${start}–${prev}`);
+    start = prev = number;
+  }
+  runs.push(start === prev ? `${start}` : `${start}–${prev}`);
+  const text = `Bài ${runs.join(", ")}`;
+  return text.length > 34 ? `Bài ${numbers[0]}–${numbers[numbers.length - 1]}…` : text;
+};
+
 function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiSelect, ariaLabel }) {
   const selectedSet = new Set(selectedKeys);
-  const levelChips = levels.map((item) => `<button type="button" class="lesson-chip lesson-chip-level${item === level ? " is-selected" : ""}" data-action="${page}-level" data-level="${item}" aria-pressed="${item === level}">${item}</button>`).join("");
+  const summary = lessonPickerSummary(lessons, selectedKeys);
+  const trigger = `<button type="button" class="lesson-picker-trigger" data-action="${page}-picker-open" aria-haspopup="dialog" aria-expanded="${state.lessonPickerOpen === page}"><span aria-hidden="true">📖</span><strong>${escapeHtml(level)}</strong><span aria-hidden="true">·</span><span>${escapeHtml(summary)}</span><span class="lesson-picker-caret" aria-hidden="true">▾</span></button>`;
+  if (state.lessonPickerOpen !== page) return `<div class="lesson-picker">${trigger}</div>`;
+  const query = state.lessonPickerSearch.trim().toLocaleLowerCase();
+  const visibleLessons = query
+    ? lessons.filter((lesson) => String(lesson.number).includes(query) || (lesson.title || `Bài ${lesson.number}`).toLocaleLowerCase().includes(query))
+    : lessons;
   const numbers = lessons.map((lesson) => lesson.number);
   const minNumber = Math.min(...numbers);
   const maxNumber = Math.max(...numbers);
-  const lessonChips = lessons.map((lesson) => {
+  const levelChips = levels.map((item) => `<button type="button" class="lesson-chip lesson-chip-level${item === level ? " is-selected" : ""}" data-action="${page}-level" data-level="${item}" aria-pressed="${item === level}">${item}</button>`).join("");
+  const lessonChips = visibleLessons.length ? visibleLessons.map((lesson) => {
     const isSelected = selectedSet.has(lesson.key);
     const name = lesson.title || `Bài ${lesson.number}`;
     return `<button type="button" class="lesson-chip lesson-chip-lesson${isSelected ? " is-selected" : ""}" data-action="${page}-lesson" data-lesson="${escapeHtml(lesson.key)}" aria-pressed="${isSelected}" aria-label="${escapeHtml(name)}" title="${escapeHtml(name)}"><i>${lesson.number}</i>${lesson.label ? `<span>${escapeHtml(lesson.label)}</span>` : ""}</button>`;
-  }).join("");
+  }).join("") : `<p class="lesson-picker-empty">Không tìm thấy bài nào</p>`;
   const clearChip = selectedKeys.length ? `<button type="button" class="lesson-chip lesson-chip-clear" data-action="${page}-clear" aria-label="Bỏ chọn hết" title="Bỏ chọn hết (học cả cấp độ)">✕</button>` : "";
   return `<div class="lesson-picker">
-    <div class="lesson-picker-bar">
-      <span class="lesson-picker-caption">Cấp độ</span>${levelChips}
-      <span class="lesson-picker-sep" aria-hidden="true"></span>
-      <button type="button" class="lesson-chip lesson-chip-mode${multiSelect ? " is-selected" : ""}" data-action="${page}-multi" aria-pressed="${multiSelect}">⬚ Chọn nhiều</button>
-      <span class="lesson-range"><input type="number" inputmode="numeric" id="${page}-range-from" min="${minNumber}" max="${maxNumber}" placeholder="Từ bài" aria-label="Từ bài số"><span class="lesson-range-arrow" aria-hidden="true">→</span><input type="number" inputmode="numeric" id="${page}-range-to" min="${minNumber}" max="${maxNumber}" placeholder="Đến bài" aria-label="Đến bài số"><button type="button" class="lesson-chip lesson-chip-apply" data-action="${page}-range">Áp dụng</button></span>
+    ${trigger}
+    <div class="lesson-modal" data-action="${page}-picker-backdrop">
+      <div class="lesson-modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(ariaLabel)}" data-action="${page}-picker-card">
+        <header class="lesson-modal-head"><strong>Chọn bài học</strong><button type="button" class="lesson-modal-close" data-action="${page}-picker-close" aria-label="Đóng">✕</button></header>
+        <div class="lesson-picker-bar">
+          <span class="lesson-picker-caption">Cấp độ</span>${levelChips}
+          <span class="lesson-picker-sep" aria-hidden="true"></span>
+          <button type="button" class="lesson-chip lesson-chip-mode${multiSelect ? " is-selected" : ""}" data-action="${page}-multi" aria-pressed="${multiSelect}">Chọn nhiều</button>
+          <span class="lesson-range"><input type="number" inputmode="numeric" id="${page}-range-from" min="${minNumber}" max="${maxNumber}" placeholder="Từ bài" aria-label="Từ bài số"><span class="lesson-range-arrow" aria-hidden="true">→</span><input type="number" inputmode="numeric" id="${page}-range-to" min="${minNumber}" max="${maxNumber}" placeholder="Đến bài" aria-label="Đến bài số"><button type="button" class="lesson-chip lesson-chip-apply" data-action="${page}-range">Áp dụng</button></span>
+        </div>
+        <input type="search" id="${page}-lesson-search" class="lesson-search" placeholder="🔍 Tìm bài..." value="${escapeHtml(state.lessonPickerSearch)}" aria-label="Tìm bài học">
+        <div class="lesson-picker-chips" role="group" aria-label="${escapeHtml(ariaLabel)}">${lessonChips}${clearChip}</div>
+        <footer class="lesson-modal-foot"><span class="lesson-picker-count">${selectedKeys.length ? `${selectedKeys.length} bài đã chọn` : "Chưa chọn bài — học cả cấp độ"}</span><button type="button" class="button button-primary" data-action="${page}-picker-close">Xong</button></footer>
+      </div>
     </div>
-    <div class="lesson-picker-chips" role="group" aria-label="${escapeHtml(ariaLabel)}">${lessonChips}${clearChip}</div>
   </div>`;
 }
 
@@ -623,6 +665,18 @@ function renderKanjiLessonSelector() {
 
 function handleLessonPickerAction(page, verb, target) {
   const fields = pickerFields[page];
+  if (verb === "picker-open") {
+    state.lessonPickerOpen = page;
+    state.lessonPickerSearch = "";
+    render();
+    return;
+  }
+  if (verb === "picker-close" || verb === "picker-backdrop") {
+    state.lessonPickerOpen = null;
+    render();
+    return;
+  }
+  if (verb === "picker-card") return;
   if (verb === "level") {
     state[fields.level] = target.dataset.level || "";
     state[fields.selected] = [];
@@ -2497,7 +2551,7 @@ document.addEventListener("click", async (event) => {
   const target = event.target.closest("[data-action], [data-admin-tab], #flashcard, #grammar-flashcard, #kanji-flashcard, #theme-button, #profile-shortcut, #signout-button");
   if (!target) return;
   if (target.dataset.nav) return;
-  const pickerMatch = typeof target.dataset.action === "string" ? target.dataset.action.match(/^(practice|grammar|kanji)-(level|multi|lesson|clear|range)$/) : null;
+  const pickerMatch = typeof target.dataset.action === "string" ? target.dataset.action.match(/^(practice|grammar|kanji)-(level|multi|lesson|clear|range|picker-open|picker-close|picker-backdrop|picker-card)$/) : null;
   if (pickerMatch) {
     handleLessonPickerAction(pickerMatch[1], pickerMatch[2], target);
     return;
@@ -2906,6 +2960,14 @@ document.addEventListener("input", (event) => {
     nextInput.focus();
     nextInput.setSelectionRange(cursor, cursor);
   }
+  if (event.target.classList.contains("lesson-search")) {
+    state.lessonPickerSearch = event.target.value;
+    const cursor = event.target.selectionStart;
+    render();
+    const nextInput = document.querySelector(`#${state.lessonPickerOpen}-lesson-search`);
+    nextInput?.focus();
+    nextInput?.setSelectionRange(cursor, cursor);
+  }
 });
 
 document.addEventListener("change", (event) => {
@@ -2927,6 +2989,10 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target.matches(".lesson-range input")) {
     event.preventDefault();
     applyLessonRange(event.target.id.split("-")[0]);
+  }
+  if (event.key === "Escape" && state.lessonPickerOpen) {
+    state.lessonPickerOpen = null;
+    render();
   }
 });
 

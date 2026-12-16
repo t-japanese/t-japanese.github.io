@@ -222,7 +222,22 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .page-intro.compact-intro h1 { margin-bottom: 0; font-size: clamp(21px, 2.4vw, 27px); }
 .page-intro.compact-intro h1 em { margin-left: 5px; font-size: .8em; }
 .practice-wrap { width: min(100%, 900px); margin: 0 auto; }
-.lesson-picker { display: grid; gap: 7px; margin: 0 0 12px; }
+.lesson-picker { margin: 0 0 12px; }
+.lesson-picker-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 14px; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s ease; }
+.lesson-picker-trigger:hover { border-color: var(--accent); }
+.lesson-picker-trigger strong { color: var(--accent); }
+.lesson-picker-trigger > span:last-of-type { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-picker-caret { color: var(--muted); font-size: 10px; }
+.lesson-modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
+.lesson-modal-card { width: min(100%, 560px); max-height: min(82vh, 660px); display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.lesson-modal-head { display: flex; align-items: center; justify-content: space-between; }
+.lesson-modal-head strong { font-size: 14px; }
+.lesson-modal-close { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border-strong); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; }
+.lesson-modal-close:hover { color: var(--text); border-color: var(--accent); }
+.lesson-search { min-height: 34px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface-2); color: var(--text); font-size: 12px; }
+.lesson-picker-empty { margin: 0; color: var(--quiet); font-size: 12px; }
+.lesson-modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lesson-picker-count { color: var(--muted); font-size: 11px; }
 .lesson-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lesson-picker-caption { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
 .lesson-picker-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 3px; }
@@ -240,7 +255,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .lesson-range input::-webkit-outer-spin-button, .lesson-range input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .lesson-range input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .lesson-range-arrow { color: var(--quiet); font-size: 11px; }
-.lesson-picker-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lesson-picker-chips { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow-y: auto; padding: 2px; }
 .practice-topline { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
 .practice-progress { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .practice-progress-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #7c6bff)); transition: width .35s ease; }
