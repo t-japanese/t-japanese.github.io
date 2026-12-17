@@ -105,7 +105,8 @@ const accessibleLessons = () => {
   if (hasManagementAccess()) return state.lessons;
   if (!state.user) return [];
   const levels = allowedLevels(state.studentProfile?.maxLevel);
-  return state.lessons.filter((lesson) => lesson.published !== false && levels.includes(lesson.level));
+  // Fallback N4 khớp default của form soạn bài — bài cũ thiếu field level không bị ẩn
+  return state.lessons.filter((lesson) => lesson.published !== false && levels.includes(lesson.level || "N4"));
 };
 // Stable progress keys: level prefix keeps "known" marks valid if lesson numbering changes later
 const knownLevelPrefix = (level) => String(level || "N5").trim().toLowerCase() || "n5";
@@ -154,6 +155,15 @@ const practiceFlashcards = () => {
 };
 // Grammar helpers: deterministic doc id per (lesson, order) keeps imports idempotent
 const grammarDocId = (lessonNumber, order) => `bai-${String(lessonNumber).padStart(2, "0")}-${String(order).padStart(2, "0")}`;
+// Số bài không trùng giữa các cấp (giống kanji): N5=1..25, N4=26..50, N3=51..68, N2=69..92, N1=93..154
+const levelFromLessonNumber = (lessonNumber) => {
+  const n = Number(lessonNumber) || 0;
+  if (n <= 25) return "N5";
+  if (n <= 50) return "N4";
+  if (n <= 68) return "N3";
+  if (n <= 92) return "N2";
+  return "N1";
+};
 const accessibleGrammar = () => {
   if (hasManagementAccess()) return state.grammarLessons;
   if (!state.user || !studentAccessReady()) return [];
@@ -953,7 +963,7 @@ function renderAdminGrammar() {
   return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách ngữ pháp</strong><small>${state.grammarLessons.length} mẫu câu · ${groups.length} bài</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
   <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa mẫu câu" : "Tạo mẫu câu mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-grammar">Hủy sửa</button>` : ""}</div>
   <form id="grammar-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="99" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 1"></label><label>Thứ tự *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}"></label></div>
+    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 1 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
     <label>Tiêu đề *<input name="title" required maxlength="200" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: N1 LÀ N2"></label>
     <label>Mẫu câu (tiếng Nhật)<input name="pattern" maxlength="300" value="${escapeHtml(current?.pattern || "")}" placeholder="Ví dụ: N1はN2です。"></label>
     <label>Nghĩa tiếng Việt<textarea name="meaning" rows="2" maxlength="1000" placeholder="N1 là N2">${escapeHtml(current?.meaning || "")}</textarea></label>
@@ -1021,6 +1031,7 @@ async function saveGrammar(form) {
   const point = {
     lessonNumber,
     order,
+    level: String(formData.get("level") || "N5").trim(),
     title: String(formData.get("title") || "").trim(),
     pattern: String(formData.get("pattern") || "").trim(),
     meaning: String(formData.get("meaning") || "").trim(),
@@ -1112,6 +1123,7 @@ async function importGrammarFiles(input) {
           batch.set(doc(state.db, "grammar", grammarDocId(lessonNumber, order)), {
             lessonNumber,
             order,
+            level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : levelFromLessonNumber(lessonNumber),
             title: title.slice(0, 200),
             pattern: typeof entry.pattern === "string" ? entry.pattern.trim().slice(0, 300) : "",
             meaning: typeof entry.meaning === "string" ? entry.meaning.trim().slice(0, 1000) : "",
@@ -1169,7 +1181,7 @@ function renderAdminKanji() {
   return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách kanji</strong><small>${state.kanjiLessons.length} kanji · ${groups.length} bài</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
   <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa kanji" : "Tạo kanji mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-kanji">Hủy sửa</button>` : ""}</div>
   <form id="kanji-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="99" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 7"></label><label>Thứ tự *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}"></label></div>
+    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 7 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
     <div class="form-grid"><label>Chữ Kanji *<input name="kanji" required maxlength="10" lang="ja" value="${escapeHtml(current?.kanji || "")}" placeholder="例: 会"></label><label>Hán Việt<input name="hanViet" maxlength="50" value="${escapeHtml(current?.hanViet || "")}" placeholder="HỘI"></label></div>
     <label>Nghĩa tiếng Việt<textarea name="meaning" rows="2" maxlength="1000" placeholder="Gặp gỡ, Hội họp">${escapeHtml(current?.meaning || "")}</textarea></label>
     <div class="form-grid"><label>Âm Kun<input name="kunReading" maxlength="200" lang="ja" value="${escapeHtml(current?.kunReading || "")}" placeholder="あ・う"></label><label>Âm On<input name="onReading" maxlength="200" lang="ja" value="${escapeHtml(current?.onReading || "")}" placeholder="カイ、エ"></label></div>
@@ -1212,6 +1224,7 @@ async function saveKanji(form) {
   const point = {
     lessonNumber,
     order,
+    level: String(formData.get("level") || "N5").trim(),
     kanji: String(formData.get("kanji") || "").trim(),
     hanViet: String(formData.get("hanViet") || "").trim(),
     meaning: String(formData.get("meaning") || "").trim(),
@@ -1301,6 +1314,7 @@ async function importKanjiFiles(input) {
           batch.set(doc(state.db, "kanji", kanjiDocId(lessonNumber, order)), {
             lessonNumber,
             order,
+            level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : levelFromLessonNumber(lessonNumber),
             kanji: kanji.slice(0, 10),
             hanViet: typeof entry.hanViet === "string" ? entry.hanViet.trim().slice(0, 50) : "",
             meaning: typeof entry.meaning === "string" ? entry.meaning.trim().slice(0, 1000) : "",
@@ -1354,6 +1368,20 @@ function renderAdminStudents() {
       return `<div class="student-learning-session"><span><strong>${escapeHtml(session.lessonTitle || "Bài học")}</strong><small>${modeLabel} · ${statusLabel} · ${escapeHtml(formatDate(session.startedAt))}</small><small>${escapeHtml(formatLearningDuration(session.durationSeconds))}${cardProgress}</small></span></div>`;
     }).join("")
     : `<div class="empty-state compact-empty"><strong>Chưa có thời gian học</strong><p>Thời gian sẽ xuất hiện khi học viên luyện flashcard.</p></div>`;
+  // Bài hoàn thành = có ít nhất 1 phiên flashcard completed; sắp xếp theo lần hoàn thành gần nhất
+  const selectedSessions = selected?.learningSessions || [];
+  const learningSessionsByLesson = new Map();
+  selectedSessions.forEach((session) => {
+    if (session.mode !== "flashcard" || !session.completed || !session.lessonId) return;
+    const existing = learningSessionsByLesson.get(session.lessonId);
+    if (!existing || timestampValue(session.endedAt || session.startedAt) > timestampValue(existing.endedAt || existing.startedAt)) {
+      learningSessionsByLesson.set(session.lessonId, session);
+    }
+  });
+  const completedLessons = [...learningSessionsByLesson.keys()]
+    .map((lessonId) => state.lessons.find((lesson) => lesson.id === lessonId))
+    .filter(Boolean)
+    .sort((a, b) => timestampValue(learningSessionsByLesson.get(b.id)?.endedAt) - timestampValue(learningSessionsByLesson.get(a.id)?.endedAt));
   const studentLevelControl = selected && (state.isAdmin
     ? `<form class="student-level-form" id="student-level-form" data-student-id="${escapeHtml(selected.id)}">
         <label>Cấp độ tối đa được học<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>Chọn cấp độ...</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>N5 · Chỉ N5</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>N4 · N5 + N4</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>N3 · N5 + N4 + N3</option><option value="N2" ${selected.maxLevel === "N2" ? "selected" : ""}>N2 · N5 + N4 + N3 + N2</option><option value="N1" ${selected.maxLevel === "N1" ? "selected" : ""}>N1 · N5 + N4 + N3 + N2 + N1</option></select></label>
@@ -1379,10 +1407,10 @@ function renderAdminStudents() {
       <div class="student-detail-summary"><span class="student-avatar large">${escapeHtml((selected.displayName || selected.email || "H").slice(0, 1).toLocaleUpperCase())}</span><div><strong>${escapeHtml(selected.displayName || "Học viên")}</strong><small>${escapeHtml(selected.email || "")}</small><small>Hoạt động gần nhất: ${escapeHtml(formatDate(selected.lastActiveAt))}</small></div></div>
       <div class="student-detail-metrics"><span><strong>${selected.completedCount}</strong>Bài hoàn thành</span><span><strong>${selected.progressPercent}%</strong>Tiến độ</span><span><strong>${escapeHtml(formatLearningDuration(selected.learningTimeSeconds))}</strong>Thời gian học</span><span><strong>${escapeHtml(studentStatusLabel(selected.status))}</strong>Trạng thái</span></div>
       ${studentLevelControl}
-      <div class="student-progress-list">${selected.progress.length ? selected.progress.slice().sort((a, b) => timestampValue(b.completedAt) - timestampValue(a.completedAt)).map((item) => {
-        const lessonId = item.lessonId || item.id;
-        return `<div class="student-completion"><span class="completed-check">✓</span><span><strong>${escapeHtml(item.lessonTitle || state.lessons.find((lesson) => lesson.id === lessonId)?.title || "Bài học")}</strong><small>Hoàn thành ${escapeHtml(formatDate(item.completedAt))}</small></span></div>`;
-      }).join("") : `<div class="empty-state compact-empty"><strong>Chưa hoàn thành bài học</strong><p>Tiến độ sẽ xuất hiện khi học viên hoàn thành bài.</p></div>`}</div>
+      <div class="student-progress-list">${completedLessons.length ? completedLessons.map((lesson) => {
+        const lastSession = learningSessionsByLesson.get(lesson.id);
+        return `<div class="student-completion"><span class="completed-check">✓</span><span><strong>${escapeHtml(lesson.title || "Bài học")}</strong><small>Hoàn thành lần cuối ${escapeHtml(formatDate(lastSession?.endedAt || lastSession?.startedAt))}</small></span></div>`;
+      }).join("") : `<div class="empty-state compact-empty"><strong>Chưa hoàn thành bài học</strong><p>Tiến độ sẽ xuất hiện khi học viên hoàn thành lượt luyện flashcard.</p></div>`}</div>
       <section class="student-learning-sessions"><div class="admin-panel-heading"><div><strong>Thời gian học</strong><small>${selected.learningSessionCount || 0} phiên · chỉ tính khi trang đang được xem</small></div></div>${learningSessionRows}</section>
     ` : `<div class="student-detail-empty"><span>進</span><strong>Chọn học viên để xem tiến độ</strong><p>Chi tiết bài đã hoàn thành sẽ hiển thị tại đây.</p></div>`}</section></div>`;
 }
@@ -1884,8 +1912,11 @@ function syncLearningSessionElapsed(persist = false) {
     session.elapsedSeconds += Math.max(0, (now - session.lastTickAt) / 1000);
   }
   session.lastTickAt = now;
-  if (!persist || session.elapsedSeconds < session.nextPersistAt) return;
+  // Persist cả khi không đến chu kỳ 15s nếu đã trả thẻ (đếm thay đổi) — giữ realtime
+  // vừa đủ mà vẫn gộp nhiều thẻ vào 1 lần ghi duy nhất giữa phiên
+  if (!persist || (session.elapsedSeconds < session.nextPersistAt && session.persistedCards === session.completedCards)) return;
   session.nextPersistAt = session.elapsedSeconds + 15;
+  session.persistedCards = session.completedCards;
   const durationSeconds = Math.round(session.elapsedSeconds);
   queueLearningSessionOperation(() => state.firestore.updateDoc(session.ref, {
     durationSeconds,
@@ -1960,6 +1991,7 @@ function startLearningSession(mode, lessonId, lessonTitle, cardCount = null) {
       elapsedSeconds: 0,
       completedCards: 0,
       knownCards: 0,
+      persistedCards: 0,
       nextPersistAt: 15,
       lastTickAt: performance.now(),
       active: learningPageIsActive()
@@ -1971,17 +2003,10 @@ function startLearningSession(mode, lessonId, lessonTitle, cardCount = null) {
 function updateLearningSessionResult(known) {
   const session = state.learningSession;
   if (!session || session.mode !== "flashcard") return;
+  // Chỉ cập nhật bộ đếm trong bộ nhớ — persist theo chu kỳ 15s (syncLearningSessionElapsed)
+  // và lúc kết thúc phiên (finishLearningSessionNow) để tiết kiệm quota ghi
   session.completedCards += 1;
   if (known) session.knownCards += 1;
-  const completedCards = session.completedCards;
-  const knownCards = session.knownCards;
-  queueLearningSessionOperation(() => state.firestore.updateDoc(session.ref, {
-    completedCards,
-    knownCards
-  })).catch((error) => {
-    console.error("Could not save flashcard progress.", error);
-    showToast("Không thể lưu kết quả thẻ ghi nhớ. Hãy thử lại sau.", "error");
-  });
 }
 
 async function ensurePracticeLearningSession(cards) {
@@ -2012,31 +2037,8 @@ async function loadStudents() {
   const { collection, collectionGroup, getDocs } = state.firestore;
   try {
     const studentSnapshot = await getDocs(collection(state.db, "students"));
-    const progressByStudent = new Map();
     const learningSessionsByStudent = new Map();
-    let progressLoadFailed = false;
     let learningSessionLoadFailed = false;
-    try {
-      const progressSnapshot = await getDocs(collectionGroup(state.db, "progress"));
-      progressSnapshot.docs.forEach((item) => {
-        const studentRef = item.ref.parent.parent;
-        if (!studentRef) return;
-        const entries = progressByStudent.get(studentRef.id) || [];
-        entries.push({ id: item.id, ...item.data() });
-        progressByStudent.set(studentRef.id, entries);
-      });
-    } catch {
-      try {
-        const progressSnapshots = await Promise.all(studentSnapshot.docs.map((student) =>
-          getDocs(collection(state.db, "students", student.id, "progress"))
-        ));
-        studentSnapshot.docs.forEach((student, index) => {
-          progressByStudent.set(student.id, progressSnapshots[index].docs.map((item) => ({ id: item.id, ...item.data() })));
-        });
-      } catch {
-        progressLoadFailed = true;
-      }
-    }
     try {
       const learningSessionSnapshot = await getDocs(collectionGroup(state.db, "learningSessions"));
       learningSessionSnapshot.docs.forEach((item) => {
@@ -2065,22 +2067,25 @@ async function loadStudents() {
     });
     state.students = rosterDocs.map((item) => {
       const data = item.data();
-      const progress = progressByStudent.get(item.id) || [];
       const learningSessions = learningSessionsByStudent.get(item.id) || [];
       const learningTimeSeconds = aggregateLearningSessions(learningSessions)
         .reduce((sum, session) => sum + (Number(session.durationSeconds) || 0), 0);
       const maxLevel = data.maxLevel ?? null;
       const eligibleLessonIds = new Set(state.lessons
-        .filter((lesson) => lesson.published !== false && allowedLevels(maxLevel).includes(lesson.level))
+        .filter((lesson) => lesson.published !== false && allowedLevels(maxLevel).includes(lesson.level || "N4"))
         .map((lesson) => lesson.id));
-      const completedCount = progress.filter((entry) => eligibleLessonIds.has(entry.lessonId || entry.id)).length;
+      // Tiến độ tính từ phiên học flashcard đã hoàn thành (progress subcollection giờ
+      // chỉ chứa knownIds nên không còn dữ liệu "bài hoàn thành" kiểu cũ)
+      const eligibleSessions = learningSessions.filter((session) =>
+        session.mode === "flashcard" && session.completed
+        && session.lessonId && eligibleLessonIds.has(session.lessonId));
+      const completedCount = new Set(eligibleSessions.map((session) => session.lessonId)).size;
       const levelLessonCount = eligibleLessonIds.size;
       return {
         id: item.id,
         ...data,
         status: data.status || "pending",
         maxLevel,
-        progress,
         learningSessions,
         learningTimeSeconds,
         learningSessionCount: aggregateLearningSessions(learningSessions).length,
@@ -2091,10 +2096,9 @@ async function loadStudents() {
     }).sort((a, b) => String(a.displayName || a.email).localeCompare(String(b.displayName || b.email), "vi"));
     if (!state.students.some((student) => student.id === state.selectedStudentId)) state.selectedStudentId = null;
     const warnings = [];
-    if (progressLoadFailed) warnings.push("Tiến độ học tập chưa thể tải.");
     if (learningSessionLoadFailed) warnings.push("Thời gian học chưa thể tải.");
     state.studentError = warnings.length ? warnings.join(" ") : "";
-    if (progressLoadFailed || learningSessionLoadFailed) showToast(state.studentError, "error");
+    if (learningSessionLoadFailed) showToast(state.studentError, "error");
   } catch (error) {
     state.students = [];
     state.studentError = "Không tải được danh sách học viên. Hãy kiểm tra quyền quản lý rồi thử lại.";
@@ -2561,7 +2565,13 @@ function commitGrammarResult(result) {
   const cardId = state.grammarQueue.shift();
   const known = result === "known";
   const point = grammarPoints().find((item) => item.id === cardId);
-  const cardKey = point ? knownItemKey(point) : cardId;
+  if (!point) {
+    // Thẻ không còn trong deck (bài vừa bị sửa/xóa) — bỏ qua, không ghi key sai
+    state.grammarRevealed = false;
+    render();
+    return;
+  }
+  const cardKey = knownItemKey(point);
   if (known) {
     if (!state.grammarKnown.includes(cardId)) state.grammarKnown.push(cardId);
     markKnownProgress("grammar", cardKey, true);
@@ -2608,7 +2618,13 @@ function commitKanjiResult(result) {
   const cardId = state.kanjiQueue.shift();
   const known = result === "known";
   const point = kanjiPoints().find((item) => item.id === cardId);
-  const cardKey = point ? knownItemKey(point) : cardId;
+  if (!point) {
+    // Thẻ không còn trong deck (bài vừa bị sửa/xóa) — bỏ qua, không ghi key sai
+    state.kanjiRevealed = false;
+    render();
+    return;
+  }
+  const cardKey = knownItemKey(point);
   if (known) {
     if (!state.kanjiKnown.includes(cardId)) state.kanjiKnown.push(cardId);
     markKnownProgress("kanji", cardKey, true);
