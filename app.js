@@ -966,7 +966,7 @@ function renderAdminGrammar() {
   return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách ngữ pháp</strong><small>${state.grammarLessons.length} mẫu câu · ${groups.length} bài</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
   <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa mẫu câu" : "Tạo mẫu câu mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-grammar">Hủy sửa</button>` : ""}</div>
   <form id="grammar-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 1 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
+    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 1 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự trong bài *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="Tự điền" data-auto-order="grammar"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
     <label>Tiêu đề *<input name="title" required maxlength="200" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: N1 LÀ N2"></label>
     <label>Mẫu câu (tiếng Nhật)<input name="pattern" maxlength="300" value="${escapeHtml(current?.pattern || "")}" placeholder="Ví dụ: N1はN2です。"></label>
     <label>Nghĩa tiếng Việt<textarea name="meaning" rows="2" maxlength="1000" placeholder="N1 là N2">${escapeHtml(current?.meaning || "")}</textarea></label>
@@ -1184,7 +1184,7 @@ function renderAdminKanji() {
   return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách kanji</strong><small>${state.kanjiLessons.length} kanji · ${groups.length} bài</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
   <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa kanji" : "Tạo kanji mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-kanji">Hủy sửa</button>` : ""}</div>
   <form id="kanji-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 7 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
+    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 7 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự trong bài *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="Tự điền" data-auto-order="kanji"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
     <div class="form-grid"><label>Chữ Kanji *<input name="kanji" required maxlength="10" lang="ja" value="${escapeHtml(current?.kanji || "")}" placeholder="例: 会"></label><label>Hán Việt<input name="hanViet" maxlength="50" value="${escapeHtml(current?.hanViet || "")}" placeholder="HỘI"></label></div>
     <label>Nghĩa tiếng Việt<textarea name="meaning" rows="2" maxlength="1000" placeholder="Gặp gỡ, Hội họp">${escapeHtml(current?.meaning || "")}</textarea></label>
     <div class="form-grid"><label>Âm Kun<input name="kunReading" maxlength="200" lang="ja" value="${escapeHtml(current?.kunReading || "")}" placeholder="あ・う"></label><label>Âm On<input name="onReading" maxlength="200" lang="ja" value="${escapeHtml(current?.onReading || "")}" placeholder="カイ、エ"></label></div>
@@ -3251,6 +3251,26 @@ document.addEventListener("input", (event) => {
     const nextInput = document.querySelector("#student-search");
     nextInput.focus();
     nextInput.setSelectionRange(cursor, cursor);
+  }
+  // Tự điền "Thứ tự trong bài" = số mục hiện có của bài đó + 1 (chỉ khi admin chưa
+  // tự sửa ô này — không đè giá trị nhập tay)
+  if (event.target.name === "lessonNumber") {
+    const orderInput = event.target.closest("form")?.querySelector("[data-auto-order]");
+    if (orderInput && !orderInput.dataset.userEdited) {
+      const lessonNumber = Number(event.target.value);
+      const source = orderInput.dataset.autoOrder === "kanji" ? state.kanjiLessons : state.grammarLessons;
+      const maxOrder = source
+        .filter((item) => (Number(item.lessonNumber) || 0) === lessonNumber)
+        .reduce((max, item) => Math.max(max, Number(item.order) || 0), 0);
+      const next = maxOrder + 1;
+      if (String(orderInput.value) !== String(next)) {
+        orderInput.value = String(next);
+      }
+      orderInput.placeholder = `Tự điền: ${next}`;
+    }
+  }
+  if (event.target.matches("[data-auto-order]")) {
+    event.target.dataset.userEdited = "1";
   }
   if (event.target.id === "role-search") {
     state.roleSearch = event.target.value;
