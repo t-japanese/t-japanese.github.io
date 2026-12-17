@@ -69,6 +69,8 @@ const state = {
   kanjiQueue: [],
   kanjiKnown: [],
   knownProgress: { flashcards: new Set(), grammar: new Set(), kanji: new Set() },
+  contentVersion: 0,
+  contentCacheValid: false,
   kanjiDeckSignature: "",
   kanjiOriginalQueue: [],
   kanjiShuffled: false,
@@ -91,7 +93,7 @@ const state = {
 
 const view = document.querySelector("#app-view");
 const labels = { practice: "Flashcards", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" };
-const levelOrder = ["N5", "N4", "N3", "N2"];
+const levelOrder = ["N5", "N4", "N3", "N2", "N1"];
 const allowedLevels = (maxLevel) => {
   const maxLevelIndex = levelOrder.indexOf(maxLevel);
   return maxLevelIndex < 0 ? [] : levelOrder.slice(0, maxLevelIndex + 1);
@@ -928,7 +930,7 @@ function renderAdmin() {
     <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa flashcards" : "Tạo flashcards mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-lesson">Hủy sửa</button>` : ""}</div>
     <form id="lesson-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
       <label>Tên bài học *<input name="title" required maxlength="100" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: Từ vựng bài 1"></label>
-      <label>Cấp độ<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option><option ${current?.level === "N2" ? "selected" : ""}>N2</option></select></label>
+      <label>Cấp độ<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option><option ${current?.level === "N2" ? "selected" : ""}>N2</option><option ${current?.level === "N1" ? "selected" : ""}>N1</option></select></label>
       <label>Mô tả ngắn<input name="description" maxlength="180" value="${escapeHtml(current?.description || "")}" placeholder="Mục tiêu của bài học"></label>
       ${renderLessonFlashcardEditor(current)}
       <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> Xuất bản công khai</label>
@@ -1038,6 +1040,7 @@ async function saveGrammar(form) {
     const pointRef = id ? doc(state.db, "grammar", id) : doc(state.db, "grammar", grammarDocId(lessonNumber, order));
     if (!id) point.createdAt = serverTimestamp();
     await state.firestore.setDoc(pointRef, point, { merge: true });
+    bumpContentVersion();
     state.grammarEditId = null;
     await loadGrammar();
     render();
@@ -1065,6 +1068,7 @@ async function deleteGrammar(id) {
   if (!point || !window.confirm(`Xóa mẫu câu “${point.title || point.pattern || id}”?`)) return;
   try {
     await state.firestore.deleteDoc(state.firestore.doc(state.db, "grammar", id));
+    bumpContentVersion();
     await loadGrammar();
     render();
     showToast("Đã xóa mẫu câu.");
@@ -1129,6 +1133,7 @@ async function importGrammarFiles(input) {
         failed += 1;
       }
     }
+    if (imported) bumpContentVersion();
     await loadGrammar();
     render();
     if (imported) showToast(`Đã nhập ${imported} mẫu câu${failed ? ` · ${failed} tệp lỗi` : ""}.`);
@@ -1226,6 +1231,7 @@ async function saveKanji(form) {
     const pointRef = id ? doc(state.db, "kanji", id) : doc(state.db, "kanji", kanjiDocId(lessonNumber, order));
     if (!id) point.createdAt = serverTimestamp();
     await state.firestore.setDoc(pointRef, point, { merge: true });
+    bumpContentVersion();
     state.kanjiEditId = null;
     await loadKanji();
     render();
@@ -1253,6 +1259,7 @@ async function deleteKanji(id) {
   if (!point || !window.confirm(`Xóa kanji “${point.kanji || id}”?`)) return;
   try {
     await state.firestore.deleteDoc(state.firestore.doc(state.db, "kanji", id));
+    bumpContentVersion();
     await loadKanji();
     render();
     showToast("Đã xóa kanji.");
@@ -1315,6 +1322,7 @@ async function importKanjiFiles(input) {
         failed += 1;
       }
     }
+    if (imported) bumpContentVersion();
     await loadKanji();
     render();
     if (imported) showToast(`Đã nhập ${imported} kanji${failed ? ` · ${failed} tệp lỗi` : ""}.`);
@@ -1348,7 +1356,7 @@ function renderAdminStudents() {
     : `<div class="empty-state compact-empty"><strong>Chưa có thời gian học</strong><p>Thời gian sẽ xuất hiện khi học viên luyện flashcard.</p></div>`;
   const studentLevelControl = selected && (state.isAdmin
     ? `<form class="student-level-form" id="student-level-form" data-student-id="${escapeHtml(selected.id)}">
-        <label>Cấp độ tối đa được học<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>Chọn cấp độ...</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>N5 · Chỉ N5</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>N4 · N5 + N4</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>N3 · N5 + N4 + N3</option><option value="N2" ${selected.maxLevel === "N2" ? "selected" : ""}>N2 · N5 + N4 + N3 + N2</option></select></label>
+        <label>Cấp độ tối đa được học<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>Chọn cấp độ...</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>N5 · Chỉ N5</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>N4 · N5 + N4</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>N3 · N5 + N4 + N3</option><option value="N2" ${selected.maxLevel === "N2" ? "selected" : ""}>N2 · N5 + N4 + N3 + N2</option><option value="N1" ${selected.maxLevel === "N1" ? "selected" : ""}>N1 · N5 + N4 + N3 + N2 + N1</option></select></label>
         <small>Học viên chỉ được học sau khi đã chọn cấp độ và được kích hoạt.</small>
         <button class="button button-primary full-button" type="submit">Lưu cấp độ</button>
       </form>`
@@ -1560,6 +1568,7 @@ async function initializeFirebase() {
         }
       }
       await loadKnownProgress();
+      await refreshContentVersion();
       await loadLessons();
       await loadGrammar();
       await loadKanji();
@@ -1583,6 +1592,93 @@ async function initializeFirebase() {
   }
 }
 
+// Content cache: students keep lessons/grammar/kanji in localStorage and only refetch the
+// collections when the admin-bumped version doc (meta/content) changes. Admins always read live.
+const CONTENT_CACHE_KEYS = {
+  lessons: "haru-cache-lessons",
+  grammar: "haru-cache-grammar",
+  kanji: "haru-cache-kanji"
+};
+const CONTENT_CACHE_VERSION_KEY = "haru-cache-content-version";
+const CONTENT_CACHE_TIME_KEY = "haru-cache-content-time";
+// Safety net: refetch at least once a day even if the version doc could not be updated
+const CONTENT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+const readStoredContentVersion = () => {
+  try {
+    return Number(localStorage.getItem(CONTENT_CACHE_VERSION_KEY) || 0) || 0;
+  } catch {
+    return -1;
+  }
+};
+
+const readStoredCacheTime = () => {
+  try {
+    return Number(localStorage.getItem(CONTENT_CACHE_TIME_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+};
+
+const readContentCache = (name) => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CONTENT_CACHE_KEYS[name]) || "null");
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeContentCache = (name, items) => {
+  try {
+    // Timestamps are not needed by students; dropping them keeps the cache smaller
+    const slim = items.map(({ createdAt, updatedAt, ...rest }) => rest);
+    localStorage.setItem(CONTENT_CACHE_KEYS[name], JSON.stringify(slim));
+  } catch {
+    // Storage full or unavailable: drop the caches so the next load fetches everything again
+    try {
+      Object.values(CONTENT_CACHE_KEYS).forEach((key) => localStorage.removeItem(key));
+      localStorage.removeItem(CONTENT_CACHE_VERSION_KEY);
+      localStorage.removeItem(CONTENT_CACHE_TIME_KEY);
+    } catch { /* ignore */ }
+  }
+};
+
+const storeContentCacheVersion = () => {
+  try {
+    localStorage.setItem(CONTENT_CACHE_VERSION_KEY, String(state.contentVersion));
+    localStorage.setItem(CONTENT_CACHE_TIME_KEY, String(Date.now()));
+  } catch { /* ignore */ }
+};
+
+async function refreshContentVersion() {
+  state.contentCacheValid = false;
+  if (!state.user || hasManagementAccess() || !state.firestore || !studentAccessReady()) return;
+  try {
+    const snapshot = await state.firestore.getDoc(state.firestore.doc(state.db, "meta", "content"));
+    state.contentVersion = snapshot.exists() ? Number(snapshot.data().version) || 0 : 0;
+    const storedAt = readStoredCacheTime();
+    state.contentCacheValid = state.contentVersion === readStoredContentVersion()
+      && storedAt > 0
+      && Date.now() - storedAt < CONTENT_CACHE_TTL_MS;
+  } catch (error) {
+    // Missing rules for meta or offline: fall back to fetching everything
+    console.error("Could not read the content version.", error);
+    state.contentVersion = 0;
+    state.contentCacheValid = false;
+  }
+}
+
+// Admin content edits bump the version so student caches refresh on their next visit
+function bumpContentVersion() {
+  if (!hasManagementAccess() || !state.firestore) return;
+  state.firestore.setDoc(
+    state.firestore.doc(state.db, "meta", "content"),
+    { version: state.firestore.increment(1), updatedAt: state.firestore.serverTimestamp() },
+    { merge: true }
+  ).catch((error) => console.error("Could not bump the content version.", error));
+}
+
 async function loadLessons() {
   if (!state.firebaseReady) return;
   const { collection, getDocs, query, where } = state.firestore;
@@ -1591,19 +1687,34 @@ async function loadLessons() {
     setConnection(true, "Đăng nhập để học");
     return;
   }
-  const allowed = state.user ? allowedLevels(state.studentProfile?.maxLevel) : [];
   if (!hasManagementAccess() && state.user && !studentAccessReady()) {
     state.lessons = [];
     setConnection(true, "Đã kết nối Server");
     return;
   }
+  // Students: reuse the cached lessons while the content version is unchanged
+  if (!hasManagementAccess() && state.contentCacheValid) {
+    const cached = readContentCache("lessons");
+    if (cached) {
+      state.lessons = cached;
+      state.dataError = "";
+      setConnection(true, "Đã kết nối Server");
+      return;
+    }
+  }
   try {
     const lessonsRef = collection(state.db, "lessons");
+    // Students fetch every published lesson (level filtering happens in accessibleLessons)
+    // so the cache stays valid when their allowed levels change.
     const lessonQuery = hasManagementAccess()
       ? lessonsRef
-      : query(lessonsRef, where("published", "==", true), where("level", "in", allowed));
+      : query(lessonsRef, where("published", "==", true));
     const snapshot = await getDocs(lessonQuery);
     state.lessons = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+    if (!hasManagementAccess()) {
+      writeContentCache("lessons", state.lessons);
+      storeContentCacheVersion();
+    }
     state.dataError = "";
     setConnection(true, "Đã kết nối Server");
   } catch (error) {
@@ -1623,6 +1734,14 @@ async function loadGrammar() {
     state.grammarLessons = [];
     return;
   }
+  // Students: reuse the cached grammar points while the content version is unchanged
+  if (!hasManagementAccess() && state.contentCacheValid) {
+    const cached = readContentCache("grammar");
+    if (cached) {
+      state.grammarLessons = cached;
+      return;
+    }
+  }
   const { collection, getDocs, query, where } = state.firestore;
   try {
     const grammarRef = collection(state.db, "grammar");
@@ -1631,6 +1750,10 @@ async function loadGrammar() {
     state.grammarLessons = snapshot.docs
       .map((item) => ({ id: item.id, ...item.data() }))
       .sort((a, b) => (Number(a.lessonNumber) || 0) - (Number(b.lessonNumber) || 0) || (Number(a.order) || 0) - (Number(b.order) || 0));
+    if (!hasManagementAccess()) {
+      writeContentCache("grammar", state.grammarLessons);
+      storeContentCacheVersion();
+    }
   } catch (error) {
     console.error("Could not load grammar points.", error);
     state.grammarLessons = [];
@@ -1647,6 +1770,14 @@ async function loadKanji() {
     state.kanjiLessons = [];
     return;
   }
+  // Students: reuse the cached kanji entries while the content version is unchanged
+  if (!hasManagementAccess() && state.contentCacheValid) {
+    const cached = readContentCache("kanji");
+    if (cached) {
+      state.kanjiLessons = cached;
+      return;
+    }
+  }
   const { collection, getDocs, query, where } = state.firestore;
   try {
     const kanjiRef = collection(state.db, "kanji");
@@ -1655,6 +1786,10 @@ async function loadKanji() {
     state.kanjiLessons = snapshot.docs
       .map((item) => ({ id: item.id, ...item.data() }))
       .sort((a, b) => (Number(a.lessonNumber) || 0) - (Number(b.lessonNumber) || 0) || (Number(a.order) || 0) - (Number(b.order) || 0));
+    if (!hasManagementAccess()) {
+      writeContentCache("kanji", state.kanjiLessons);
+      storeContentCacheVersion();
+    }
   } catch (error) {
     console.error("Could not load kanji entries.", error);
     state.kanjiLessons = [];
@@ -2331,6 +2466,7 @@ async function saveLesson(form) {
     const lessonRef = id ? doc(state.db, "lessons", id) : doc(collection(state.db, "lessons"));
     if (!id) lesson.createdAt = serverTimestamp();
     await state.firestore.setDoc(lessonRef, lesson, { merge: true });
+    bumpContentVersion();
     state.editId = null;
     await loadLessons();
     render();
@@ -2358,6 +2494,7 @@ async function deleteLesson(id) {
   if (!lesson || !window.confirm(`Xóa bài học “${lesson.title}”?`)) return;
   try {
     await state.firestore.deleteDoc(state.firestore.doc(state.db, "lessons", id));
+    bumpContentVersion();
     await loadLessons();
     render();
     showToast("Đã xóa flashcards.");
