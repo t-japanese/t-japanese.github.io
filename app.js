@@ -68,6 +68,7 @@ const state = {
   kanjiEditId: null,
   kanjiQueue: [],
   kanjiKnown: [],
+  knownProgress: { flashcards: new Set(), grammar: new Set(), kanji: new Set() },
   kanjiDeckSignature: "",
   kanjiOriginalQueue: [],
   kanjiShuffled: false,
@@ -104,6 +105,8 @@ const accessibleLessons = () => {
   const levels = allowedLevels(state.studentProfile?.maxLevel);
   return state.lessons.filter((lesson) => lesson.published !== false && levels.includes(lesson.level));
 };
+// Stable progress keys: level prefix keeps "known" marks valid if lesson numbering changes later
+const knownLevelPrefix = (level) => String(level || "N5").trim().toLowerCase() || "n5";
 const lessonPracticeCards = (lesson) => {
   const cards = Array.isArray(lesson.flashcards)
     ? lesson.flashcards
@@ -112,10 +115,10 @@ const lessonPracticeCards = (lesson) => {
       : [];
   return cards
     .filter((card) => card && typeof card.front === "string" && card.front.trim() && typeof card.back === "string" && card.back.trim())
-    .map((card, index) => ({
+    .map((card) => ({
       ...card,
       reading: typeof card.reading === "string" ? card.reading.trim() : "",
-      id: `${lesson.id}:${index}`,
+      id: `${knownLevelPrefix(lesson.level)}-${lesson.id}:${card.front.trim()}`,
       lessonTitle: lesson.title,
       level: lesson.level
     }));
@@ -174,6 +177,8 @@ const grammarPoints = () => {
 };
 // Kanji helpers: deterministic doc id per (lesson, order) keeps imports idempotent
 const kanjiDocId = (lessonNumber, order) => `bai-${String(lessonNumber).padStart(2, "0")}-${String(order).padStart(2, "0")}`;
+// Progress key for grammar/kanji cards: level-prefixed doc id (study queue keeps plain doc ids)
+const knownItemKey = (point) => `${knownLevelPrefix(point.level)}-${point.id}`;
 const accessibleKanji = () => {
   if (hasManagementAccess()) return state.kanjiLessons;
   if (!state.user || !studentAccessReady()) return [];
@@ -363,9 +368,10 @@ function syncPracticeDeck(cards) {
   const signature = JSON.stringify(cards.map((card) => [card.id, card.front, card.reading, card.back]));
   if (state.practiceDeckSignature === signature) return;
   state.practiceDeckSignature = signature;
-  state.practiceQueue = cards.map((card) => card.id);
-  state.practiceOriginalQueue = state.practiceQueue.slice();
-  state.practiceKnown = [];
+  const known = state.knownProgress.flashcards;
+  state.practiceQueue = cards.filter((card) => !known.has(card.id)).map((card) => card.id);
+  state.practiceOriginalQueue = cards.map((card) => card.id);
+  state.practiceKnown = cards.filter((card) => known.has(card.id)).map((card) => card.id);
   state.practiceShuffled = false;
   state.practiceRevealed = false;
 }
@@ -374,9 +380,10 @@ function syncGrammarDeck(points) {
   const signature = JSON.stringify(points.map((point) => [point.id, point.pattern, point.meaning, point.title]));
   if (state.grammarDeckSignature === signature) return;
   state.grammarDeckSignature = signature;
-  state.grammarQueue = points.map((point) => point.id);
-  state.grammarOriginalQueue = state.grammarQueue.slice();
-  state.grammarKnown = [];
+  const known = state.knownProgress.grammar;
+  state.grammarQueue = points.filter((point) => !known.has(knownItemKey(point))).map((point) => point.id);
+  state.grammarOriginalQueue = points.map((point) => point.id);
+  state.grammarKnown = points.filter((point) => known.has(knownItemKey(point))).map((point) => point.id);
   state.grammarShuffled = false;
   state.grammarRevealed = false;
 }
@@ -385,9 +392,10 @@ function syncKanjiDeck(points) {
   const signature = JSON.stringify(points.map((point) => [point.id, point.kanji, point.meaning, point.hanViet]));
   if (state.kanjiDeckSignature === signature) return;
   state.kanjiDeckSignature = signature;
-  state.kanjiQueue = points.map((point) => point.id);
-  state.kanjiOriginalQueue = state.kanjiQueue.slice();
-  state.kanjiKnown = [];
+  const known = state.knownProgress.kanji;
+  state.kanjiQueue = points.filter((point) => !known.has(knownItemKey(point))).map((point) => point.id);
+  state.kanjiOriginalQueue = points.map((point) => point.id);
+  state.kanjiKnown = points.filter((point) => known.has(knownItemKey(point))).map((point) => point.id);
   state.kanjiShuffled = false;
   state.kanjiRevealed = false;
 }
@@ -480,7 +488,7 @@ function renderPractice() {
     return `${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? "Đăng nhập để luyện tập" : accessPending ? "Chưa được cấp quyền học" : "Chưa có thẻ ghi nhớ"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm thẻ từ/cụm từ và nghĩa trong phần quản trị bài học."}</p></div>`;
   }
   if (!state.practiceQueue.length) {
-    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button></section>`;
+    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button></section>`;
   }
   const cardById = new Map(cards.map((card) => [card.id, card]));
   const card = cardById.get(state.practiceQueue[0]);
@@ -601,7 +609,7 @@ function renderGrammar() {
   if (state.grammarStudyMode) {
     syncGrammarDeck(points);
     if (!state.grammarQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.grammarQueue[0]);
@@ -745,7 +753,7 @@ function renderKanji() {
   if (state.kanjiStudyMode) {
     syncKanjiDeck(points);
     if (!state.kanjiQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${points.length} kanji. Các thẻ đã thuộc sẽ không xuất hiện lại trong lượt này.</p><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${points.length} kanji. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.kanjiQueue[0]);
@@ -1494,6 +1502,7 @@ async function initializeFirebase() {
       state.kanjiEditId = null;
       state.kanjiStudyMode = false;
       state.kanjiOpenId = null;
+      state.knownProgress = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
       state.students = [];
       state.selectedStudentId = null;
       state.studentError = "";
@@ -1550,6 +1559,7 @@ async function initializeFirebase() {
           showToast(state.dataError, "error");
         }
       }
+      await loadKnownProgress();
       await loadLessons();
       await loadGrammar();
       await loadKanji();
@@ -1649,6 +1659,79 @@ async function loadKanji() {
     console.error("Could not load kanji entries.", error);
     state.kanjiLessons = [];
   }
+}
+
+// Persistent "known" tracking: students/{uid}/progress/{page} stores knownIds[] of stable card keys.
+// Known cards stay hidden across sessions until the deck's reset button clears them.
+async function loadKnownProgress() {
+  const emptySets = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
+  if (!state.user || hasManagementAccess() || !state.firestore) {
+    state.knownProgress = emptySets;
+    return;
+  }
+  const { collection, getDocs } = state.firestore;
+  try {
+    const snapshot = await getDocs(collection(state.db, "students", state.user.uid, "progress"));
+    const sets = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
+    snapshot.docs.forEach((docSnapshot) => {
+      if (!sets[docSnapshot.id]) return;
+      const ids = docSnapshot.data().knownIds;
+      sets[docSnapshot.id] = new Set(Array.isArray(ids) ? ids.map(String) : []);
+    });
+    state.knownProgress = sets;
+  } catch (error) {
+    console.error("Could not load known-card progress.", error);
+    state.knownProgress = emptySets;
+  }
+}
+
+function persistKnownProgress(page, cardKey, isKnown) {
+  if (!state.user || hasManagementAccess() || !state.firestore) return;
+  const change = isKnown ? state.firestore.arrayUnion(cardKey) : state.firestore.arrayRemove(cardKey);
+  state.firestore.setDoc(
+    state.firestore.doc(state.db, "students", state.user.uid, "progress", page),
+    { knownIds: change },
+    { merge: true }
+  ).catch((error) => {
+    console.error("Could not save known-card progress.", error);
+    showToast("Không thể lưu tiến độ thẻ đã thuộc. Hãy thử lại sau.", "error");
+  });
+}
+
+function clearKnownProgress(page, cardKeys) {
+  if (!state.user || hasManagementAccess() || !state.firestore || !cardKeys.length) return;
+  state.firestore.setDoc(
+    state.firestore.doc(state.db, "students", state.user.uid, "progress", page),
+    { knownIds: state.firestore.arrayRemove(...cardKeys) },
+    { merge: true }
+  ).catch((error) => {
+    console.error("Could not clear known-card progress.", error);
+    showToast("Không thể đặt lại tiến độ thẻ đã thuộc. Hãy thử lại sau.", "error");
+  });
+}
+
+function markKnownProgress(page, cardKey, isKnown) {
+  const store = state.knownProgress[page];
+  if (!store) return;
+  if (isKnown) {
+    if (store.has(cardKey)) return;
+    store.add(cardKey);
+    persistKnownProgress(page, cardKey, true);
+  } else {
+    if (!store.has(cardKey)) return;
+    store.delete(cardKey);
+    persistKnownProgress(page, cardKey, false);
+  }
+}
+
+// Clears persisted known marks for every card of the current deck (used by the reset buttons)
+function resetKnownProgressForDeck(page, items, knownIds, keyOf) {
+  if (!knownIds.length) return;
+  const keyById = new Map(items.map((item) => [item.id, keyOf(item)]));
+  const keys = knownIds.map((cardId) => keyById.get(cardId)).filter(Boolean);
+  const store = state.knownProgress[page];
+  keys.forEach((key) => store.delete(key));
+  clearKnownProgress(page, keys);
 }
 
 const learningPageIsActive = () => document.visibilityState === "visible" && document.hasFocus();
@@ -2297,8 +2380,13 @@ function commitPracticeResult(result) {
   const cardId = state.practiceQueue.shift();
   const known = result === "known";
   updateLearningSessionResult(known);
-  if (known) state.practiceKnown.push(cardId);
-  else state.practiceQueue.push(cardId);
+  if (known) {
+    if (!state.practiceKnown.includes(cardId)) state.practiceKnown.push(cardId);
+    markKnownProgress("flashcards", cardId, true);
+  } else {
+    state.practiceQueue.push(cardId);
+    markKnownProgress("flashcards", cardId, false);
+  }
   state.practiceRevealed = false;
   if (!state.practiceQueue.length) {
     void finishLearningSession(true).catch((error) => {
@@ -2335,8 +2423,15 @@ function commitGrammarResult(result) {
   if (state.route !== "grammar" || !state.grammarStudyMode || !state.grammarQueue.length) return;
   const cardId = state.grammarQueue.shift();
   const known = result === "known";
-  if (known) state.grammarKnown.push(cardId);
-  else state.grammarQueue.push(cardId);
+  const point = grammarPoints().find((item) => item.id === cardId);
+  const cardKey = point ? knownItemKey(point) : cardId;
+  if (known) {
+    if (!state.grammarKnown.includes(cardId)) state.grammarKnown.push(cardId);
+    markKnownProgress("grammar", cardKey, true);
+  } else {
+    state.grammarQueue.push(cardId);
+    markKnownProgress("grammar", cardKey, false);
+  }
   state.grammarRevealed = false;
   render();
   const nextCard = document.querySelector("#grammar-flashcard");
@@ -2375,8 +2470,15 @@ function commitKanjiResult(result) {
   if (state.route !== "kanji" || !state.kanjiStudyMode || !state.kanjiQueue.length) return;
   const cardId = state.kanjiQueue.shift();
   const known = result === "known";
-  if (known) state.kanjiKnown.push(cardId);
-  else state.kanjiQueue.push(cardId);
+  const point = kanjiPoints().find((item) => item.id === cardId);
+  const cardKey = point ? knownItemKey(point) : cardId;
+  if (known) {
+    if (!state.kanjiKnown.includes(cardId)) state.kanjiKnown.push(cardId);
+    markKnownProgress("kanji", cardKey, true);
+  } else {
+    state.kanjiQueue.push(cardId);
+    markKnownProgress("kanji", cardKey, false);
+  }
   state.kanjiRevealed = false;
   render();
   const nextCard = document.querySelector("#kanji-flashcard");
@@ -2745,6 +2847,8 @@ document.addEventListener("click", async (event) => {
     case "practice-reset": {
       const cards = practiceFlashcards();
       syncPracticeDeck(cards);
+      if (state.practiceKnown.length && !window.confirm(`Bỏ dấu "đã thuộc" của ${state.practiceKnown.length} thẻ trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.`)) break;
+      resetKnownProgressForDeck("flashcards", cards, state.practiceKnown, (card) => card.id);
       state.practiceQueue = cards.map((card) => card.id);
       state.practiceOriginalQueue = state.practiceQueue.slice();
       state.practiceKnown = [];
@@ -2794,6 +2898,8 @@ document.addEventListener("click", async (event) => {
     case "grammar-reset": {
       const points = grammarPoints();
       syncGrammarDeck(points);
+      if (state.grammarKnown.length && !window.confirm(`Bỏ dấu "đã thuộc" của ${state.grammarKnown.length} mẫu câu trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.`)) break;
+      resetKnownProgressForDeck("grammar", points, state.grammarKnown, knownItemKey);
       state.grammarQueue = points.map((point) => point.id);
       state.grammarOriginalQueue = state.grammarQueue.slice();
       state.grammarKnown = [];
@@ -2874,6 +2980,8 @@ document.addEventListener("click", async (event) => {
     case "kanji-reset": {
       const kanjiEntries = kanjiPoints();
       syncKanjiDeck(kanjiEntries);
+      if (state.kanjiKnown.length && !window.confirm(`Bỏ dấu "đã thuộc" của ${state.kanjiKnown.length} kanji trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.`)) break;
+      resetKnownProgressForDeck("kanji", kanjiEntries, state.kanjiKnown, knownItemKey);
       state.kanjiQueue = kanjiEntries.map((point) => point.id);
       state.kanjiOriginalQueue = state.kanjiQueue.slice();
       state.kanjiKnown = [];
