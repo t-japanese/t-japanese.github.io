@@ -90,7 +90,7 @@ const state = {
 
 const view = document.querySelector("#app-view");
 const labels = { practice: "Flashcards", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" };
-const levelOrder = ["N5", "N4", "N3"];
+const levelOrder = ["N5", "N4", "N3", "N2"];
 const allowedLevels = (maxLevel) => {
   const maxLevelIndex = levelOrder.indexOf(maxLevel);
   return maxLevelIndex < 0 ? [] : levelOrder.slice(0, maxLevelIndex + 1);
@@ -920,7 +920,7 @@ function renderAdmin() {
     <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa flashcards" : "Tạo flashcards mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-lesson">Hủy sửa</button>` : ""}</div>
     <form id="lesson-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
       <label>Tên bài học *<input name="title" required maxlength="100" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: Từ vựng bài 1"></label>
-      <label>Cấp độ<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option></select></label>
+      <label>Cấp độ<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option><option ${current?.level === "N2" ? "selected" : ""}>N2</option></select></label>
       <label>Mô tả ngắn<input name="description" maxlength="180" value="${escapeHtml(current?.description || "")}" placeholder="Mục tiêu của bài học"></label>
       ${renderLessonFlashcardEditor(current)}
       <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> Xuất bản công khai</label>
@@ -1340,7 +1340,7 @@ function renderAdminStudents() {
     : `<div class="empty-state compact-empty"><strong>Chưa có thời gian học</strong><p>Thời gian sẽ xuất hiện khi học viên luyện flashcard.</p></div>`;
   const studentLevelControl = selected && (state.isAdmin
     ? `<form class="student-level-form" id="student-level-form" data-student-id="${escapeHtml(selected.id)}">
-        <label>Cấp độ tối đa được học<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>Chọn cấp độ...</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>N5 · Chỉ N5</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>N4 · N5 + N4</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>N3 · N5 + N4 + N3</option></select></label>
+        <label>Cấp độ tối đa được học<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>Chọn cấp độ...</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>N5 · Chỉ N5</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>N4 · N5 + N4</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>N3 · N5 + N4 + N3</option><option value="N2" ${selected.maxLevel === "N2" ? "selected" : ""}>N2 · N5 + N4 + N3 + N2</option></select></label>
         <small>Học viên chỉ được học sau khi đã chọn cấp độ và được kích hoạt.</small>
         <button class="button button-primary full-button" type="submit">Lưu cấp độ</button>
       </form>`
