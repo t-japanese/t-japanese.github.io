@@ -35,6 +35,7 @@ const state = {
   roleError: "",
   studentProfile: null,
   authMode: "signin",
+  passwordResetSent: false,
   profileNameEditing: false,
   studentSignupInProgress: false,
   practiceQueue: [],
@@ -864,6 +865,8 @@ function renderProfile() {
         <label>Mật khẩu<input name="password" type="password" required minlength="6" autocomplete="${signingUp ? "new-password" : "current-password"}" placeholder="Ít nhất 6 ký tự"></label>
         <button class="button button-primary full-button" type="submit">${signingUp ? "Tạo tài khoản" : "Đăng nhập"} <span>→</span></button>
         <button class="text-button auth-switch" type="button" data-action="toggle-auth-mode">${signingUp ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Tạo tài khoản học viên"}</button>
+        ${!signingUp ? `<button class="text-button auth-switch" type="button" data-action="send-password-reset">Quên mật khẩu?</button>` : ""}
+        ${!signingUp && state.passwordResetSent ? `<div class="setup-notice auth-reset-notice"><span class="notice-symbol">✉</span><div><strong>Đã gửi email đặt lại mật khẩu</strong><p>Kiểm tra hộp thư (kể cả mục Spam) và làm theo hướng dẫn để đặt mật khẩu mới.</p></div></div>` : ""}
       </form>`;
   }
   const name = state.studentProfile?.displayName || state.user?.displayName || "Người học tiếng Nhật";
@@ -1546,6 +1549,7 @@ async function initializeFirebase() {
       state.managedUsers = [];
       state.roleError = "";
       state.dataError = "";
+      state.passwordResetSent = false;
       if (user) {
         try {
           const userRef = firestoreSdk.doc(state.db, "users", user.uid);
@@ -3168,8 +3172,27 @@ document.addEventListener("click", async (event) => {
       break;
     case "toggle-auth-mode":
       state.authMode = state.authMode === "signin" ? "signup" : "signin";
+      state.passwordResetSent = false;
       render();
       break;
+    case "send-password-reset": {
+      const emailInput = document.querySelector("#student-auth-form input[name=\"email\"]");
+      const email = String(emailInput?.value || "").trim();
+      if (!email) {
+        showToast("Nhập email của bạn vào ô Email trước, sau đó bấm Quên mật khẩu.", "error");
+        emailInput?.focus();
+        break;
+      }
+      try {
+        await state.authSdk.sendPasswordResetEmail(state.auth, email);
+        state.passwordResetSent = true;
+        render();
+        showToast(`Đã gửi email đặt lại mật khẩu tới ${email}.`);
+      } catch (error) {
+        showToast(authErrorMessage(error), "error");
+      }
+      break;
+    }
     case "sign-out":
       closeAccountMenu();
       await signOutCurrentUser();

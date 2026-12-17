@@ -776,6 +776,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 .auth-switch { justify-self: center; white-space: normal; }
+.auth-reset-notice { margin-top: 4px; }
 .completed-section { margin-top: 28px; }
 .completed-section .section-heading { margin-bottom: 12px; }
 .completed-row { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 11px; }
