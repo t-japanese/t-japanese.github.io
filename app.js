@@ -580,7 +580,7 @@ function renderPractice() {
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
       <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
-        <button class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" aria-label="Lật thẻ để xem mặt sau" aria-pressed="${state.practiceRevealed}">
+        <div class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem mặt sau" aria-pressed="${state.practiceRevealed}">
           ${speakButton}
           <span class="flashcard-inner">
             ${frontFace}
@@ -588,7 +588,7 @@ function renderPractice() {
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
-        </button>
+        </div>
       </div>
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="practice-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
@@ -723,7 +723,7 @@ function renderGrammar() {
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
       <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
-        <button class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.grammarRevealed}">
+        <div class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.grammarRevealed}">
           <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="grammar-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
           <span class="flashcard-inner">
             ${grammarFrontFace}
@@ -731,7 +731,7 @@ function renderGrammar() {
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
-        </button>
+        </div>
       </div>
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="grammar-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
@@ -880,7 +880,7 @@ function renderKanji() {
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
       <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
-        <button class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.kanjiRevealed}">
+        <div class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.kanjiRevealed}">
           <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="kanji-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
           <span class="flashcard-inner">
             ${kanjiFrontFace}
@@ -888,7 +888,7 @@ function renderKanji() {
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
-        </button>
+        </div>
       </div>
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="kanji-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
@@ -3491,6 +3491,15 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  // Thẻ flashcard giờ là div role="button" — Enter/Space khi focus vào thẻ (hoặc nút
+  // loa bên trong) phải lật thẻ như click. Nút loa giữ hành vi riêng (bật/tắt loa),
+  // Enter/Space trên nút loa => flip như yêu cầu
+  if ((event.key === "Enter" || event.key === " ") && event.target.matches(".flashcard, .flashcard .flashcard-speak")) {
+    event.preventDefault();
+    const card = event.target.closest(".flashcard");
+    if (card) card.click();
+    return;
+  }
   if (event.key === "Enter" && event.target.matches(".lesson-range input")) {
     event.preventDefault();
     applyLessonRange(event.target.id.split("-")[0]);
