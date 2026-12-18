@@ -297,6 +297,8 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard-speak { position: absolute; z-index: 4; top: 14px; left: 14px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border-strong); border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1; backdrop-filter: blur(3px); transition: color .16s ease, border-color .16s ease, transform .68s cubic-bezier(.2, .75, .25, 1), scale .16s ease; }
 .flashcard-speak:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); scale: 1.06; }
 .flashcard-speak.is-speaking { color: var(--accent); border-color: var(--accent); }
+.flashcard-speak.is-muted { opacity: .55; }
+.flashcard-speak.is-muted:hover { opacity: 1; }
 .flashcard-speak:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Speaker rotates in sync with the card flip so it follows the flip animation */
 .practice-deck:has(.flashcard.is-flipped) .flashcard-speak { transform: rotateY(180deg); }

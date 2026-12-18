@@ -20,6 +20,7 @@ const state = {
   preferenceWriteQueue: Promise.resolve(),
   textScale: 1,
   kanjiReadingSide: "front",
+  autoSpeak: true,
   meaningFirst: false,
   lastPracticeResult: null,
   lastGrammarResult: null,
@@ -268,6 +269,10 @@ function applyStoredPreferences(preferences) {
     state.meaningFirst = preferences.meaningFirst;
     localStorage.setItem("haru-meaning-first", preferences.meaningFirst ? "1" : "");
   }
+  if (preferences?.autoSpeak === true || preferences?.autoSpeak === false) {
+    state.autoSpeak = preferences.autoSpeak;
+    localStorage.setItem("haru-auto-speak", preferences.autoSpeak ? "1" : "");
+  }
   const textScale = Number(preferences?.textScale);
   if (!themeOrder.includes(preferences?.theme) || !Number.isFinite(textScale) || textScale < 0.8 || textScale > 1.3) return false;
   document.documentElement.dataset.theme = preferences.theme;
@@ -289,7 +294,8 @@ async function savePreferencesToAccount() {
       : "dark",
     textScale: state.textScale,
     kanjiReadingSide: state.kanjiReadingSide === "back" ? "back" : "front",
-    meaningFirst: state.meaningFirst === true
+    meaningFirst: state.meaningFirst === true,
+    autoSpeak: state.autoSpeak !== false
   };
   const previousWrite = state.preferenceWriteQueue;
   const currentWrite = previousWrite.catch(() => {}).then(() =>
@@ -535,7 +541,7 @@ function renderPractice() {
   const backFace = meaningFirst
     ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong>${readingOnBack ? "" : (card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : "")}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
     : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`;
-  const speakButton = `<button type="button" class="flashcard-speak" data-action="speak-card" aria-label="Phát âm từ tiếng Nhật" title="Phát âm">🔊</button>`;
+  const speakButton = `<button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>`;
   return `<section class="practice-wrap">${lessonSelector}<div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${notKnown}</i>Chưa thuộc</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${known}" aria-label="Tiến độ lượt học"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
@@ -560,7 +566,7 @@ function renderPractice() {
         <button class="button button-quiet ${state.practiceShuffled ? "is-selected" : ""}" data-action="practice-shuffle" aria-pressed="${state.practiceShuffled}" ${remaining < 2 ? "disabled" : ""}><span aria-hidden="true">${state.practiceShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
         <button class="button button-quiet" data-action="practice-reset">↻ Đặt lại</button>
       </div></div>
-      <p class="practice-hint">Vuốt hoặc ← →: chưa thuộc / đã thuộc · ↑ ↓ hoặc nhấn thẻ để lật.</p>
+      <p class="practice-hint">← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa</p>
     </section>`;
 }
 
@@ -580,8 +586,9 @@ function animatePracticeCardFlip(card, revealed) {
   animation.onfinish = () => animation.cancel();
 }
 
-function speakJapaneseText(text) {
+function speakJapaneseText(text, force = false) {
   if (!text || !("speechSynthesis" in window)) return;
+  if (!force && state.autoSpeak === false) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "ja-JP";
@@ -592,14 +599,32 @@ function speakJapaneseText(text) {
   window.speechSynthesis.speak(utterance);
 }
 
-function speakPracticeCard() {
+// Bật/tắt loa: khi tắt, dừng always dừng âm đang phát; khi bật lại, đọc luôn thẻ hiện tại
+function toggleAutoSpeak() {
+  state.autoSpeak = state.autoSpeak === false;
+  localStorage.setItem("haru-auto-speak", state.autoSpeak ? "1" : "");
+  if (state.autoSpeak === false) {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    showToast("Đã tắt loa.");
+  } else {
+    if (state.route === "practice") speakPracticeCard(true);
+    else if (state.route === "grammar") speakGrammarCard(true);
+    else if (state.route === "kanji") speakKanjiCard(true);
+    if (state.route === "settings") render();
+    showToast("Đã bật loa.");
+  }
+}
+
+function speakPracticeCard(force = false) {
   if (state.route !== "practice" || !state.practiceQueue.length) return;
   const cards = practiceFlashcards();
   const card = cards.find((item) => item.id === state.practiceQueue[0]);
   if (!card) return;
-  speakJapaneseText(card.reading || card.front);
+  speakJapaneseText(card.reading || card.front, force);
   const button = document.querySelector(".flashcard-speak");
   if (button) {
+    button.classList.toggle("is-muted", state.autoSpeak === false);
+    if (state.autoSpeak === false) return;
     button.classList.add("is-speaking");
     window.setTimeout(() => button.classList.remove("is-speaking"), 1200);
   }
@@ -666,7 +691,7 @@ function renderGrammar() {
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
       <div class="practice-deck">
-        <button type="button" class="flashcard-speak" data-action="grammar-speak-card" aria-label="Phát âm mẫu câu tiếng Nhật" title="Phát âm">🔊</button>
+        <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="grammar-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
         <button class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.grammarRevealed}">
           <span class="flashcard-inner">
             ${grammarFrontFace}
@@ -685,7 +710,7 @@ function renderGrammar() {
         <button class="button button-quiet" data-action="grammar-reset">↻ Đặt lại</button>
         <button class="button button-quiet" data-action="grammar-exit-study">✕ Thoát luyện thẻ</button>
       </div></div>
-      <p class="practice-hint">Vuốt hoặc ← →: chưa thuộc / đã thuộc · ↑ ↓ hoặc nhấn thẻ để lật.</p>
+      <p class="practice-hint">← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa</p>
     </section>`;
   }
   const list = points.map((point) => {
@@ -819,7 +844,7 @@ function renderKanji() {
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
       <div class="practice-deck">
-        <button type="button" class="flashcard-speak" data-action="kanji-speak-card" aria-label="Phát âm từ vựng tiếng Nhật" title="Phát âm">🔊</button>
+        <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="kanji-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
         <button class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.kanjiRevealed}">
           <span class="flashcard-inner">
             ${kanjiFrontFace}
@@ -838,7 +863,7 @@ function renderKanji() {
         <button class="button button-quiet" data-action="kanji-reset">↻ Đặt lại</button>
         <button class="button button-quiet" data-action="kanji-exit-study">✕ Thoát luyện thẻ</button>
       </div></div>
-      <p class="practice-hint">Vuốt hoặc ← →: chưa thuộc / đã thuộc · ↑ ↓ hoặc nhấn thẻ để lật.</p>
+      <p class="practice-hint">← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa</p>
     </section>`;
   }
   const list = points.map((point) => {
@@ -2681,14 +2706,16 @@ function animateGrammarResult(result) {
   }, 240);
 }
 
-function speakGrammarCard() {
+function speakGrammarCard(force = false) {
   if (state.route !== "grammar" || !state.grammarStudyMode || !state.grammarQueue.length) return;
   const points = grammarPoints();
   const point = points.find((item) => item.id === state.grammarQueue[0]);
   if (!point) return;
-  speakJapaneseText(String(point.pattern || point.title || ""));
+  speakJapaneseText(String(point.pattern || point.title || ""), force);
   const button = document.querySelector(".flashcard-speak");
   if (button) {
+    button.classList.toggle("is-muted", state.autoSpeak === false);
+    if (state.autoSpeak === false) return;
     button.classList.add("is-speaking");
     window.setTimeout(() => button.classList.remove("is-speaking"), 1200);
   }
@@ -2750,15 +2777,17 @@ function animateKanjiResult(result) {
   }, 240);
 }
 
-function speakKanjiCard() {
+function speakKanjiCard(force = false) {
   if (state.route !== "kanji" || !state.kanjiStudyMode || !state.kanjiQueue.length) return;
   const points = kanjiPoints();
   const point = points.find((item) => item.id === state.kanjiQueue[0]);
   if (!point) return;
   const words = (Array.isArray(point.words) ? point.words : []).filter((word) => String(word?.word || "").trim());
-  speakJapaneseText(words.length ? words.map((word) => String(word.word).trim()).join("。 ") : String(point.kanji || ""));
+  speakJapaneseText(words.length ? words.map((word) => String(word.word).trim()).join("。 ") : String(point.kanji || ""), force);
   const button = document.querySelector(".flashcard-speak");
   if (button) {
+    button.classList.toggle("is-muted", state.autoSpeak === false);
+    if (state.autoSpeak === false) return;
     button.classList.add("is-speaking");
     window.setTimeout(() => button.classList.remove("is-speaking"), 1200);
   }
@@ -2989,17 +3018,23 @@ document.addEventListener("click", async (event) => {
   }
   if (target.dataset.action === "speak-card") {
     event.stopPropagation();
-    speakPracticeCard();
+    toggleAutoSpeak();
+    render();
+    if (state.autoSpeak !== false) speakPracticeCard();
     return;
   }
   if (target.dataset.action === "grammar-speak-card") {
     event.stopPropagation();
-    speakGrammarCard();
+    toggleAutoSpeak();
+    render();
+    if (state.autoSpeak !== false) speakGrammarCard();
     return;
   }
   if (target.dataset.action === "kanji-speak-card") {
     event.stopPropagation();
-    speakKanjiCard();
+    toggleAutoSpeak();
+    render();
+    if (state.autoSpeak !== false) speakKanjiCard();
     return;
   }
   if (target.dataset.action === "dictionary-speak") {
@@ -3429,11 +3464,40 @@ document.addEventListener("keydown", (event) => {
     state.lessonPickerOpen = null;
     render();
   }
-  // Phím mũi tên khi luyện thẻ: → đã thuộc, ← chưa thuộc, ↑/↓ lật thẻ.
+  // Phím tắt khi luyện thẻ: → đã thuộc, ← chưa thuộc, ↑/↓ hoặc Space lật thẻ, A bật/tắt loa.
   // Bỏ qua khi đang gõ (input/textarea/select) hoặc có modifier key.
   const arrowKey = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[event.key];
-  if (!arrowKey || event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const isStudyInput = event.target.matches("input, textarea, select") || event.target.isContentEditable;
+  if ((arrowKey || event.key === "a" || event.key === "A" || event.key === " ") && !isStudyInput && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    const studyRoute = state.route === "practice" && state.practiceQueue.length ? "practice"
+      : state.route === "grammar" && state.grammarStudyMode && state.grammarQueue.length ? "grammar"
+        : state.route === "kanji" && state.kanjiStudyMode && state.kanjiQueue.length ? "kanji"
+          : null;
+    if (!studyRoute) return;
+    event.preventDefault();
+    if (event.key === "a" || event.key === "A") {
+      toggleAutoSpeak();
+      render();
+      if (state.autoSpeak !== false) {
+        if (studyRoute === "practice") speakPracticeCard();
+        else if (studyRoute === "grammar") speakGrammarCard();
+        else speakKanjiCard();
+      }
+    } else if (arrowKey === "right") {
+      if (studyRoute === "practice") animatePracticeResult("known");
+      else if (studyRoute === "grammar") animateGrammarResult("known");
+      else animateKanjiResult("known");
+    } else if (arrowKey === "left") {
+      if (studyRoute === "practice") animatePracticeResult("not-known");
+      else if (studyRoute === "grammar") animateGrammarResult("not-known");
+      else animateKanjiResult("not-known");
+    } else {
+      const card = document.querySelector(studyRoute === "practice" ? "#flashcard" : studyRoute === "grammar" ? "#grammar-flashcard" : "#kanji-flashcard");
+      if (card) card.click();
+    }
+    return;
+  }
+  if (!arrowKey || isStudyInput || event.altKey || event.ctrlKey || event.metaKey) return;
   if (state.route === "practice" && state.practiceQueue.length) {
     event.preventDefault();
     if (arrowKey === "right") animatePracticeResult("known");
@@ -3591,6 +3655,7 @@ document.documentElement.dataset.theme = themeOrder.includes(localStorage.getIte
   ? localStorage.getItem("haru-theme")
   : "dark";
 if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadingSide = "back";
+if (localStorage.getItem("haru-auto-speak") === "") state.autoSpeak = false;
 if (localStorage.getItem("haru-meaning-first") === "1") state.meaningFirst = true;
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 render();
