@@ -300,8 +300,9 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard-speak.is-muted { opacity: .55; }
 .flashcard-speak.is-muted:hover { opacity: 1; }
 .flashcard-speak:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Loa nằm trong thẻ, gắn liền thẻ khi lật. Chỉ hiện ở mặt tiếng Nhật:
-   thường (Nhật ở mặt trước) → ẩn khi lật; học ngược (Nhật ở mặt sau) → ẩn khi chưa lật. */
+/* Speaker lives inside the card, so it flips with it. Only visible on the Japanese face:
+   normal mode (Japanese on front) hides it when flipped; reverse mode (Japanese on back)
+   hides it until flipped. */
 .practice-deck:has(.flashcard.is-flipped) .flashcard-speak { opacity: 0; pointer-events: none; }
 .practice-deck.meaning-first .flashcard-speak { opacity: 0; pointer-events: none; }
 .practice-deck.meaning-first:has(.flashcard.is-flipped) .flashcard-speak { opacity: 1; pointer-events: auto; }

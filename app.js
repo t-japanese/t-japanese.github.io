@@ -111,7 +111,7 @@ const accessibleLessons = () => {
   if (hasManagementAccess()) return state.lessons;
   if (!state.user) return [];
   const levels = allowedLevels(state.studentProfile?.maxLevel);
-  // Fallback N4 khớp default của form soạn bài — bài cũ thiếu field level không bị ẩn
+  // N4 fallback matches the lesson form default - legacy lessons missing the level field stay visible
   return state.lessons.filter((lesson) => lesson.published !== false && levels.includes(lesson.level || "N4"));
 };
 // Stable progress keys: level prefix keeps "known" marks valid if lesson numbering changes later
@@ -135,7 +135,7 @@ const lessonPracticeCards = (lesson) => {
 const practiceLessonOptions = () => accessibleLessons()
   .filter((lesson) => lesson.published !== false && lessonPracticeCards(lesson).length)
   .sort((left, right) => (left.order || 0) - (right.order || 0));
-// Lesson picker: chọn cấp độ trước, sau đó chọn bài (đơn / nhiều / theo dải). Không chọn gì = học cả cấp độ.
+// Lesson picker: pick a level first, then lessons (single / multi / range). Nothing selected = study the whole level.
 const pickerFields = {
   practice: { level: "practiceLevel", selected: "practiceSelectedLessons", multi: "practiceMultiSelect", signature: "practiceDeckSignature" },
   grammar: { level: "grammarLevel", selected: "grammarSelectedNumbers", multi: "grammarMultiSelect", signature: "grammarDeckSignature" },
@@ -161,7 +161,7 @@ const practiceFlashcards = () => {
 };
 // Grammar helpers: deterministic doc id per (lesson, order) keeps imports idempotent
 const grammarDocId = (lessonNumber, order) => `bai-${String(lessonNumber).padStart(2, "0")}-${String(order).padStart(2, "0")}`;
-// Số bài không trùng giữa các cấp (giống kanji): N5=1..25, N4=26..50, N3=51..68, N2=69..92, N1=93..154
+// Lesson numbers are disjoint per level (same as kanji): N5=1..25, N4=26..50, N3=51..68, N2=69..92, N1=93..154
 const levelFromLessonNumber = (lessonNumber) => {
   const n = Number(lessonNumber) || 0;
   if (n <= 25) return "N5";
@@ -175,7 +175,7 @@ const accessibleGrammar = () => {
   if (!state.user || !studentAccessReady()) return [];
   return state.grammarLessons.filter((item) => item.published !== false);
 };
-// Data ngữ pháp chưa có field level — mặc định N5; khi thêm level vào JSON sẽ tự lọc theo cấp độ
+// Grammar data may lack the level field - default N5; once level is added to JSON it filters automatically
 const grammarItemLevel = (item) => item.level || "N5";
 const grammarLevels = () => {
   const levels = [...new Set(accessibleGrammar().map(grammarItemLevel))];
@@ -197,8 +197,8 @@ const grammarPoints = () => {
 const kanjiDocId = (lessonNumber, order) => `bai-${String(lessonNumber).padStart(2, "0")}-${String(order).padStart(2, "0")}`;
 // Progress key for grammar/kanji cards: level-prefixed doc id (study queue keeps plain doc ids)
 const knownItemKey = (point) => `${knownLevelPrefix(point.level)}-${point.id}`;
-// Thẻ luyện kanji = từng từ vựng của chữ kanji (word + reading + meaning).
-// Chữ kanji nào không có từ vựng thì rơi về thẻ chính kanji.
+// Kanji study cards = each vocabulary word of a kanji (word + reading + meaning).
+// A kanji with no vocabulary falls back to a single card for the kanji itself.
 const kanjiStudyCards = (points) => points.flatMap((point) => {
   const words = (Array.isArray(point.words) ? point.words : [])
     .filter((word) => word && String(word.word || "").trim())
@@ -226,14 +226,14 @@ const kanjiStudyCards = (points) => points.flatMap((point) => {
     level: point.level
   }];
 });
-// Key "đã thuộc" cho thẻ kanji: mốc theo từ vựng (id gồm pointId + số thứ tự từ)
+// Known key for kanji cards: tracked per vocabulary word (id = pointId + word index)
 const kanjiCardKey = (card) => `${knownLevelPrefix(card.level)}-${card.id}`;
 const accessibleKanji = () => {
   if (hasManagementAccess()) return state.kanjiLessons;
   if (!state.user || !studentAccessReady()) return [];
   return state.kanjiLessons.filter((item) => item.published !== false);
 };
-// Data kanji chưa có field level — mặc định N5; khi thêm level vào JSON sẽ tự lọc theo cấp độ
+// Kanji data may lack the level field - default N5; once level is added to JSON it filters automatically
 const kanjiItemLevel = (item) => item.level || "N5";
 const kanjiLevels = () => {
   const levels = [...new Set(accessibleKanji().map(kanjiItemLevel))];
@@ -560,12 +560,12 @@ function renderPractice() {
   const known = state.practiceKnown.length;
   const notKnown = cards.length - known;
   const progressPercent = cards.length ? Math.round((known / cards.length) * 100) : 0;
-  // Cài đặt "Cách đọc Kanji": mặt trước (ruby trên kanji) hoặc mặt sau (cùng nghĩa tiếng Việt)
+  // "Kanji reading side" setting: front (ruby over the kanji) or back (next to the Vietnamese meaning)
   const readingOnBack = state.kanjiReadingSide === "back" && Boolean(card.reading);
   const front = card.reading && !readingOnBack
     ? `<ruby><span lang="ja">${escapeHtml(card.front)}</span><rt lang="ja">${escapeHtml(card.reading)}</rt></ruby>`
     : `<span lang="ja">${escapeHtml(card.front)}</span>`;
-  // Học ngược: hiện mặt nghĩa (Việt) trước, lật mới thấy tiếng Nhật
+  // Reverse mode: show the Vietnamese meaning first, flip to reveal the Japanese
   const meaningFirst = state.meaningFirst === true;
   const frontFace = meaningFirst
     ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>`
@@ -631,19 +631,33 @@ function speakJapaneseText(text, force = false) {
   window.speechSynthesis.speak(utterance);
 }
 
-// Bật/tắt loa: khi tắt, dừng always dừng âm đang phát; khi bật lại, đọc luôn thẻ hiện tại
+// Update speaker button icon/state in place (no full re-render)
+function updateSpeakButtons() {
+  document.querySelectorAll(".flashcard-speak").forEach((button) => {
+    const muted = state.autoSpeak === false;
+    button.classList.toggle("is-muted", muted);
+    button.textContent = muted ? "🔇" : "🔊";
+    button.setAttribute("aria-label", muted ? "Bật loa" : "Tắt loa");
+    button.setAttribute("aria-pressed", String(!muted));
+    button.title = muted ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)";
+    if (muted) button.classList.remove("is-speaking");
+  });
+}
+
+// Toggle speaker: mute stops current playback; unmute speaks the current card right away
 function toggleAutoSpeak() {
   state.autoSpeak = state.autoSpeak === false;
   localStorage.setItem("haru-auto-speak", state.autoSpeak ? "1" : "");
   if (state.autoSpeak === false) {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    showToast("Đã tắt loa.");
-  } else {
-    if (state.route === "practice") speakPracticeCard(true);
-    else if (state.route === "grammar") speakGrammarCard(true);
-    else if (state.route === "kanji") speakKanjiCard(true);
-    if (state.route === "settings") render();
-    showToast("Đã bật loa.");
+  } else if (state.route === "practice") {
+    speakPracticeCard(true);
+  } else if (state.route === "grammar") {
+    speakGrammarCard(true);
+  } else if (state.route === "kanji") {
+    speakKanjiCard(true);
+  } else if (state.route === "settings") {
+    render();
   }
 }
 
@@ -1470,7 +1484,7 @@ function renderAdminStudents() {
       return `<div class="student-learning-session"><span><strong>${escapeHtml(session.lessonTitle || "Bài học")}</strong><small>${modeLabel} · ${statusLabel} · ${escapeHtml(formatDate(session.startedAt))}</small><small>${escapeHtml(formatLearningDuration(session.durationSeconds))}${cardProgress}</small></span></div>`;
     }).join("")
     : `<div class="empty-state compact-empty"><strong>Chưa có thời gian học</strong><p>Thời gian sẽ xuất hiện khi học viên luyện flashcard.</p></div>`;
-  // Bài hoàn thành = có ít nhất 1 phiên flashcard completed; sắp xếp theo lần hoàn thành gần nhất
+  // Completed lesson = at least one completed flashcard session; sorted by latest completion
   const selectedSessions = selected?.learningSessions || [];
   const learningSessionsByLesson = new Map();
   selectedSessions.forEach((session) => {
@@ -2015,8 +2029,8 @@ function syncLearningSessionElapsed(persist = false) {
     session.elapsedSeconds += Math.max(0, (now - session.lastTickAt) / 1000);
   }
   session.lastTickAt = now;
-  // Persist cả khi không đến chu kỳ 15s nếu đã trả thẻ (đếm thay đổi) — giữ realtime
-  // vừa đủ mà vẫn gộp nhiều thẻ vào 1 lần ghi duy nhất giữa phiên
+  // Persist before the 15s cycle when cards were answered (count changed) - close to realtime
+  // while still batching multiple cards into a single write per cycle
   if (!persist || (session.elapsedSeconds < session.nextPersistAt && session.persistedCards === session.completedCards)) return;
   session.nextPersistAt = session.elapsedSeconds + 15;
   session.persistedCards = session.completedCards;
@@ -2106,8 +2120,8 @@ function startLearningSession(mode, lessonId, lessonTitle, cardCount = null) {
 function updateLearningSessionResult(known) {
   const session = state.learningSession;
   if (!session || session.mode !== "flashcard") return;
-  // Chỉ cập nhật bộ đếm trong bộ nhớ — persist theo chu kỳ 15s (syncLearningSessionElapsed)
-  // và lúc kết thúc phiên (finishLearningSessionNow) để tiết kiệm quota ghi
+  // Memory-only counters - persisted on the 15s cycle (syncLearningSessionElapsed)
+  // and at session end (finishLearningSessionNow) to save write quota
   session.completedCards += 1;
   if (known) session.knownCards += 1;
 }
@@ -2177,8 +2191,8 @@ async function loadStudents() {
       const eligibleLessonIds = new Set(state.lessons
         .filter((lesson) => lesson.published !== false && allowedLevels(maxLevel).includes(lesson.level || "N4"))
         .map((lesson) => lesson.id));
-      // Tiến độ tính từ phiên học flashcard đã hoàn thành (progress subcollection giờ
-      // chỉ chứa knownIds nên không còn dữ liệu "bài hoàn thành" kiểu cũ)
+      // Progress counts completed flashcard sessions (the progress subcollection now
+      // only stores knownIds - legacy per-lesson completion data no longer exists)
       const eligibleSessions = learningSessions.filter((session) =>
         session.mode === "flashcard" && session.completed
         && session.lessonId && eligibleLessonIds.has(session.lessonId));
@@ -2649,8 +2663,8 @@ function recordPracticeResult(result) {
   commitPracticeResult(result);
 }
 
-// Hoàn tác lần trả thẻ gần nhất: "known" → thẻ quay lại đầu queue, bỏ khỏi danh sách
-// đã thuộc; "not-known" → kéo thẻ từ cuối queue về lại đầu
+// Undo the last answer: "known" -> card returns to the front of the queue and is removed
+// from the known list; "not-known" -> pull the card from the queue tail back to the front
 function undoPracticeResult() {
   const last = state.lastPracticeResult;
   if (!last) return;
@@ -2692,7 +2706,7 @@ function commitGrammarResult(result) {
   const known = result === "known";
   const point = grammarPoints().find((item) => item.id === cardId);
   if (!point) {
-    // Thẻ không còn trong deck (bài vừa bị sửa/xóa) — bỏ qua, không ghi key sai
+    // Card no longer in the deck (lesson just edited/deleted) - skip, never write a wrong key
     state.grammarRevealed = false;
     render();
     return;
@@ -2763,7 +2777,7 @@ function commitKanjiResult(result) {
   const known = result === "known";
   const card = kanjiStudyCards(kanjiPoints()).find((item) => item.id === cardId);
   if (!card) {
-    // Thẻ không còn trong deck (bài vừa bị sửa/xóa) — bỏ qua, không ghi key sai
+    // Card no longer in the deck (lesson just edited/deleted) - skip, never write a wrong key
     state.kanjiRevealed = false;
     render();
     return;
@@ -3053,22 +3067,19 @@ document.addEventListener("click", async (event) => {
   if (target.dataset.action === "speak-card") {
     event.stopPropagation();
     toggleAutoSpeak();
-    render();
-    if (state.autoSpeak !== false) speakPracticeCard();
+    updateSpeakButtons();
     return;
   }
   if (target.dataset.action === "grammar-speak-card") {
     event.stopPropagation();
     toggleAutoSpeak();
-    render();
-    if (state.autoSpeak !== false) speakGrammarCard();
+    updateSpeakButtons();
     return;
   }
   if (target.dataset.action === "kanji-speak-card") {
     event.stopPropagation();
     toggleAutoSpeak();
-    render();
-    if (state.autoSpeak !== false) speakKanjiCard();
+    updateSpeakButtons();
     return;
   }
   if (target.dataset.action === "dictionary-speak") {
@@ -3086,6 +3097,8 @@ document.addEventListener("click", async (event) => {
     const revealed = !state.practiceRevealed;
     animatePracticeCardFlip(target, revealed);
     state.practiceRevealed = revealed;
+    // Flipping to the Japanese face with speaker on -> speak; flipping back stays silent
+    if (revealed && state.autoSpeak !== false) speakPracticeCard();
     target.classList.toggle("is-flipped", state.practiceRevealed);
     target.setAttribute("aria-pressed", String(state.practiceRevealed));
     target.setAttribute("aria-label", state.practiceRevealed ? "Thẻ đã lật. Bấm để xem lại từ tiếng Nhật." : "Lật thẻ để xem mặt sau");
@@ -3099,6 +3112,8 @@ document.addEventListener("click", async (event) => {
       return;
     }
     state.grammarRevealed = !state.grammarRevealed;
+    // Flipping to the Japanese face with speaker on -> speak; flipping back stays silent
+    if (state.grammarRevealed && state.autoSpeak !== false) speakGrammarCard();
     target.classList.toggle("is-flipped", state.grammarRevealed);
     target.setAttribute("aria-pressed", String(state.grammarRevealed));
     target.setAttribute("aria-label", state.grammarRevealed ? "Thẻ đã lật. Bấm để xem lại mẫu câu." : "Lật thẻ để xem nghĩa");
@@ -3112,6 +3127,8 @@ document.addEventListener("click", async (event) => {
       return;
     }
     state.kanjiRevealed = !state.kanjiRevealed;
+    // Flipping to the Japanese face with speaker on -> speak; flipping back stays silent
+    if (state.kanjiRevealed && state.autoSpeak !== false) speakKanjiCard();
     target.classList.toggle("is-flipped", state.kanjiRevealed);
     target.setAttribute("aria-pressed", String(state.kanjiRevealed));
     target.setAttribute("aria-label", state.kanjiRevealed ? "Thẻ đã lật. Bấm để xem lại kanji." : "Lật thẻ để xem nghĩa");
@@ -3437,8 +3454,8 @@ document.addEventListener("input", (event) => {
     nextInput.focus();
     nextInput.setSelectionRange(cursor, cursor);
   }
-  // Tự điền "Thứ tự trong bài" = số mục hiện có của bài đó + 1 (chỉ khi admin chưa
-  // tự sửa ô này — không đè giá trị nhập tay)
+  // Auto-fill the in-lesson order = existing items in that lesson + 1 (only until the
+  // admin edits the field manually - never overwrite manual input)
   if (event.target.name === "lessonNumber") {
     const orderInput = event.target.closest("form")?.querySelector("[data-auto-order]");
     if (orderInput && !orderInput.dataset.userEdited) {
@@ -3491,9 +3508,9 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  // Thẻ flashcard giờ là div role="button" — Enter/Space khi focus vào thẻ (hoặc nút
-  // loa bên trong) phải lật thẻ như click. Nút loa giữ hành vi riêng (bật/tắt loa),
-  // Enter/Space trên nút loa => flip như yêu cầu
+  // The flashcard is a div role="button" - Enter/Space while the card (or the speaker
+  // button inside) is focused must flip it like a click. The speaker keeps its own
+  // toggle behavior; Enter/Space on it flips the card as requested
   if ((event.key === "Enter" || event.key === " ") && event.target.matches(".flashcard, .flashcard .flashcard-speak")) {
     event.preventDefault();
     const card = event.target.closest(".flashcard");
@@ -3508,8 +3525,8 @@ document.addEventListener("keydown", (event) => {
     state.lessonPickerOpen = null;
     render();
   }
-  // Phím tắt khi luyện thẻ: → đã thuộc, ← chưa thuộc, ↑/↓ hoặc Space lật thẻ, A bật/tắt loa.
-  // Bỏ qua khi đang gõ (input/textarea/select) hoặc có modifier key.
+  // Study shortcuts: Right = known, Left = not known, Up/Down or Space flips the card, A toggles the speaker.
+  // Ignored while typing (input/textarea/select) or with modifier keys held.
   const arrowKey = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[event.key];
   const isStudyInput = event.target.matches("input, textarea, select") || event.target.isContentEditable;
   if ((arrowKey || event.key === "a" || event.key === "A" || event.key === " ") && !isStudyInput && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -3520,13 +3537,9 @@ document.addEventListener("keydown", (event) => {
     if (!studyRoute) return;
     event.preventDefault();
     if (event.key === "a" || event.key === "A") {
+      // Update the speaker icon in place only - no render() so the card never jumps
       toggleAutoSpeak();
-      render();
-      if (state.autoSpeak !== false) {
-        if (studyRoute === "practice") speakPracticeCard();
-        else if (studyRoute === "grammar") speakGrammarCard();
-        else speakKanjiCard();
-      }
+      updateSpeakButtons();
     } else if (arrowKey === "right") {
       if (studyRoute === "practice") animatePracticeResult("known");
       else if (studyRoute === "grammar") animateGrammarResult("known");
