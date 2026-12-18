@@ -294,19 +294,17 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard-back-face strong { font-family: "DM Sans", sans-serif; font-size: clamp(17px, 3.2vw, 28px); }
 .flashcard-face small { position: relative; z-index: 1; color: var(--muted); font-size: 11px; }
 .flashcard-face .flashcard-back-reading { color: var(--text); font-size: 14px; font-family: "Noto Sans JP", sans-serif; }
-.flashcard-speak { position: absolute; z-index: 4; top: 14px; left: 14px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border-strong); border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1; backdrop-filter: blur(3px); transition: color .16s ease, border-color .16s ease, transform .68s cubic-bezier(.2, .75, .25, 1), scale .16s ease; }
+.flashcard-speak { position: absolute; z-index: 4; top: 14px; left: 14px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border-strong); border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1; backdrop-filter: blur(3px); transition: color .16s ease, border-color .16s ease, opacity .3s ease, scale .16s ease; }
 .flashcard-speak:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); scale: 1.06; }
 .flashcard-speak.is-speaking { color: var(--accent); border-color: var(--accent); }
 .flashcard-speak.is-muted { opacity: .55; }
 .flashcard-speak.is-muted:hover { opacity: 1; }
 .flashcard-speak:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Speaker rotates in sync with the card flip so it follows the flip animation */
-.practice-deck:has(.flashcard.is-flipped) .flashcard-speak { transform: rotateY(180deg); }
-/* Loa chỉ nằm ở mặt tiếng Nhật: ẩn khi mặt hiển thị là nghĩa tiếng Việt.
-   Thường: Nhật ở mặt trước → ẩn khi lật. Học ngược (meaning-first): Nhật ở mặt sau → ẩn khi CHƯA lật. */
+/* Loa nằm trong thẻ, gắn liền thẻ khi lật. Chỉ hiện ở mặt tiếng Nhật:
+   thường (Nhật ở mặt trước) → ẩn khi lật; học ngược (Nhật ở mặt sau) → ẩn khi chưa lật. */
 .practice-deck:has(.flashcard.is-flipped) .flashcard-speak { opacity: 0; pointer-events: none; }
-.practice-deck.meaning-first .flashcard-speak { opacity: 0; pointer-events: none; transform: rotateY(180deg); }
-.practice-deck.meaning-first:has(.flashcard.is-flipped) .flashcard-speak { opacity: 1; pointer-events: auto; transform: rotateY(0deg); }
+.practice-deck.meaning-first .flashcard-speak { opacity: 0; pointer-events: none; }
+.practice-deck.meaning-first:has(.flashcard.is-flipped) .flashcard-speak { opacity: 1; pointer-events: auto; }
 .practice-deck:has(.flashcard.is-flipped) .flashcard-speak.is-speaking,
 .practice-deck.meaning-first .flashcard-speak.is-speaking { opacity: 1; pointer-events: auto; }
 .card-watermark { position: absolute; right: 4%; bottom: -22%; color: color-mix(in srgb, var(--accent) 7%, transparent); font-family: "Noto Sans JP", sans-serif; font-size: clamp(150px, 28vw, 300px); pointer-events: none; }
@@ -388,7 +386,6 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .kanji-word p span { color: var(--quiet); font-size: 11px; }
 .kanji-word small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
 .kanji-word-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
-.kanji-flash-glyph { font-size: clamp(56px, 12vw, 96px) !important; letter-spacing: .05em; line-height: 1.15; }
 .button { min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 15px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; transition: .18s; }
 .button span { font-size: 15px; font-weight: 400; }
 .button-primary { background: var(--accent); color: #10251b; }
