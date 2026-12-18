@@ -365,6 +365,7 @@ function updateUserChrome() {
   document.querySelector("#account-signup").hidden = Boolean(state.user);
   document.querySelector("#account-profile").hidden = !state.user;
   document.querySelector("#account-settings").hidden = !state.user;
+  document.querySelector("#account-admin").hidden = !state.authReady || !state.user || !hasManagementAccess();
   document.querySelector("#account-menu-divider").hidden = !state.user;
   document.querySelector("#account-signout").hidden = !state.user;
   document.querySelectorAll('[data-nav="kanji"]').forEach((item) => {
@@ -375,9 +376,6 @@ function updateUserChrome() {
   });
   document.querySelectorAll('[data-nav="dictionary"]').forEach((item) => {
     item.hidden = !state.authReady || !state.user;
-  });
-  document.querySelectorAll('[data-nav="admin"]').forEach((item) => {
-    item.hidden = !state.authReady || !state.user || !hasManagementAccess();
   });
 }
 
@@ -964,6 +962,7 @@ function renderSettings() {
       <div class="settings-row"><div><strong>Cỡ chữ</strong><small>Hiện tại: ${Math.round(state.textScale * 100)}%</small></div><div class="text-size-controls" role="group" aria-label="Điều chỉnh cỡ chữ"><button class="text-size-button" data-action="text-smaller" aria-label="Giảm cỡ chữ">A−</button><button class="text-size-button" data-action="text-larger" aria-label="Tăng cỡ chữ">A+</button></div></div>
       <div class="settings-row"><div><strong>Cách đọc Kanji</strong><small>Hiện tại: ${state.kanjiReadingSide === "back" ? "Mặt sau" : "Mặt trước"} · Áp dụng cho từ có kanji; từ không có kanji vẫn hiện cách đọc ở mặt trước</small></div><div class="reading-side-options" role="radiogroup" aria-label="Vị trí hiển thị cách đọc">${[["front", "Mặt trước"], ["back", "Mặt sau"]].map(([side, sideLabel]) => `<button type="button" class="reading-side-option${state.kanjiReadingSide === side ? " selected" : ""}" data-action="set-kanji-reading-side" data-side="${side}" role="radio" aria-checked="${state.kanjiReadingSide === side}">${sideLabel}</button>`).join("")}</div></div>
       <div class="settings-row"><div><strong>Học ngược</strong><small>Hiện tại: ${state.meaningFirst ? "Nghĩa trước" : "Tiếng Nhật trước"} · Hiện mặt nghĩa tiếng Việt ra trước khi lật thẻ — áp dụng cho Flashcard, Ngữ pháp và Kanji</small></div><div class="reading-side-options" role="radiogroup" aria-label="Chế độ học ngược">${[["off", "Tiếng Nhật trước"], ["on", "Nghĩa trước"]].map(([value, label]) => `<button type="button" class="reading-side-option${(state.meaningFirst ? "on" : "off") === value ? " selected" : ""}" data-action="set-meaning-first" data-value="${value}" role="radio" aria-checked="${(state.meaningFirst ? "on" : "off") === value}">${label}</button>`).join("")}</div></div>
+      ${hasManagementAccess() ? `<div class="settings-row"><div><strong>Quản trị</strong><small>Quản lý bài học, kanji, ngữ pháp và học viên</small></div><button class="button button-quiet" data-action="account-admin">Mở Quản trị →</button></div>` : ""}
     </section>`;
 }
 
@@ -2029,11 +2028,10 @@ function syncLearningSessionElapsed(persist = false) {
     session.elapsedSeconds += Math.max(0, (now - session.lastTickAt) / 1000);
   }
   session.lastTickAt = now;
-  // Persist before the 15s cycle when cards were answered (count changed) - close to realtime
-  // while still batching multiple cards into a single write per cycle
-  if (!persist || (session.elapsedSeconds < session.nextPersistAt && session.persistedCards === session.completedCards)) return;
-  session.nextPersistAt = session.elapsedSeconds + 15;
-  session.persistedCards = session.completedCards;
+  // Persist only on the 30s cycle (and at session finish) - one write per 30s caps
+  // quota usage; final numbers are always corrected by finishLearningSessionNow
+  if (!persist || session.elapsedSeconds < session.nextPersistAt) return;
+  session.nextPersistAt = session.elapsedSeconds + 30;
   const durationSeconds = Math.round(session.elapsedSeconds);
   queueLearningSessionOperation(() => state.firestore.updateDoc(session.ref, {
     durationSeconds,
@@ -2041,7 +2039,6 @@ function syncLearningSessionElapsed(persist = false) {
     knownCards: session.knownCards
   })).catch((error) => {
     console.error("Could not save learning time.", error);
-    showToast("Không thể lưu thời gian học. Hãy thử lại sau.", "error");
   });
 }
 
@@ -2108,8 +2105,7 @@ function startLearningSession(mode, lessonId, lessonTitle, cardCount = null) {
       elapsedSeconds: 0,
       completedCards: 0,
       knownCards: 0,
-      persistedCards: 0,
-      nextPersistAt: 15,
+      nextPersistAt: 30,
       lastTickAt: performance.now(),
       active: learningPageIsActive()
     };
@@ -2120,7 +2116,7 @@ function startLearningSession(mode, lessonId, lessonTitle, cardCount = null) {
 function updateLearningSessionResult(known) {
   const session = state.learningSession;
   if (!session || session.mode !== "flashcard") return;
-  // Memory-only counters - persisted on the 15s cycle (syncLearningSessionElapsed)
+  // Memory-only counters - persisted on the 30s cycle (syncLearningSessionElapsed)
   // and at session end (finishLearningSessionNow) to save write quota
   session.completedCards += 1;
   if (known) session.knownCards += 1;
@@ -3107,6 +3103,11 @@ document.addEventListener("click", async (event) => {
     setRoute("settings");
     return;
   }
+  if (target.dataset.action === "account-admin") {
+    closeAccountMenu();
+    setRoute("admin");
+    return;
+  }
   if (target.dataset.action === "set-theme") {
     const theme = target.dataset.theme;
     if (!themeOrder.includes(theme)) return;
@@ -3771,6 +3772,17 @@ window.addEventListener("blur", () => {
 
 window.addEventListener("pagehide", () => {
   if (!state.learningSession) return;
+  // Last-chance save on exit - best effort; the 30s cycle + finish write cover normal paths
+  try {
+    const durationSeconds = Math.round(state.learningSession.elapsedSeconds);
+    state.firestore.updateDoc(state.learningSession.ref, {
+      durationSeconds,
+      completedCards: state.learningSession.completedCards,
+      knownCards: state.learningSession.knownCards
+    }).catch(() => {});
+  } catch (error) {
+    console.error("Could not save learning time on page exit.", error);
+  }
   void finishLearningSession(false).catch((error) => {
     console.error("Could not save learning time on page exit.", error);
   });
