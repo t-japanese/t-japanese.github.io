@@ -20,6 +20,10 @@ const state = {
   preferenceWriteQueue: Promise.resolve(),
   textScale: 1,
   kanjiReadingSide: "front",
+  meaningFirst: false,
+  lastPracticeResult: null,
+  lastGrammarResult: null,
+  lastKanjiResult: null,
   user: null,
   isAdmin: false,
   lessons: [],
@@ -260,6 +264,10 @@ function applyStoredPreferences(preferences) {
     state.kanjiReadingSide = preferences.kanjiReadingSide;
     localStorage.setItem("haru-kanji-reading-side", preferences.kanjiReadingSide);
   }
+  if (preferences?.meaningFirst === true || preferences?.meaningFirst === false) {
+    state.meaningFirst = preferences.meaningFirst;
+    localStorage.setItem("haru-meaning-first", preferences.meaningFirst ? "1" : "");
+  }
   const textScale = Number(preferences?.textScale);
   if (!themeOrder.includes(preferences?.theme) || !Number.isFinite(textScale) || textScale < 0.8 || textScale > 1.3) return false;
   document.documentElement.dataset.theme = preferences.theme;
@@ -280,7 +288,8 @@ async function savePreferencesToAccount() {
       ? document.documentElement.dataset.theme
       : "dark",
     textScale: state.textScale,
-    kanjiReadingSide: state.kanjiReadingSide === "back" ? "back" : "front"
+    kanjiReadingSide: state.kanjiReadingSide === "back" ? "back" : "front",
+    meaningFirst: state.meaningFirst === true
   };
   const previousWrite = state.preferenceWriteQueue;
   const currentWrite = previousWrite.catch(() => {}).then(() =>
@@ -387,6 +396,7 @@ function syncPracticeDeck(cards) {
   state.practiceKnown = cards.filter((card) => known.has(card.id)).map((card) => card.id);
   state.practiceShuffled = false;
   state.practiceRevealed = false;
+  state.lastPracticeResult = null;
 }
 
 function syncGrammarDeck(points) {
@@ -399,6 +409,7 @@ function syncGrammarDeck(points) {
   state.grammarKnown = points.filter((point) => known.has(knownItemKey(point))).map((point) => point.id);
   state.grammarShuffled = false;
   state.grammarRevealed = false;
+  state.lastGrammarResult = null;
 }
 
 function syncKanjiDeck(points) {
@@ -411,6 +422,7 @@ function syncKanjiDeck(points) {
   state.kanjiKnown = points.filter((point) => known.has(knownItemKey(point))).map((point) => point.id);
   state.kanjiShuffled = false;
   state.kanjiRevealed = false;
+  state.lastKanjiResult = null;
 }
 
 const lessonPickerSummary = (lessons, selectedKeys) => {
@@ -501,7 +513,7 @@ function renderPractice() {
     return `${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? "Đăng nhập để luyện tập" : accessPending ? "Chưa được cấp quyền học" : "Chưa có thẻ ghi nhớ"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm thẻ từ/cụm từ và nghĩa trong phần quản trị bài học."}</p></div>`;
   }
   if (!state.practiceQueue.length) {
-    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button></section>`;
+    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><div class="practice-complete-actions"><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button>${state.lastPracticeResult ? `<button class="button button-quiet" data-action="practice-undo">↩ Hoàn tác thẻ vừa rồi</button>` : ""}</div></section>`;
   }
   const cardById = new Map(cards.map((card) => [card.id, card]));
   const card = cardById.get(state.practiceQueue[0]);
@@ -515,6 +527,14 @@ function renderPractice() {
   const front = card.reading && !readingOnBack
     ? `<ruby><span lang="ja">${escapeHtml(card.front)}</span><rt lang="ja">${escapeHtml(card.reading)}</rt></ruby>`
     : `<span lang="ja">${escapeHtml(card.front)}</span>`;
+  // Học ngược: hiện mặt nghĩa (Việt) trước, lật mới thấy tiếng Nhật
+  const meaningFirst = state.meaningFirst === true;
+  const frontFace = meaningFirst
+    ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>`
+    : `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>`;
+  const backFace = meaningFirst
+    ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong>${readingOnBack ? "" : (card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : "")}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
+    : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`;
   const speakButton = `<button type="button" class="flashcard-speak" data-action="speak-card" aria-label="Phát âm từ tiếng Nhật" title="Phát âm">🔊</button>`;
   return `<section class="practice-wrap">${lessonSelector}<div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${notKnown}</i>Chưa thuộc</span>
@@ -525,8 +545,8 @@ function renderPractice() {
         ${speakButton}
         <button class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" aria-label="Lật thẻ để xem mặt sau" aria-pressed="${state.practiceRevealed}">
           <span class="flashcard-inner">
-            <span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>
-            <span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>
+            ${frontFace}
+            ${backFace}
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
@@ -536,10 +556,11 @@ function renderPractice() {
         <button class="practice-review-button practice-skip" data-action="practice-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
         <button class="practice-review-button practice-known" data-action="practice-known" aria-label="Đã thuộc"><span aria-hidden="true">✓</span><span class="review-text">Đã thuộc</span></button>
       </div><div class="practice-deck-actions">
+        <button class="button button-quiet" data-action="practice-undo" ${state.lastPracticeResult ? "" : "disabled"} title="Hoàn tác lần trả thẻ gần nhất">↩ Hoàn tác</button>
         <button class="button button-quiet ${state.practiceShuffled ? "is-selected" : ""}" data-action="practice-shuffle" aria-pressed="${state.practiceShuffled}" ${remaining < 2 ? "disabled" : ""}><span aria-hidden="true">${state.practiceShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
         <button class="button button-quiet" data-action="practice-reset">↻ Đặt lại</button>
       </div></div>
-      <p class="practice-hint">Vuốt sang trái: chưa thuộc · Vuốt sang phải: đã thuộc · Nhấn thẻ để lật.</p>
+      <p class="practice-hint">Vuốt hoặc ← →: chưa thuộc / đã thuộc · ↑ ↓ hoặc nhấn thẻ để lật.</p>
     </section>`;
 }
 
@@ -622,7 +643,7 @@ function renderGrammar() {
   if (state.grammarStudyMode) {
     syncGrammarDeck(points);
     if (!state.grammarQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><div class="practice-complete-actions"><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button>${state.lastGrammarResult ? `<button class="button button-quiet" data-action="grammar-undo">↩ Hoàn tác thẻ vừa rồi</button>` : ""}</div></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.grammarQueue[0]);
@@ -631,6 +652,13 @@ function renderGrammar() {
     const progressPercent = points.length ? Math.round((known / points.length) * 100) : 0;
     const pattern = String(point.pattern || point.title || "").trim();
     const meaning = String(point.meaning || "").trim() || String(point.title || "").trim();
+    const meaningFirst = state.meaningFirst === true;
+    const grammarFrontFace = meaningFirst
+      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>Nhấn vào thẻ để xem mẫu câu</small><span class="card-watermark" aria-hidden="true">文</span></span>`
+      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">MẪU CÂU</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>Nhấn vào thẻ để xem nghĩa</small><span class="card-watermark" aria-hidden="true">文</span></span>`;
+    const grammarBackFace = meaningFirst
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">MẪU CÂU</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber} · ${point.title || ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
+      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber} · ${point.title || ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>`;
     return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>Chưa thuộc</span>
@@ -641,8 +669,8 @@ function renderGrammar() {
         <button type="button" class="flashcard-speak" data-action="grammar-speak-card" aria-label="Phát âm mẫu câu tiếng Nhật" title="Phát âm">🔊</button>
         <button class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.grammarRevealed}">
           <span class="flashcard-inner">
-            <span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">MẪU CÂU</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>Nhấn vào thẻ để xem nghĩa</small><span class="card-watermark" aria-hidden="true">文</span></span>
-            <span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber} · ${point.title || ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>
+            ${grammarFrontFace}
+            ${grammarBackFace}
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
@@ -652,11 +680,12 @@ function renderGrammar() {
         <button class="practice-review-button practice-skip" data-action="grammar-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
         <button class="practice-review-button practice-known" data-action="grammar-known" aria-label="Đã thuộc"><span aria-hidden="true">✓</span><span class="review-text">Đã thuộc</span></button>
       </div><div class="practice-deck-actions">
+        <button class="button button-quiet" data-action="grammar-undo" ${state.lastGrammarResult ? "" : "disabled"} title="Hoàn tác lần trả thẻ gần nhất">↩ Hoàn tác</button>
         <button class="button button-quiet ${state.grammarShuffled ? "is-selected" : ""}" data-action="grammar-shuffle" aria-pressed="${state.grammarShuffled}" ${state.grammarQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.grammarShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
         <button class="button button-quiet" data-action="grammar-reset">↻ Đặt lại</button>
         <button class="button button-quiet" data-action="grammar-exit-study">✕ Thoát luyện thẻ</button>
       </div></div>
-      <p class="practice-hint">Vuốt sang trái: chưa thuộc · Vuốt sang phải: đã thuộc · Nhấn thẻ để lật.</p>
+      <p class="practice-hint">Vuốt hoặc ← →: chưa thuộc / đã thuộc · ↑ ↓ hoặc nhấn thẻ để lật.</p>
     </section>`;
   }
   const list = points.map((point) => {
@@ -766,7 +795,7 @@ function renderKanji() {
   if (state.kanjiStudyMode) {
     syncKanjiDeck(points);
     if (!state.kanjiQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${points.length} kanji. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${points.length} kanji. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><div class="practice-complete-actions"><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button>${state.lastKanjiResult ? `<button class="button button-quiet" data-action="kanji-undo">↩ Hoàn tác thẻ vừa rồi</button>` : ""}</div></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.kanjiQueue[0]);
@@ -776,6 +805,13 @@ function renderKanji() {
     const kanji = String(point.kanji || "").trim();
     const meaning = String(point.meaning || "").trim();
     const hanViet = String(point.hanViet || "").trim();
+    const meaningFirst = state.meaningFirst === true;
+    const kanjiFrontFace = meaningFirst
+      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning || hanViet)}</strong><small>Nhấn vào thẻ để xem kanji</small><span class="card-watermark" aria-hidden="true">漢</span></span>`
+      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">KANJI</span><strong class="kanji-flash-glyph" lang="ja">${escapeHtml(kanji)}</strong><small>${hanViet ? escapeHtml(hanViet) : "Nhấn vào thẻ để xem nghĩa"}</small><span class="card-watermark" aria-hidden="true">漢</span></span>`;
+    const kanjiBackFace = meaningFirst
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">KANJI</span><strong class="kanji-flash-glyph" lang="ja">${escapeHtml(kanji)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber}${hanViet ? ` · ${hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
+      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning || hanViet)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber}${hanViet ? ` · ${hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>`;
     return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>Chưa thuộc</span>
@@ -786,8 +822,8 @@ function renderKanji() {
         <button type="button" class="flashcard-speak" data-action="kanji-speak-card" aria-label="Phát âm từ vựng tiếng Nhật" title="Phát âm">🔊</button>
         <button class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.kanjiRevealed}">
           <span class="flashcard-inner">
-            <span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">KANJI</span><strong class="kanji-flash-glyph" lang="ja">${escapeHtml(kanji)}</strong><small>${hanViet ? escapeHtml(hanViet) : "Nhấn vào thẻ để xem nghĩa"}</small><span class="card-watermark" aria-hidden="true">漢</span></span>
-            <span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning || hanViet)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber}${hanViet ? ` · ${hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>
+            ${kanjiFrontFace}
+            ${kanjiBackFace}
           </span>
           <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
           <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
@@ -797,11 +833,12 @@ function renderKanji() {
         <button class="practice-review-button practice-skip" data-action="kanji-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
         <button class="practice-review-button practice-known" data-action="kanji-known" aria-label="Đã thuộc"><span aria-hidden="true">✓</span><span class="review-text">Đã thuộc</span></button>
       </div><div class="practice-deck-actions">
+        <button class="button button-quiet" data-action="kanji-undo" ${state.lastKanjiResult ? "" : "disabled"} title="Hoàn tác lần trả thẻ gần nhất">↩ Hoàn tác</button>
         <button class="button button-quiet ${state.kanjiShuffled ? "is-selected" : ""}" data-action="kanji-shuffle" aria-pressed="${state.kanjiShuffled}" ${state.kanjiQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.kanjiShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
         <button class="button button-quiet" data-action="kanji-reset">↻ Đặt lại</button>
         <button class="button button-quiet" data-action="kanji-exit-study">✕ Thoát luyện thẻ</button>
       </div></div>
-      <p class="practice-hint">Vuốt sang trái: chưa thuộc · Vuốt sang phải: đã thuộc · Nhấn thẻ để lật.</p>
+      <p class="practice-hint">Vuốt hoặc ← →: chưa thuộc / đã thuộc · ↑ ↓ hoặc nhấn thẻ để lật.</p>
     </section>`;
   }
   const list = points.map((point) => {
@@ -851,6 +888,7 @@ function renderSettings() {
       <div class="settings-row"><div><strong>Giao diện</strong><small>Hiện tại: ${themeNames[currentTheme]}</small></div><div class="theme-options" role="radiogroup" aria-label="Chọn giao diện">${themeOrder.map((theme) => `<button type="button" class="theme-option theme-${theme} ${currentTheme === theme ? "selected" : ""}" data-action="set-theme" data-theme="${theme}" role="radio" aria-checked="${currentTheme === theme}" aria-label="${themeNames[theme]}"><span></span>${themeNames[theme]}</button>`).join("")}</div></div>
       <div class="settings-row"><div><strong>Cỡ chữ</strong><small>Hiện tại: ${Math.round(state.textScale * 100)}%</small></div><div class="text-size-controls" role="group" aria-label="Điều chỉnh cỡ chữ"><button class="text-size-button" data-action="text-smaller" aria-label="Giảm cỡ chữ">A−</button><button class="text-size-button" data-action="text-larger" aria-label="Tăng cỡ chữ">A+</button></div></div>
       <div class="settings-row"><div><strong>Cách đọc Kanji</strong><small>Hiện tại: ${state.kanjiReadingSide === "back" ? "Mặt sau" : "Mặt trước"} · Áp dụng cho từ có kanji; từ không có kanji vẫn hiện cách đọc ở mặt trước</small></div><div class="reading-side-options" role="radiogroup" aria-label="Vị trí hiển thị cách đọc">${[["front", "Mặt trước"], ["back", "Mặt sau"]].map(([side, sideLabel]) => `<button type="button" class="reading-side-option${state.kanjiReadingSide === side ? " selected" : ""}" data-action="set-kanji-reading-side" data-side="${side}" role="radio" aria-checked="${state.kanjiReadingSide === side}">${sideLabel}</button>`).join("")}</div></div>
+      <div class="settings-row"><div><strong>Học ngược</strong><small>Hiện tại: ${state.meaningFirst ? "Nghĩa trước" : "Tiếng Nhật trước"} · Hiện mặt nghĩa tiếng Việt ra trước khi lật thẻ — áp dụng cho Flashcard, Ngữ pháp và Kanji</small></div><div class="reading-side-options" role="radiogroup" aria-label="Chế độ học ngược">${[["off", "Tiếng Nhật trước"], ["on", "Nghĩa trước"]].map(([value, label]) => `<button type="button" class="reading-side-option${(state.meaningFirst ? "on" : "off") === value ? " selected" : ""}" data-action="set-meaning-first" data-value="${value}" role="radio" aria-checked="${(state.meaningFirst ? "on" : "off") === value}">${label}</button>`).join("")}</div></div>
     </section>`;
 }
 
@@ -2524,6 +2562,7 @@ function commitPracticeResult(result) {
   if (state.route !== "practice" || !state.practiceQueue.length) return;
   const cardId = state.practiceQueue.shift();
   const known = result === "known";
+  state.lastPracticeResult = { cardId, cardKey: cardId, result: known ? "known" : "not-known" };
   updateLearningSessionResult(known);
   if (known) {
     if (!state.practiceKnown.includes(cardId)) state.practiceKnown.push(cardId);
@@ -2547,6 +2586,28 @@ function commitPracticeResult(result) {
 
 function recordPracticeResult(result) {
   commitPracticeResult(result);
+}
+
+// Hoàn tác lần trả thẻ gần nhất: "known" → thẻ quay lại đầu queue, bỏ khỏi danh sách
+// đã thuộc; "not-known" → kéo thẻ từ cuối queue về lại đầu
+function undoPracticeResult() {
+  const last = state.lastPracticeResult;
+  if (!last) return;
+  const index = state.practiceQueue.indexOf(last.cardId);
+  if (index !== -1) state.practiceQueue.splice(index, 1);
+  state.practiceQueue.unshift(last.cardId);
+  if (last.result === "known") {
+    state.practiceKnown = state.practiceKnown.filter((id) => id !== last.cardId);
+    markKnownProgress("flashcards", last.cardKey, false);
+  }
+  const session = state.learningSession;
+  if (session && session.mode === "flashcard") {
+    session.completedCards = Math.max(0, session.completedCards - 1);
+    if (last.result === "known") session.knownCards = Math.max(0, session.knownCards - 1);
+  }
+  state.lastPracticeResult = null;
+  state.practiceRevealed = false;
+  render();
 }
 
 function animatePracticeResult(result) {
@@ -2576,6 +2637,7 @@ function commitGrammarResult(result) {
     return;
   }
   const cardKey = knownItemKey(point);
+  state.lastGrammarResult = { cardId, cardKey, result: known ? "known" : "not-known" };
   if (known) {
     if (!state.grammarKnown.includes(cardId)) state.grammarKnown.push(cardId);
     markKnownProgress("grammar", cardKey, true);
@@ -2587,6 +2649,21 @@ function commitGrammarResult(result) {
   render();
   const nextCard = document.querySelector("#grammar-flashcard");
   if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
+}
+
+function undoGrammarResult() {
+  const last = state.lastGrammarResult;
+  if (!last) return;
+  const index = state.grammarQueue.indexOf(last.cardId);
+  if (index !== -1) state.grammarQueue.splice(index, 1);
+  state.grammarQueue.unshift(last.cardId);
+  if (last.result === "known") {
+    state.grammarKnown = state.grammarKnown.filter((id) => id !== last.cardId);
+    markKnownProgress("grammar", last.cardKey, false);
+  }
+  state.lastGrammarResult = null;
+  state.grammarRevealed = false;
+  render();
 }
 
 function animateGrammarResult(result) {
@@ -2629,6 +2706,7 @@ function commitKanjiResult(result) {
     return;
   }
   const cardKey = knownItemKey(point);
+  state.lastKanjiResult = { cardId, cardKey, result: known ? "known" : "not-known" };
   if (known) {
     if (!state.kanjiKnown.includes(cardId)) state.kanjiKnown.push(cardId);
     markKnownProgress("kanji", cardKey, true);
@@ -2640,6 +2718,21 @@ function commitKanjiResult(result) {
   render();
   const nextCard = document.querySelector("#kanji-flashcard");
   if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
+}
+
+function undoKanjiResult() {
+  const last = state.lastKanjiResult;
+  if (!last) return;
+  const index = state.kanjiQueue.indexOf(last.cardId);
+  if (index !== -1) state.kanjiQueue.splice(index, 1);
+  state.kanjiQueue.unshift(last.cardId);
+  if (last.result === "known") {
+    state.kanjiKnown = state.kanjiKnown.filter((id) => id !== last.cardId);
+    markKnownProgress("kanji", last.cardKey, false);
+  }
+  state.lastKanjiResult = null;
+  state.kanjiRevealed = false;
+  render();
 }
 
 function animateKanjiResult(result) {
@@ -2978,14 +3071,25 @@ document.addEventListener("click", async (event) => {
       await savePreferencesToAccount();
       break;
     }
+    case "set-meaning-first": {
+      state.meaningFirst = target.dataset.value === "on";
+      localStorage.setItem("haru-meaning-first", state.meaningFirst ? "1" : "");
+      if (state.route === "settings") render();
+      await savePreferencesToAccount();
+      break;
+    }
     case "practice-skip":
       animatePracticeResult("not-known");
       break;
     case "practice-known":
       animatePracticeResult("known");
       break;
+    case "practice-undo":
+      undoPracticeResult();
+      break;
     case "practice-shuffle": {
       if (state.practiceQueue.length < 2) break;
+      state.lastPracticeResult = null;
       if (state.practiceShuffled) {
         const remaining = new Set(state.practiceQueue);
         state.practiceQueue = state.practiceOriginalQueue.filter((cardId) => remaining.has(cardId));
@@ -3011,6 +3115,7 @@ document.addEventListener("click", async (event) => {
       state.practiceKnown = [];
       state.practiceShuffled = false;
       state.practiceRevealed = false;
+      state.lastPracticeResult = null;
       render();
       break;
     }
@@ -3035,8 +3140,12 @@ document.addEventListener("click", async (event) => {
     case "grammar-known":
       animateGrammarResult("known");
       break;
+    case "grammar-undo":
+      undoGrammarResult();
+      break;
     case "grammar-shuffle": {
       if (state.grammarQueue.length < 2) break;
+      state.lastGrammarResult = null;
       if (state.grammarShuffled) {
         const remaining = new Set(state.grammarQueue);
         state.grammarQueue = state.grammarOriginalQueue.filter((cardId) => remaining.has(cardId));
@@ -3062,6 +3171,7 @@ document.addEventListener("click", async (event) => {
       state.grammarKnown = [];
       state.grammarShuffled = false;
       state.grammarRevealed = false;
+      state.lastGrammarResult = null;
       render();
       break;
     }
@@ -3117,8 +3227,12 @@ document.addEventListener("click", async (event) => {
     case "kanji-known":
       animateKanjiResult("known");
       break;
+    case "kanji-undo":
+      undoKanjiResult();
+      break;
     case "kanji-shuffle": {
       if (state.kanjiQueue.length < 2) break;
+      state.lastKanjiResult = null;
       if (state.kanjiShuffled) {
         const remaining = new Set(state.kanjiQueue);
         state.kanjiQueue = state.kanjiOriginalQueue.filter((cardId) => remaining.has(cardId));
@@ -3144,6 +3258,7 @@ document.addEventListener("click", async (event) => {
       state.kanjiKnown = [];
       state.kanjiShuffled = false;
       state.kanjiRevealed = false;
+      state.lastKanjiResult = null;
       render();
       break;
     }
@@ -3314,6 +3429,36 @@ document.addEventListener("keydown", (event) => {
     state.lessonPickerOpen = null;
     render();
   }
+  // Phím mũi tên khi luyện thẻ: → đã thuộc, ← chưa thuộc, ↑/↓ lật thẻ.
+  // Bỏ qua khi đang gõ (input/textarea/select) hoặc có modifier key.
+  const arrowKey = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[event.key];
+  if (!arrowKey || event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (state.route === "practice" && state.practiceQueue.length) {
+    event.preventDefault();
+    if (arrowKey === "right") animatePracticeResult("known");
+    else if (arrowKey === "left") animatePracticeResult("not-known");
+    else {
+      const card = document.querySelector("#flashcard");
+      if (card) card.click();
+    }
+  } else if (state.route === "grammar" && state.grammarStudyMode && state.grammarQueue.length) {
+    event.preventDefault();
+    if (arrowKey === "right") animateGrammarResult("known");
+    else if (arrowKey === "left") animateGrammarResult("not-known");
+    else {
+      const card = document.querySelector("#grammar-flashcard");
+      if (card) card.click();
+    }
+  } else if (state.route === "kanji" && state.kanjiStudyMode && state.kanjiQueue.length) {
+    event.preventDefault();
+    if (arrowKey === "right") animateKanjiResult("known");
+    else if (arrowKey === "left") animateKanjiResult("not-known");
+    else {
+      const card = document.querySelector("#kanji-flashcard");
+      if (card) card.click();
+    }
+  }
 });
 
 document.addEventListener("submit", async (event) => {
@@ -3446,6 +3591,7 @@ document.documentElement.dataset.theme = themeOrder.includes(localStorage.getIte
   ? localStorage.getItem("haru-theme")
   : "dark";
 if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadingSide = "back";
+if (localStorage.getItem("haru-meaning-first") === "1") state.meaningFirst = true;
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 render();
 initializeFirebase();

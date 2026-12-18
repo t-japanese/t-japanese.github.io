@@ -320,6 +320,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .practice-complete > span { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-dark); color: var(--accent); font-size: 28px; }
 .practice-complete h2, .practice-complete p { margin: 0; }
 .practice-complete p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.practice-complete-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
 .practice-hint { margin: 10px 0 0; color: var(--quiet); font-size: 10px; text-align: center; }
 
 /* Grammar section */
