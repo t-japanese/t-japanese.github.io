@@ -1032,7 +1032,7 @@ function renderLessonFlashcardEditor(lesson) {
     <div><strong>Thẻ ghi nhớ</strong><p>Thêm từ/cụm từ tiếng Nhật, cách đọc tùy chọn và nghĩa tiếng Việt. Nếu có cách đọc, thẻ sẽ hiển thị cách đọc phía trên kanji.</p></div>
     <div id="lesson-flashcard-list">${cards.map((card, index) => renderLessonFlashcardEditorRow(card, index)).join("")}</div>
     <div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="flashcard-add">＋ Thêm từ / cụm từ</button></div>
-    <small class="flashcard-import-help">JSON: [{"front":"辞書","reading":"じしょ","back":"từ điển"}]. Các thẻ được thêm vào danh sách hiện tại.</small>
+    <small class="flashcard-import-help">JSON: [{"front":"辞書","reading":"じしょ","back":"từ điển"}] — nhập xong tạo bài ngay (sẽ hỏi tên bài). Cũng hỗ trợ dạng bài học đầy đủ [{"title","level","flashcards":[...]}]: một tệp nhiều bài sẽ nhập tất cả.</small>
   </section>`;
 }
 
@@ -1050,9 +1050,9 @@ function renderAdmin() {
   if (state.adminTab === "roles" && state.isAdmin) return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ TÀI KHOẢN</p><h1>Vai trò <em>権限</em></h1><p>Hệ thống chỉ có hai vai trò: quản trị viên và học viên.</p></div><button class="button button-quiet" data-action="refresh-users">↻ Làm mới</button></section>${tabs}${renderAdminRoles()}`;
   if (state.adminTab === "students") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ HỌC VIÊN VÀ TIẾN ĐỘ</p><h1>Học viên <em>学習者</em></h1><p>Xem tiến độ, thời gian học và quản lý quyền truy cập.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="refresh-students">↻ Làm mới</button></div></section>${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}${tabs}${renderAdminStudents()}`;
   const current = state.editId ? state.lessons.find((item) => item.id === state.editId) : null;
-  return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NỘI DUNG</p><h1>Quản trị <em>管理</em></h1><p>Tạo, cập nhật và xuất bản bộ thẻ flashcards cho người học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="flashcard-import">⇪ Nhập JSON</button><input type="file" data-flashcard-json-file accept=".json,application/json" hidden><button class="button button-primary" data-action="new-lesson">＋ Flashcards mới</button></div></section>${tabs}
+  return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NỘI DUNG</p><h1>Quản trị <em>管理</em></h1><p>Tạo, cập nhật và xuất bản bộ thẻ flashcards cho người học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="flashcard-import">⇪ Nhập JSON</button><input type="file" data-flashcard-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-lesson">＋ Flashcards mới</button></div></section>${tabs}
     <div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách flashcards</strong><small>${state.lessons.length} mục</small></div></div>
-    <div class="admin-lesson-list">${state.lessons.length ? state.lessons.map((lesson) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="status-dot ${lesson.published ? "online" : ""}"></span><div><strong>${escapeHtml(lesson.title)}</strong><small>${escapeHtml(lesson.japanese || "")} · ${escapeHtml(lesson.level || "N4")} · ${(lesson.flashcards || []).length} thẻ</small></div></div><div class="admin-row-actions"><span class="publish-label ${lesson.published ? "published" : ""}">${lesson.published ? "Đã đăng" : "Bản nháp"}</span><button class="icon-button compact" data-action="edit-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Sửa flashcards">✎</button><button class="icon-button compact danger-icon" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Xóa flashcards">×</button></div></article>`).join("") : `<div class="empty-state compact-empty"><strong>Chưa có flashcards</strong><p>Dùng nút “Flashcards mới” để thêm nội dung.</p></div>`}</div></section>
+    <div class="admin-lesson-list">${state.lessons.length ? state.lessons.map((lesson) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="status-dot ${lesson.published ? "online" : ""}"></span><div><strong>${escapeHtml(lesson.title)}</strong><small>${escapeHtml(lesson.japanese || "")} · ${escapeHtml(lesson.level || "N4")} · ${(lesson.flashcards || []).length} thẻ</small></div></div><div class="admin-row-actions"><span class="publish-label ${lesson.published ? "published" : ""}">${lesson.published ? "Đã đăng" : "Bản nháp"}</span><button class="icon-button compact" data-action="edit-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Sửa flashcards">✎</button><button class="icon-button compact danger-icon" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Xóa flashcards">×</button></div></article>`).join("") : `<div class="empty-state compact-empty"><strong>Chưa có flashcards</strong><p>Dùng “Nhập JSON” để nhập cả tệp bài học cùng lúc, hoặc “Flashcards mới” để thêm thủ công.</p></div>`}</div></section>
     <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa flashcards" : "Tạo flashcards mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-lesson">Hủy sửa</button>` : ""}</div>
     <form id="lesson-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
       <label>Tên bài học *<input name="title" required maxlength="100" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: Từ vựng bài 1"></label>
@@ -2525,31 +2525,99 @@ function readLessonFlashcards(form) {
   return { flashcards, error: "" };
 }
 
+// Flashcard import writes straight to Firestore (same as grammar/kanji). Two formats:
+// 1. Plain card array [{"front","reading","back"}] -> ONE new lesson (title auto-asked).
+// 2. Array of full lesson objects [{title, japanese, level, description, flashcards, order, published}]
+//    (e.g. n4-vocab-minna.json) -> all lessons imported, one setDoc per lesson.
 async function importLessonFlashcards(input) {
-  const file = input.files?.[0];
-  if (!file) return;
-  const list = document.querySelector("#lesson-flashcard-list");
-  if (!list) return;
+  const files = [...(input.files || [])];
+  if (!files.length) return;
+  const { collection, doc, serverTimestamp } = state.firestore;
+  let importedLessons = 0;
+  let importedCards = 0;
+  let failed = 0;
   try {
-    if (file.size > 512 * 1024) throw new Error("Tệp JSON phải nhỏ hơn 512 KB.");
-    const parsed = JSON.parse(await file.text());
-    const entries = Array.isArray(parsed) ? parsed : parsed?.flashcards;
-    if (!Array.isArray(entries) || !entries.length) throw new Error("JSON phải là một danh sách thẻ hoặc có trường flashcards là danh sách.");
-    const cards = entries.map((entry, index) => {
-      if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`Thẻ ${index + 1}: dữ liệu không hợp lệ.`);
-      const front = typeof entry.front === "string" ? entry.front.trim() : "";
-      const reading = typeof entry.reading === "string" ? entry.reading.trim() : "";
-      const back = typeof entry.back === "string" ? entry.back.trim() : "";
-      if (!front || !back) throw new Error(`Thẻ ${index + 1}: cần có front và back.`);
-      if (front.length > 100 || reading.length > 100 || back.length > 500) throw new Error(`Thẻ ${index + 1}: nội dung vượt giới hạn cho phép.`);
-      return { front, reading, back };
-    });
-    if (list.children.length + cards.length > 100) throw new Error("Mỗi bài học có thể có tối đa 100 thẻ.");
-    list.insertAdjacentHTML("beforeend", cards.map((card, index) => renderLessonFlashcardEditorRow(card, list.children.length + index)).join(""));
-    renumberLessonFlashcards();
-    showToast(`Đã nhập ${cards.length} thẻ từ JSON.`);
-  } catch (error) {
-    showToast(error instanceof SyntaxError ? "Tệp JSON không hợp lệ." : error.message || "Không thể nhập tệp JSON.", "error");
+    for (const file of files) {
+      try {
+        const parsed = JSON.parse(await file.text());
+        // Full-lesson format: items carry title + flashcards
+        const lessonEntries = Array.isArray(parsed) ? parsed.filter((item) => item && typeof item === "object" && !Array.isArray(item) && Array.isArray(item.flashcards)) : [];
+        if (lessonEntries.length) {
+          for (const entry of lessonEntries) {
+            const cards = entry.flashcards.map((card) => ({
+              front: typeof card?.front === "string" ? card.front.trim().slice(0, 100) : "",
+              reading: typeof card?.reading === "string" ? card.reading.trim().slice(0, 100) : "",
+              back: typeof card?.back === "string" ? card.back.trim().slice(0, 500) : ""
+            })).filter((card) => card.front && card.back);
+            if (!cards.length) throw new Error("bad-lesson");
+            const order = Number.isFinite(Number(entry.order)) && Number(entry.order) > 0
+              ? Number(entry.order)
+              : state.lessons.length + importedLessons + 1;
+            const lesson = {
+              title: (typeof entry.title === "string" && entry.title.trim() ? entry.title.trim() : `Bài ${order}`).slice(0, 100),
+              japanese: (typeof entry.japanese === "string" ? entry.japanese.trim() : (cards[0]?.front || "")).slice(0, 100),
+              level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : "N4",
+              description: (typeof entry.description === "string" ? entry.description.trim() : "").slice(0, 180),
+              flashcardBack: "",
+              flashcards: cards,
+              order,
+              published: entry.published !== false,
+              updatedAt: serverTimestamp(),
+              createdAt: serverTimestamp()
+            };
+            await state.firestore.setDoc(doc(collection(state.db, "lessons")), lesson);
+            importedLessons += 1;
+            importedCards += cards.length;
+          }
+          continue;
+        }
+        // Plain card array: ask for the lesson title, then create the lesson directly
+        const entries = Array.isArray(parsed) ? parsed : parsed?.flashcards;
+        if (!Array.isArray(entries) || !entries.length) throw new Error("JSON phải là danh sách thẻ hoặc danh sách bài học (title + flashcards).");
+        const cards = entries.map((entry, index) => {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`Thẻ ${index + 1}: dữ liệu không hợp lệ.`);
+          const front = typeof entry.front === "string" ? entry.front.trim() : "";
+          const reading = typeof entry.reading === "string" ? entry.reading.trim() : "";
+          const back = typeof entry.back === "string" ? entry.back.trim() : "";
+          if (!front || !back) throw new Error(`Thẻ ${index + 1}: cần có front và back.`);
+          if (front.length > 100 || reading.length > 100 || back.length > 500) throw new Error(`Thẻ ${index + 1}: nội dung vượt giới hạn cho phép.`);
+          return { front, reading, back };
+        });
+        const suggestedTitle = file.name.replace(/\.json$/i, "").replace(/^n\d-/, "").replace(/-/g, " ").trim();
+        const title = window.prompt(`Tên bài học cho "${file.name}":`, suggestedTitle || `Từ vựng bài ${state.lessons.length + 1}`);
+        if (title === null) continue; // user cancelled this file
+        if (!title.trim()) throw new Error("Chưa nhập tên bài học.");
+        const lesson = {
+          title: title.trim().slice(0, 100),
+          japanese: cards[0].front.slice(0, 100),
+          level: "N4",
+          description: "",
+          flashcardBack: "",
+          flashcards: cards,
+          order: state.lessons.length + importedLessons + 1,
+          published: true,
+          updatedAt: serverTimestamp(),
+          createdAt: serverTimestamp()
+        };
+        await state.firestore.setDoc(doc(collection(state.db, "lessons")), lesson);
+        importedLessons += 1;
+        importedCards += cards.length;
+      } catch (error) {
+        failed += 1;
+        console.error(`Could not import "${file.name}".`, error);
+        showToast(error instanceof SyntaxError
+          ? `Tệp ${file.name}: JSON không hợp lệ.`
+          : error.message && error.message !== "bad-lesson" ? `Tệp ${file.name}: ${error.message}` : `Tệp ${file.name}: không nhập được (thiếu flashcards hợp lệ).`, "error");
+      }
+    }
+    if (importedLessons) {
+      bumpContentVersion();
+      await loadLessons();
+      render();
+      showToast(`Đã nhập ${importedLessons} bài học · ${importedCards} thẻ${failed ? ` · ${failed} tệp lỗi` : ""}.`);
+    } else if (!failed) {
+      showToast("Không có bài học nào được nhập.", "error");
+    }
   } finally {
     input.value = "";
   }
