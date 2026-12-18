@@ -547,7 +547,7 @@ function renderPractice() {
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${known}" aria-label="Tiến độ lượt học"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
-      <div class="practice-deck">
+      <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
         ${speakButton}
         <button class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" aria-label="Lật thẻ để xem mặt sau" aria-pressed="${state.practiceRevealed}">
           <span class="flashcard-inner">
@@ -690,7 +690,7 @@ function renderGrammar() {
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="Tiến độ luyện thẻ ngữ pháp"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
-      <div class="practice-deck">
+      <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
         <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="grammar-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
         <button class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.grammarRevealed}">
           <span class="flashcard-inner">
@@ -843,7 +843,7 @@ function renderKanji() {
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="Tiến độ luyện thẻ kanji"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
       </div>
-      <div class="practice-deck">
+      <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
         <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="kanji-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
         <button class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.kanjiRevealed}">
           <span class="flashcard-inner">

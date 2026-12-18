@@ -302,9 +302,13 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard-speak:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Speaker rotates in sync with the card flip so it follows the flip animation */
 .practice-deck:has(.flashcard.is-flipped) .flashcard-speak { transform: rotateY(180deg); }
-/* Ẩn loa khi thẻ đang lật (mặt nghĩa tiếng Việt) */
+/* Loa chỉ nằm ở mặt tiếng Nhật: ẩn khi mặt hiển thị là nghĩa tiếng Việt.
+   Thường: Nhật ở mặt trước → ẩn khi lật. Học ngược (meaning-first): Nhật ở mặt sau → ẩn khi CHƯA lật. */
 .practice-deck:has(.flashcard.is-flipped) .flashcard-speak { opacity: 0; pointer-events: none; }
-.practice-deck:has(.flashcard.is-flipped) .flashcard-speak.is-speaking { opacity: 1; pointer-events: auto; }
+.practice-deck.meaning-first .flashcard-speak { opacity: 0; pointer-events: none; transform: rotateY(180deg); }
+.practice-deck.meaning-first:has(.flashcard.is-flipped) .flashcard-speak { opacity: 1; pointer-events: auto; transform: rotateY(0deg); }
+.practice-deck:has(.flashcard.is-flipped) .flashcard-speak.is-speaking,
+.practice-deck.meaning-first .flashcard-speak.is-speaking { opacity: 1; pointer-events: auto; }
 .card-watermark { position: absolute; right: 4%; bottom: -22%; color: color-mix(in srgb, var(--accent) 7%, transparent); font-family: "Noto Sans JP", sans-serif; font-size: clamp(150px, 28vw, 300px); pointer-events: none; }
 .flashcard-swipe-mark { position: absolute; z-index: 3; top: 9%; padding: 9px 13px; border: 2px solid currentColor; border-radius: 8px; background: color-mix(in srgb, var(--surface) 85%, transparent); font-size: 12px; font-weight: 800; letter-spacing: 1px; opacity: 0; pointer-events: none; transition: opacity .08s linear; }
 .flashcard-swipe-known { left: 7%; color: var(--accent); transform: rotate(-8deg); }
