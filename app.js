@@ -98,7 +98,7 @@ const state = {
 };
 
 const view = document.querySelector("#app-view");
-const labels = { practice: "Flashcards", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" };
+const labels = { practice: "Từ vựng", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" };
 const levelOrder = ["N5", "N4", "N3", "N2", "N1"];
 const allowedLevels = (maxLevel) => {
   const maxLevelIndex = levelOrder.indexOf(maxLevel);
@@ -998,14 +998,14 @@ function renderProfile() {
     : hasManagementAccess()
       ? ["Bạn đang ở chế độ quản lý", "Dùng khu vực Quản trị để quản lý bài học và học viên."]
       : studentAccessReady()
-        ? ["Tiến độ đã được đồng bộ", "Bạn có thể luyện flashcards trên các thiết bị khác."]
-        : ["Tài khoản đang chờ cấp quyền", "Flashcards sẽ sẵn sàng sau khi được cấp quyền học."];
+        ? ["Tiến độ đã được đồng bộ", "Bạn có thể luyện từ vựng trên các thiết bị khác."]
+        : ["Tài khoản đang chờ cấp quyền", "Từ vựng sẽ sẵn sàng sau khi được cấp quyền học."];
   return `<section class="page-intro"><p class="eyebrow">HÀNH TRÌNH CỦA BẠN</p><h1>Hồ sơ <em>プロフィール</em></h1><p>Những bước nhỏ hôm nay sẽ tạo nên tiến bộ ngày mai.</p></section>
     <section class="profile-panel"><div class="profile-cover"></div><div class="profile-main"><div class="profile-avatar">${escapeHtml(name.slice(0, 1).toLocaleUpperCase())}</div><div>${state.profileNameEditing
       ? `<form class="profile-name-inline-form" id="profile-name-form"><h2><input class="profile-name-inline-input" name="displayName" required maxlength="80" value="${escapeHtml(name)}" aria-label="Tên hiển thị" autocomplete="name"><button class="profile-name-save" type="submit" aria-label="Lưu tên">✓</button><button class="profile-name-cancel" type="button" data-action="cancel-profile-name" aria-label="Hủy">×</button></h2></form>`
       : `<h2>${escapeHtml(name)}${!hasManagementAccess() ? `<button class="profile-name-edit" type="button" data-action="edit-profile-name" aria-label="Sửa tên hiển thị">✎</button>` : ""}</h2>`}<p>${escapeHtml(email)}</p></div><span class="level-pill">${state.isAdmin ? "QUẢN TRỊ VIÊN" : studentLevel}</span></div></section>
     ${accessNotice}
-    <div class="profile-tip"><span>✦</span><div><strong>${profileTip[0]}</strong><p>${profileTip[1]}</p></div><a href="#/practice">Luyện flashcards →</a></div>
+    <div class="profile-tip"><span>✦</span><div><strong>${profileTip[0]}</strong><p>${profileTip[1]}</p></div><a href="#/practice">Luyện từ vựng →</a></div>
     ${state.user ? `<button class="button button-quiet profile-signout" data-action="sign-out">Đăng xuất ↗</button>` : ""}`;
 }
 
@@ -1043,23 +1043,23 @@ function renumberLessonFlashcards() {
 
 function renderAdmin() {
   if (!hasManagementAccess()) return renderSetupNotice();
-  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">Flashcards</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">Ngữ pháp <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">Học viên <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">Vai trò</button>` : ""}</div>`;
+  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">Từ vựng</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">Ngữ pháp <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">Học viên <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">Vai trò</button>` : ""}</div>`;
   if (state.adminTab === "kanji") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ KANJI</p><h1>Kanji <em>漢字</em></h1><p>Quản lý kanji và từ vựng liên quan theo bài học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="kanji-import">⇪ Nhập JSON</button><input type="file" data-kanji-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-kanji">＋ Kanji mới</button></div></section>${tabs}${renderAdminKanji()}`;
   if (state.adminTab === "grammar") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NGỮ PHÁP</p><h1>Ngữ pháp <em>文法</em></h1><p>Quản lý các mẫu câu ngữ pháp theo bài học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="grammar-import">⇪ Nhập JSON</button><input type="file" data-grammar-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-grammar">＋ Mẫu câu mới</button></div></section>${tabs}${renderAdminGrammar()}`;
   if (state.adminTab === "roles" && state.isAdmin) return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ TÀI KHOẢN</p><h1>Vai trò <em>権限</em></h1><p>Hệ thống chỉ có hai vai trò: quản trị viên và học viên.</p></div><button class="button button-quiet" data-action="refresh-users">↻ Làm mới</button></section>${tabs}${renderAdminRoles()}`;
   if (state.adminTab === "students") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ HỌC VIÊN VÀ TIẾN ĐỘ</p><h1>Học viên <em>学習者</em></h1><p>Xem tiến độ, thời gian học và quản lý quyền truy cập.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="refresh-students">↻ Làm mới</button></div></section>${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}${tabs}${renderAdminStudents()}`;
   const current = state.editId ? state.lessons.find((item) => item.id === state.editId) : null;
-  return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NỘI DUNG</p><h1>Quản trị <em>管理</em></h1><p>Tạo, cập nhật và xuất bản bộ thẻ flashcards cho người học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="flashcard-import">⇪ Nhập JSON</button><input type="file" data-flashcard-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-lesson">＋ Flashcards mới</button></div></section>${tabs}
-    <div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách flashcards</strong><small>${state.lessons.length} mục</small></div></div>
+  return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NỘI DUNG</p><h1>Quản trị <em>管理</em></h1><p>Tạo, cập nhật và xuất bản bộ thẻ từ vựng cho người học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="flashcard-import">⇪ Nhập JSON</button><input type="file" data-flashcard-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-lesson">＋ Từ vựng mới</button></div></section>${tabs}
+    <div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách từ vựng</strong><small>${state.lessons.length} mục</small></div></div>
     <div class="admin-lesson-list">${state.lessons.length ? state.lessons.map((lesson) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="status-dot ${lesson.published ? "online" : ""}"></span><div><strong>${escapeHtml(lesson.title)}</strong><small>${escapeHtml(lesson.japanese || "")} · ${escapeHtml(lesson.level || "N4")} · ${(lesson.flashcards || []).length} thẻ</small></div></div><div class="admin-row-actions"><span class="publish-label ${lesson.published ? "published" : ""}">${lesson.published ? "Đã đăng" : "Bản nháp"}</span><button class="icon-button compact" data-action="edit-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Sửa flashcards">✎</button><button class="icon-button compact danger-icon" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Xóa flashcards">×</button></div></article>`).join("") : `<div class="empty-state compact-empty"><strong>Chưa có flashcards</strong><p>Dùng “Nhập JSON” để nhập cả tệp bài học cùng lúc, hoặc “Flashcards mới” để thêm thủ công.</p></div>`}</div></section>
-    <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa flashcards" : "Tạo flashcards mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-lesson">Hủy sửa</button>` : ""}</div>
+    <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa từ vựng" : "Tạo từ vựng mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-lesson">Hủy sửa</button>` : ""}</div>
     <form id="lesson-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
       <label>Tên bài học *<input name="title" required maxlength="100" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: Từ vựng bài 1"></label>
       <label>Cấp độ<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option><option ${current?.level === "N2" ? "selected" : ""}>N2</option><option ${current?.level === "N1" ? "selected" : ""}>N1</option></select></label>
       <label>Mô tả ngắn<input name="description" maxlength="180" value="${escapeHtml(current?.description || "")}" placeholder="Mục tiêu của bài học"></label>
       ${renderLessonFlashcardEditor(current)}
       <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> Xuất bản công khai</label>
-      <button class="button button-primary full-button" type="submit">${current ? "Lưu thay đổi" : "Tạo flashcards"} <span>→</span></button>
+      <button class="button button-primary full-button" type="submit">${current ? "Lưu thay đổi" : "Tạo từ vựng"} <span>→</span></button>
     </form></section></div>`;
 }
 
@@ -2655,13 +2655,13 @@ async function saveLesson(form) {
     state.editId = null;
     await loadLessons();
     render();
-    showToast(id ? "Đã cập nhật flashcards." : "Đã tạo flashcards.");
+    showToast(id ? "Đã cập nhật từ vựng." : "Đã tạo từ vựng.");
   } catch (error) {
     const errorCode = error?.code || "unknown";
     console.error("Could not save lesson to server.", error);
     showToast(errorCode === "permission-denied"
       ? "Server từ chối lưu (permission-denied). Kiểm tra vai trò admin và quyền quản lý trên Server."
-      : `Không thể lưu flashcards (${errorCode}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.`,
+      : `Không thể lưu từ vựng (${errorCode}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.`,
     "error");
   }
 }
@@ -2682,7 +2682,7 @@ async function deleteLesson(id) {
     bumpContentVersion();
     await loadLessons();
     render();
-    showToast("Đã xóa flashcards.");
+    showToast("Đã xóa từ vựng.");
   } catch (error) {
     showToast("Không thể xóa bài học. Hãy thử lại sau.", "error");
   }
