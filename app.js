@@ -1,13 +1,1000 @@
 import firebaseConfig from "./firebase-config.js";
 
-const themeNames = {
-  dark: "Tối",
-  light: "Sáng",
-  blue: "Xanh dương",
-  pink: "Hồng",
-  red: "Đỏ"
-};
 const themeOrder = ["dark", "light", "blue", "pink", "red"];
+
+// ---------------------------------------------------------------------------
+// i18n: UI language (vi = Vietnamese default, en = English). All user-facing
+// strings go through t(); static chrome (index.html) is patched at boot and on
+// language change via applyStaticChrome().
+// ---------------------------------------------------------------------------
+const STRINGS = {
+  vi: {
+    statusActive: "Hoạt động",
+    statusPending: "Chờ duyệt",
+    statusSuspended: "Tạm dừng",
+    themeNames: { dark: "Tối", light: "Sáng", blue: "Xanh dương", pink: "Hồng", red: "Đỏ" },
+    labels: { practice: "Từ vựng", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" },
+    navCaption: "KHÔNG GIAN HỌC",
+    connecting: "Đang kết nối...",
+    connected: "Đã kết nối",
+    connectedServer: "Đã kết nối Server",
+    notConfigured: "Chưa cấu hình",
+    cannotConnect: "Không thể kết nối",
+    cannotLoadData: "Không thể tải dữ liệu",
+    loginToStudy: "Đăng nhập để học",
+    guestLearner: "Khách học",
+    welcomeYou: "Chào mừng bạn",
+    adminRole: "Quản trị viên",
+    studentRole: "Học viên",
+    signIn: "Đăng nhập",
+    signUp: "Đăng ký",
+    profile: "Hồ sơ",
+    settings: "Cài đặt",
+    adminNav: "Quản trị",
+    signOut: "Đăng xuất",
+    loading: "Đang tải",
+    verifying: "Đang xác minh tài khoản",
+    pleaseWait: "Vui lòng đợi trong giây lát.",
+    mainNav: "Điều hướng chính",
+    mobileNav: "Điều hướng trên thiết bị di động",
+    home: "trang chủ",
+    textSizeAdjust: "Điều chỉnh cỡ chữ",
+    textSmaller: "Giảm cỡ chữ",
+    textLarger: "Tăng cỡ chữ",
+    toggleTheme: "Chuyển giao diện",
+    accountOptions: "Tùy chọn tài khoản",
+    accountMenuRole: "Vai trò",
+    aboutTitle: "Dữ liệu chưa sẵn sàng",
+    loadingData: "Đang tải dữ liệu",
+    retryOrContact: "Hãy thử tải lại trang hoặc liên hệ quản trị viên.",
+    fontNote: "Giao diện và cỡ chữ được lưu trong tài khoản của bạn.",
+    customize: "TÙY CHỈNH KHÔNG GIAN HỌC",
+    appearance: "Giao diện",
+    current: "Hiện tại",
+    chooseTheme: "Chọn giao diện",
+    fontSize: "Cỡ chữ",
+    kanjiReading: "Cách đọc Kanji",
+    readingFront: "Mặt trước",
+    readingBack: "Mặt sau",
+    readingSideHelp: "Áp dụng cho từ có kanji; từ không có kanji vẫn hiện cách đọc ở mặt trước",
+    readingPlacement: "Vị trí hiển thị cách đọc",
+    reverseStudy: "Học ngược",
+    meaningFirst: "Nghĩa trước",
+    japaneseFirst: "Tiếng Nhật trước",
+    reverseStudyHelp: "Hiện mặt nghĩa tiếng Việt ra trước khi lật thẻ — áp dụng cho Flashcard, Ngữ pháp và Kanji",
+    reverseMode: "Chế độ học ngược",
+    language: "Ngôn ngữ",
+    languageHelp: "Ngôn ngữ hiển thị của giao diện",
+    adminRow: "Quản trị",
+    adminRowHelp: "Quản lý bài học, kanji, ngữ pháp và học viên",
+    openAdmin: "Mở Quản trị →",
+    accountSection: "TÀI KHOẢN",
+    login: "Đăng nhập",
+    loginEm: "ログイン",
+    createAccount: "Tạo tài khoản",
+    createAccountJp: "Tạo tài khoản học viên để bắt đầu hành trình học tiếng Nhật.",
+    loginToContinue: "Đăng nhập để tiếp tục học tập.",
+    createStudentAccount: "Tạo tài khoản học viên",
+    adminActivateNote: "Sau khi đăng ký, quản trị viên cần cấp cấp độ và kích hoạt tài khoản.",
+    useEmailPassword: "Sử dụng email và mật khẩu tài khoản của bạn.",
+    fullName: "Họ tên",
+    yourName: "Tên của bạn",
+    email: "Email",
+    password: "Mật khẩu",
+    atLeast6: "Ít nhất 6 ký tự",
+    hasAccount: "Đã có tài khoản? Đăng nhập",
+    noAccount: "Chưa có tài khoản? Tạo tài khoản học viên",
+    forgotPassword: "Quên mật khẩu?",
+    resetEmailSent: "Đã gửi email đặt lại mật khẩu",
+    resetEmailHelp: "Kiểm tra hộp thư (kể cả mục Spam) và làm theo hướng dẫn để đặt mật khẩu mới.",
+    journeyTitle: "HÀNH TRÌNH CỦA BẠN",
+    profileHeading: "Hồ sơ",
+    profileSub: "Những bước nhỏ hôm nay sẽ tạo nên tiến bộ ngày mai.",
+    defaultName: "Người học tiếng Nhật",
+    localAccount: "Tài khoản học tập trên thiết bị này",
+    studying: "ĐANG HỌC",
+    pendingReview: "CHỜ DUYỆT",
+    suspended: "TẠM KHÓA",
+    notGranted: "CHƯA ĐƯỢC CẤP QUYỀN",
+    noAccessTitle: "Chưa được cấp quyền học",
+    pendingAccount: "Tài khoản đang chờ quản trị viên duyệt.",
+    suspendedAccount: "Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên.",
+    needLevelActivate: "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản.",
+    tipKeepGoing: "Tiếp tục giữ nhịp nhé",
+    tip10min: "Chỉ cần 10 phút mỗi ngày là đủ để tiến bộ đều đặn.",
+    tipManage: "Bạn đang ở chế độ quản lý",
+    tipManageDesc: "Dùng khu vực Quản trị để quản lý bài học và học viên.",
+    tipSynced: "Tiến độ đã được đồng bộ",
+    tipSyncedDesc: "Bạn có thể luyện từ vựng trên các thiết bị khác.",
+    tipWaiting: "Tài khoản đang chờ cấp quyền",
+    tipWaitingDesc: "Từ vựng sẽ sẵn sàng sau khi được cấp quyền học.",
+    practiceVocab: "Luyện từ vựng →",
+    editName: "Sửa tên hiển thị",
+    saveName: "Lưu tên",
+    cancel: "Hủy",
+    emptyLoginToStudy: "Đăng nhập để luyện tập",
+    loginOrCreate: "Đăng nhập hoặc tạo tài khoản",
+    loginOrCreateSuffix: " để bắt đầu sau khi được cấp quyền học.",
+    emptyNoCards: "Chưa có thẻ ghi nhớ",
+    adminAddCards: "Quản trị viên cần thêm thẻ từ/cụm từ và nghĩa trong phần quản trị bài học.",
+    allLessons: "Tất cả bài",
+    lessonWord: "Bài",
+    chooseLesson: "Chọn bài học",
+    close: "Đóng",
+    level: "Cấp độ",
+    multiSelect: "Chọn nhiều",
+    fromLesson: "Từ bài",
+    toLesson: "Đến bài",
+    apply: "Áp dụng",
+    searchLesson: "Tìm bài...",
+    searchLessonAria: "Tìm bài học",
+    noLessonFound: "Không tìm thấy bài nào",
+    clearSelection: "Bỏ chọn hết",
+    clearSelectionTitle: "Bỏ chọn hết (học cả cấp độ)",
+    selectedCount: "bài đã chọn",
+    noneSelected: "Chưa chọn bài — học cả cấp độ",
+    done: "Xong",
+    pickLessonAria: "Chọn bài học để luyện tập",
+    vietFace: "NGHĨA TIẾNG VIỆT",
+    jpWordFace: "TỪ / CỤM TỪ TIẾNG NHẬT",
+    tapToFlip: "Nhấn vào thẻ để lật",
+    meaningLabel: "NGHĨA",
+    patternLabel: "MẪU CÂU",
+    tapSeePattern: "Nhấn vào thẻ để xem mẫu câu",
+    tapSeeMeaning: "Nhấn vào thẻ để xem nghĩa",
+    vocabFace: "TỪ VỰNG",
+    flipToSeeBack: "Lật thẻ để xem mặt sau",
+    flipToSeeMeaning: "Lật thẻ để xem nghĩa",
+    flippedCard: "Thẻ đã lật. Bấm để xem lại từ tiếng Nhật.",
+    flippedGrammar: "Thẻ đã lật. Bấm để xem lại mẫu câu.",
+    flippedKanji: "Thẻ đã lật. Bấm để xem lại kanji.",
+    notKnown: "Chưa thuộc",
+    known: "Đã thuộc",
+    notKnownBadge: "Chưa thuộc",
+    knownBadge: "Đã thuộc",
+    swipeKnown: "✓ ĐÃ THUỘC",
+    swipeNotKnown: "× CHƯA THUỘC",
+    speakerOn: "Bật loa",
+    speakerOff: "Tắt loa",
+    speakerMutedTitle: "Loa đang tắt — bấm để bật (A)",
+    speakerTitle: "Bấm để tắt loa (A)",
+    undoLast: "↩ Hoàn tác",
+    undoLastTitle: "Hoàn tác lần trả thẻ gần nhất",
+    undoLastCard: "↩ Hoàn tác thẻ vừa rồi",
+    shuffle: "Xáo trộn",
+    reset: "↻ Đặt lại",
+    resetRound: "↻ Đặt lại lượt học",
+    exitStudy: "✕ Thoát luyện thẻ",
+    studyHint: "← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa",
+    practiceProgress: "Tiến độ lượt học",
+    grammarProgress: "Tiến độ luyện thẻ ngữ pháp",
+    kanjiProgress: "Tiến độ luyện thẻ kanji",
+    roundComplete: "Hoàn thành lượt học",
+    roundCompleteCards: "Bạn đã thuộc {known} / {total} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
+    roundCompleteGrammar: "Bạn đã thuộc {known} / {total} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
+    roundCompleteKanji: "Bạn đã thuộc {known} / {total} từ vựng. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
+    startStudy: "🎴 Luyện thẻ",
+    grammarCount: "mẫu câu",
+    grammarHeading: "Ngữ pháp",
+    meaning: "Nghĩa",
+    usage: "Cách dùng",
+    examples: "Ví dụ",
+    notes: "⚠ Lưu ý",
+    noGrammar: "Chưa có ngữ pháp",
+    adminAddGrammar: "Quản trị viên cần thêm ngữ pháp trong phần quản trị.",
+    loginGrammar: "Đăng nhập để học ngữ pháp",
+    pickGrammarAria: "Chọn bài ngữ pháp",
+    kanjiHeading: "Kanji",
+    noKanji: "Chưa có kanji",
+    adminAddKanji: "Quản trị viên cần thêm kanji trong phần quản trị.",
+    loginKanji: "Đăng nhập để học kanji",
+    readings: "Cách đọc",
+    vocab: "Từ vựng",
+    kanjiCount: "kanji",
+    pickKanjiAria: "Chọn bài kanji",
+    dictionaryHeading: "Từ điển",
+    dictionarySub: "Từ vựng tiếng Nhật và tra từ điển.",
+    searchPlaceholder: "Tiếng Nhật, romaji, tiếng Việt",
+    searchAria: "Tra từ Nhật, romaji hoặc tiếng Việt",
+    searchButton: "Tra",
+    searchOptions: "Tùy chọn tra cứu",
+    resultSource: "Nguồn kết quả",
+    all: "Tất cả",
+    searchInApp: "Tìm kiếm trong ứng dụng",
+    resultsFor: "Kết quả cho",
+    resultsCount: "kết quả",
+    noResults: "Không tìm thấy kết quả",
+    noResultsHint: "Thử từ khóa khác nhé.",
+    whichWord: "Bạn muốn tra từ nào?",
+    dictEmptyHint: "Tìm bằng tiếng Nhật, romaji hoặc tiếng Việt.",
+    appResultsN4: "Dữ liệu N4",
+    appResults: "Tìm kiếm trong ứng dụng",
+    noLessonMatch: "Không tìm thấy bài học phù hợp",
+    noLessonMatchHint: "Thử từ khóa khác nhé.",
+    sourceNote: "Nghĩa tiếng Việt được hiển thị kèm nghĩa gốc tiếng Anh.",
+    jishoLink: "Tra trên Jisho.org ↗",
+    speakWord: "Đọc từ tiếng Nhật",
+    someNotTranslated: "Một số nghĩa chưa dịch được; các nghĩa tiếng Anh vẫn được hiển thị.",
+    translateFail: "Không thể dịch từ khóa tiếng Việt lúc này. Hãy thử lại sau.",
+    dictConnectFail: "Không thể kết nối từ điển lúc này. Hãy thử lại sau.",
+    dictNotFound: "Không tìm thấy từ phù hợp.",
+    translatedError: "Dịch vụ dịch trả về lỗi {code}",
+    translatedNoResult: "Dịch vụ dịch không trả về kết quả",
+    jotobaError: "Jotoba trả về lỗi {code}",
+    settingsSavedFail: "Không thể lưu cài đặt vào tài khoản. Hãy thử lại sau.",
+    requiredFields: "Vui lòng kiểm tra các trường bắt buộc.",
+    grammarUpdated: "Đã cập nhật mẫu câu.",
+    grammarCreated: "Đã tạo mẫu câu.",
+    grammarSaveDenied: "Server từ chối lưu (permission-denied). Kiểm tra vai trò admin và quyền quản lý trên Server.",
+    grammarSaveFail: "Không thể lưu mẫu câu ({code}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.",
+    grammarDeleted: "Đã xóa mẫu câu.",
+    grammarDeleteFail: "Không thể xóa mẫu câu. Hãy thử lại sau.",
+    grammarDeleteConfirm: "Xóa mẫu câu “{name}”?",
+    maxExamples: "Mỗi mẫu câu có thể có tối đa 30 ví dụ.",
+    maxNotes: "Mỗi mẫu câu có thể có tối đa 30 lưu ý.",
+    grammarImported: "Đã nhập {count} mẫu câu{failed}.",
+    grammarImportNone: "Không nhập được tệp nào. Hãy kiểm tra định dạng JSON.",
+    grammarImportPartial: "Đã nhập {count} mẫu câu trước khi lỗi xảy ra.",
+    kanjiUpdated: "Đã cập nhật kanji.",
+    kanjiCreated: "Đã tạo kanji.",
+    kanjiSaveFail: "Không thể lưu kanji ({code}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.",
+    kanjiDeleted: "Đã xóa kanji.",
+    kanjiDeleteFail: "Không thể xóa kanji. Hãy thử lại sau.",
+    kanjiDeleteConfirm: "Xóa kanji “{name}”?",
+    maxWords: "Mỗi kanji có thể có tối đa 50 từ vựng.",
+    kanjiImported: "Đã nhập {count} kanji{failed}.",
+    kanjiImportNone: "Không nhập được tệp nào. Hãy kiểm tra định dạng JSON.",
+    kanjiImportPartial: "Đã nhập {count} kanji trước khi lỗi xảy ra.",
+    lessonUpdated: "Đã cập nhật từ vựng.",
+    lessonCreated: "Đã tạo từ vựng.",
+    lessonSaveFail: "Không thể lưu từ vựng ({code}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.",
+    lessonDeleted: "Đã xóa từ vựng.",
+    lessonDeleteFail: "Không thể xóa bài học. Hãy thử lại sau.",
+    lessonDeleteConfirm: "Xóa bài học “{name}”?",
+    maxCards: "Mỗi bài học có thể có tối đa 100 thẻ ghi nhớ.",
+    cardNeedBoth: "Thẻ {index}: nhập cả từ/cụm từ tiếng Nhật và nghĩa tiếng Việt.",
+    cardInvalid: "Thẻ {index}: dữ liệu không hợp lệ.",
+    cardNeedFrontBack: "Thẻ {index}: cần có front và back.",
+    cardTooLong: "Thẻ {index}: nội dung vượt giới hạn cho phép.",
+    lessonTitlePrompt: "Tên bài học cho \"{file}\":",
+    lessonTitleDefault: "Từ vựng bài {number}",
+    lessonTitleEmpty: "Chưa nhập tên bài học.",
+    jsonInvalidList: "JSON phải là danh sách thẻ hoặc danh sách bài học (title + flashcards).",
+    fileJsonInvalid: "Tệp {file}: JSON không hợp lệ.",
+    fileImportFail: "Tệp {file}: {message}",
+    fileImportBadLesson: "Tệp {file}: không nhập được (thiếu flashcards hợp lệ).",
+    importSummary: "Đã nhập {lessons} bài học · {cards} thẻ{failed}.",
+    importNone: "Không có bài học nào được nhập.",
+    knownSaveFail: "Không thể lưu tiến độ thẻ đã thuộc. Hãy thử lại sau.",
+    knownResetFail: "Không thể đặt lại tiến độ thẻ đã thuộc. Hãy thử lại sau.",
+    sessionSaveFail: "Không thể ghi nhận thời gian luyện thẻ. Hãy thử lại.",
+    studyTimeSaveFail: "Không thể lưu thời gian học. Hãy thử lại.",
+    studentsLoadFail: "Không tải được danh sách học viên. Hãy kiểm tra quyền quản lý rồi thử lại.",
+    studentsTimeFail: "Thời gian học chưa thể tải.",
+    roleVerifyFail: "Không thể xác minh vai trò tài khoản; chưa thể tải danh sách học viên.",
+    usersLoadFail: "Không tải được danh sách tài khoản. Hãy kiểm tra quyền quản lý rồi thử lại.",
+    studentActivateConfirm: "Bạn muốn kích hoạt tài khoản {name}?",
+    studentSuspendConfirm: "Bạn muốn tạm dừng tài khoản {name}?",
+    studentStatusUpdated: "Đã {verb} tài khoản học viên.",
+    studentStatusFail: "Không thể cập nhật trạng thái tài khoản. Hãy thử lại sau.",
+    adminOnlyLevel: "Chỉ quản trị viên mới có thể thay đổi cấp độ học.",
+    chooseValidLevel: "Chọn cấp độ học hợp lệ.",
+    levelSaved: "Đã đặt cấp độ học tối đa: {level}.",
+    levelSaveFail: "Không thể cập nhật cấp độ học. Hãy thử lại sau.",
+    nameLengthInvalid: "Tên hiển thị phải có từ 1 đến 80 ký tự.",
+    nameUpdated: "Đã cập nhật tên hiển thị.",
+    nameSaveFail: "Không thể cập nhật tên. Hãy thử lại.",
+    adminOnlyRole: "Chỉ quản trị viên mới có thể thay đổi vai trò.",
+    roleChangeForbidden: "Không thể thay đổi vai trò của tài khoản này.",
+    roleAlreadySet: "Vai trò này đã được thiết lập.",
+    roleGrantConfirm: "Cấp quyền quản trị viên cho {name}?",
+    roleRevokeConfirm: "Chuyển {name} về học viên? Họ sẽ cần được cấp cấp độ và kích hoạt lại.",
+    roleGranted: "Đã cấp quyền quản trị viên. Tài khoản cần tải lại trang để áp dụng.",
+    roleRevoked: "Đã chuyển tài khoản về học viên. Tài khoản cần tải lại trang để áp dụng.",
+    roleSaveFail: "Không thể cập nhật vai trò. Hãy thử lại sau.",
+    resetKnownConfirm: "Bỏ dấu \"đã thuộc\" của {count} thẻ trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.",
+    resetKnownGrammarConfirm: "Bỏ dấu \"đã thuộc\" của {count} mẫu câu trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.",
+    enterName: "Vui lòng nhập họ tên.",
+    signupDone: "Tài khoản đã tạo và đang chờ duyệt.",
+    loginSuccess: "Đăng nhập thành công.",
+    resetEmailInput: "Nhập email của bạn vào ô Email trước, sau đó bấm Quên mật khẩu.",
+    resetEmailSentTo: "Đã gửi email đặt lại mật khẩu tới {email}.",
+    accountLoadFail: "Không thể tải tài khoản lúc này. Hãy thử lại sau.",
+    connectFail: "Không thể kết nối lúc này. Hãy thử lại sau.",
+    firebaseMissing: "Chưa cấu hình Firebase. Hãy điền cấu hình của dự án mới vào firebase-config.js.",
+    lessonLoadFail: "Không thể tải bài học lúc này. Hãy thử lại sau.",
+    authEmailInUse: "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.",
+    authInvalidEmail: "Email không hợp lệ. Hãy kiểm tra lại địa chỉ email.",
+    authWeakPassword: "Mật khẩu chưa đủ mạnh. Hãy chọn mật khẩu khác.",
+    authInvalidCredential: "Email hoặc mật khẩu không đúng.",
+    authTooMany: "Bạn đã thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.",
+    authNetwork: "Không thể kết nối lúc này. Hãy kiểm tra mạng và thử lại.",
+    authDefault: "Không thể hoàn tất yêu cầu. Vui lòng thử lại sau.",
+    adminHeading: "Quản trị",
+    adminEyebrow: "QUẢN LÝ NỘI DUNG",
+    adminSub: "Tạo, cập nhật và xuất bản bộ thẻ từ vựng cho người học.",
+    importJson: "⇪ Nhập JSON",
+    newVocab: "＋ Từ vựng mới",
+    tabsLessons: "Từ vựng",
+    tabsGrammar: "Ngữ pháp",
+    tabsStudents: "Học viên",
+    tabsRoles: "Vai trò",
+    kanjiEyebrow: "QUẢN LÝ KANJI",
+    kanjiAdminSub: "Quản lý kanji và từ vựng liên quan theo bài học.",
+    newKanji: "＋ Kanji mới",
+    grammarEyebrow: "QUẢN LÝ NGỮ PHÁP",
+    grammarAdminSub: "Quản lý các mẫu câu ngữ pháp theo bài học.",
+    newGrammar: "＋ Mẫu câu mới",
+    rolesEyebrow: "QUẢN LÝ TÀI KHOẢN",
+    rolesAdminSub: "Hệ thống chỉ có hai vai trò: quản trị viên và học viên.",
+    refresh: "↻ Làm mới",
+    studentsEyebrow: "QUẢN LÝ HỌC VIÊN VÀ TIẾN ĐỘ",
+    studentsAdminSub: "Xem tiến độ, thời gian học và quản lý quyền truy cập.",
+    lessonList: "Danh sách từ vựng",
+    items: "mục",
+    published: "Đã đăng",
+    draft: "Bản nháp",
+    editCards: "Sửa flashcards",
+    deleteCards: "Xóa flashcards",
+    noLessons: "Chưa có flashcards",
+    noLessonsHint: "Dùng “Nhập JSON” để nhập cả tệp bài học cùng lúc, hoặc “Flashcards mới” để thêm thủ công.",
+    editingCards: "Chỉnh sửa từ vựng",
+    creatingCards: "Tạo từ vựng mới",
+    cancelEdit: "Hủy sửa",
+    requiredMark: "Các trường có dấu * là bắt buộc",
+    lessonTitle: "Tên bài học *",
+    lessonTitlePlaceholder: "Ví dụ: Từ vựng bài 1",
+    shortDesc: "Mô tả ngắn",
+    descPlaceholder: "Mục tiêu của bài học",
+    publishPublic: "Xuất bản công khai",
+    saveChanges: "Lưu thay đổi",
+    createVocab: "Tạo từ vựng",
+    cardEditorTitle: "Thẻ ghi nhớ",
+    cardEditorHelp: "Thêm từ/cụm từ tiếng Nhật, cách đọc tùy chọn và nghĩa tiếng Việt. Nếu có cách đọc, thẻ sẽ hiển thị cách đọc phía trên kanji.",
+    addCard: "＋ Thêm từ / cụm từ",
+    cardLegend: "Thẻ",
+    cardFront: "Từ / cụm từ tiếng Nhật",
+    cardReading: "Cách đọc (không bắt buộc)",
+    cardBack: "Nghĩa tiếng Việt",
+    removeCard: "Xóa thẻ",
+    cardExample: "Ví dụ: từ điển",
+    grammarList: "Danh sách ngữ pháp",
+    sampleCount: "mẫu câu",
+    editGrammar: "Sửa mẫu câu",
+    deleteGrammar: "Xóa mẫu câu",
+    noGrammarAdmin: "Chưa có ngữ pháp",
+    noGrammarAdminHint: "Dùng “Nhập JSON” để nhập 25 tệp bài học cùng lúc, hoặc “Mẫu câu mới” để thêm thủ công.",
+    editingGrammar: "Chỉnh sửa mẫu câu",
+    creatingGrammar: "Tạo mẫu câu mới",
+    lessonNumber: "Bài số *",
+    lessonNumberPlaceholder: "Ví dụ: 1 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)",
+    orderInLesson: "Thứ tự trong bài *",
+    autoFill: "Tự điền",
+    levelN5: "N5 (bài 1-25)",
+    levelN4: "N4 (bài 26-50)",
+    levelN3: "N3 (bài 51-68)",
+    levelN2: "N2 (bài 69-92)",
+    levelN1: "N1 (bài 93-154)",
+    grammarTitle: "Tiêu đề *",
+    grammarTitlePlaceholder: "Ví dụ: N1 LÀ N2",
+    pattern: "Mẫu câu (tiếng Nhật)",
+    patternPlaceholder: "Ví dụ: N1はN2です。",
+    vietMeaning: "Nghĩa tiếng Việt",
+    meaningPlaceholder: "N1 là N2",
+    howToUse: "Cách dùng",
+    usagePlaceholder: "Giải thích cách dùng mẫu câu",
+    examplesSection: "Ví dụ",
+    examplesHelp: "Mỗi ví dụ gồm câu tiếng Nhật và nghĩa tiếng Việt.",
+    addExample: "＋ Thêm ví dụ",
+    exampleLegend: "Ví dụ",
+    exampleJa: "Câu tiếng Nhật",
+    exampleVi: "Nghĩa tiếng Việt",
+    removeExample: "Xóa ví dụ",
+    notesSection: "Lưu ý",
+    notesHelp: "Mỗi dòng là một lưu ý riêng.",
+    addNote: "＋ Thêm lưu ý",
+    notePlaceholder: "Nội dung lưu ý",
+    removeNote: "Xóa lưu ý",
+    createGrammar: "Tạo mẫu câu",
+    kanjiList: "Danh sách kanji",
+    noKanjiAdmin: "Chưa có kanji",
+    noKanjiAdminHint: "Dùng “Nhập JSON” để nhập các tệp bài học cùng lúc, hoặc “Kanji mới” để thêm thủ công.",
+    editKanji: "Sửa kanji",
+    deleteKanji: "Xóa kanji",
+    editingKanji: "Chỉnh sửa kanji",
+    creatingKanji: "Tạo kanji mới",
+    kanjiNumber: "Bài số *",
+    kanjiNumberPlaceholder: "Ví dụ: 7 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)",
+    kanjiGlyph: "Chữ Kanji *",
+    kanjiGlyphPlaceholder: "例: 会",
+    hanViet: "Hán Việt",
+    kanjiMeaning: "Nghĩa tiếng Việt",
+    kanjiMeaningPlaceholder: "Gặp gỡ, Hội họp",
+    kunReading: "Âm Kun",
+    onReading: "Âm On",
+    relatedWords: "Từ vựng liên quan",
+    relatedWordsHelp: "Mỗi từ gồm chữ kanji, cách đọc và nghĩa tiếng Việt.",
+    addWord: "＋ Thêm từ vựng",
+    wordLegend: "Từ vựng",
+    wordField: "Từ",
+    wordReading: "Cách đọc",
+    wordMeaning: "Nghĩa",
+    removeWord: "Xóa từ",
+    createKanji: "Tạo kanji",
+    wordPlaceholder: "例: 会社",
+    readingPlaceholder: "かいしゃ",
+    wordMeaningPlaceholder: "Công ty",
+    statStudents: "HỌC VIÊN",
+    statRegistered: "Tài khoản đã đăng ký",
+    statActive: "ĐANG HOẠT ĐỘNG",
+    statPendingSuspended: "{pending} chờ duyệt · {suspended} tạm dừng",
+    statAverage: "TIẾN ĐỘ TRUNG BÌNH",
+    statByLevel: "Theo cấp độ được giao",
+    statTotalTime: "TỔNG THỜI GIAN HỌC",
+    statTimeNote: "Chỉ tính khi trang đang mở và được xem",
+    studentRoster: "Danh sách học viên",
+    signupViaProfile: "Đăng ký qua mục Hồ sơ",
+    searchStudent: "Tìm học viên...",
+    searchStudentAria: "Tìm học viên",
+    noLevel: "Chưa cấp",
+    pause: "Tạm dừng",
+    activate: "Kích hoạt",
+    noStudentsFound: "Không tìm thấy học viên",
+    noStudents: "Chưa có học viên",
+    searchOtherHint: "Thử tìm theo tên hoặc email khác.",
+    signupHereHint: "Học viên có thể tạo tài khoản tại mục Hồ sơ trên trang học.",
+    progressTitle: "Tiến độ học tập",
+    lastActive: "Hoạt động gần nhất",
+    lessonsDone: "Bài hoàn thành",
+    progress: "Tiến độ",
+    studyTime: "Thời gian học",
+    status: "Trạng thái",
+    maxLevelLabel: "Cấp độ tối đa được học",
+    chooseLevel: "Chọn cấp độ...",
+    levelN5Only: "N5 · Chỉ N5",
+    levelN5N4: "N4 · N5 + N4",
+    levelN5N4N3: "N3 · N5 + N4 + N3",
+    levelUpToN2: "N2 · N5 + N4 + N3 + N2",
+    levelUpToN1: "N1 · N5 + N4 + N3 + N2 + N1",
+    studentLevelNote: "Học viên chỉ được học sau khi đã chọn cấp độ và được kích hoạt.",
+    saveLevel: "Lưu cấp độ",
+    maxLevelFixed: "Cấp độ tối đa: {level}",
+    adminOnlyLevelNote: "Chỉ quản trị viên mới có thể thay đổi cấp độ học.",
+    noCompletion: "Chưa hoàn thành bài học",
+    noCompletionHint: "Tiến độ sẽ xuất hiện khi học viên hoàn thành lượt luyện flashcard.",
+    completedLast: "Hoàn thành lần cuối {date}",
+    studyTimeTitle: "Thời gian học",
+    sessionsNote: "{count} phiên · chỉ tính khi trang đang được xem",
+    noStudyTime: "Chưa có thời gian học",
+    noStudyTimeHint: "Thời gian sẽ xuất hiện khi học viên luyện flashcard.",
+    sessionFlashcard: "Flashcard",
+    sessionLesson: "Bài học",
+    sessionDone: "Hoàn thành",
+    sessionEnded: "Đã kết thúc",
+    sessionStudying: "Đang học",
+    cardsStudied: "thẻ đã học",
+    cardsKnown: "đã thuộc",
+    pickStudent: "Chọn học viên để xem tiến độ",
+    pickStudentHint: "Chi tiết bài đã hoàn thành sẽ hiển thị tại đây.",
+    registeredAccounts: "Tài khoản đã đăng ký",
+    roleToggleNote: "Chỉ có thể đổi vai trò giữa học viên và quản trị viên",
+    searchAccount: "Tìm tài khoản...",
+    searchAccountAria: "Tìm tài khoản",
+    noAccountsFound: "Không tìm thấy tài khoản",
+    noAccounts: "Chưa có tài khoản",
+    accountsAppearHint: "Tài khoản học viên sẽ xuất hiện sau khi đăng ký.",
+    roleStudent: "Học viên",
+    roleAdmin: "Quản trị viên",
+    roleOf: "Vai trò của {name}",
+    save: "Lưu",
+    lessonWordN: "Bài {number}",
+    flashcardMode: "Flashcard",
+    noClearTime: "chưa rõ thời gian",
+    hourMin: "giờ",
+    minute: "phút",
+    second: "giây",
+    manyLessons: "Nhiều bài học",
+    allLessonsTitle: "Tất cả bài học",
+    lessonsWord: "Bài",
+    lessonN: "Bài {number}",
+    lessonNumbers: "Bài {numbers}",
+    grammarCardOf: "Bài {number} · {title}",
+    errorTitle: "Lỗi"
+  },
+  en: {
+    statusActive: "Active",
+    statusPending: "Pending",
+    statusSuspended: "Paused",
+    themeNames: { dark: "Dark", light: "Light", blue: "Blue", pink: "Pink", red: "Red" },
+    labels: { practice: "Vocabulary", kanji: "Kanji", grammar: "Grammar", dictionary: "Dictionary", profile: "Profile", settings: "Settings", admin: "Admin" },
+    navCaption: "STUDY SPACE",
+    connecting: "Connecting...",
+    connected: "Connected",
+    connectedServer: "Connected to Server",
+    notConfigured: "Not configured",
+    cannotConnect: "Cannot connect",
+    cannotLoadData: "Cannot load data",
+    loginToStudy: "Sign in to study",
+    guestLearner: "Guest learner",
+    welcomeYou: "Welcome",
+    adminRole: "Administrator",
+    studentRole: "Student",
+    signIn: "Sign in",
+    signUp: "Sign up",
+    profile: "Profile",
+    settings: "Settings",
+    adminNav: "Admin",
+    signOut: "Sign out",
+    loading: "Loading",
+    verifying: "Verifying account",
+    pleaseWait: "Please wait a moment.",
+    mainNav: "Main navigation",
+    mobileNav: "Mobile navigation",
+    home: "home",
+    textSizeAdjust: "Adjust text size",
+    textSmaller: "Smaller text",
+    textLarger: "Larger text",
+    toggleTheme: "Switch theme",
+    accountOptions: "Account options",
+    accountMenuRole: "Role",
+    aboutTitle: "Data not ready",
+    loadingData: "Loading data",
+    retryOrContact: "Try reloading the page or contact the administrator.",
+    fontNote: "Theme and text size are saved to your account.",
+    customize: "CUSTOMIZE YOUR STUDY SPACE",
+    appearance: "Theme",
+    current: "Current",
+    chooseTheme: "Choose theme",
+    fontSize: "Text size",
+    kanjiReading: "Kanji reading",
+    readingFront: "Front side",
+    readingBack: "Back side",
+    readingSideHelp: "Applies to words with kanji; words without kanji always show the reading on the front",
+    readingPlacement: "Reading position",
+    reverseStudy: "Reverse study",
+    meaningFirst: "Meaning first",
+    japaneseFirst: "Japanese first",
+    reverseStudyHelp: "Show the Vietnamese meaning first when flipping cards — applies to Flashcards, Grammar and Kanji",
+    reverseMode: "Reverse study mode",
+    language: "Language",
+    languageHelp: "Interface display language",
+    adminRow: "Admin",
+    adminRowHelp: "Manage lessons, kanji, grammar and students",
+    openAdmin: "Open Admin →",
+    accountSection: "ACCOUNT",
+    login: "Sign in",
+    loginEm: "ログイン",
+    createAccount: "Create account",
+    createAccountJp: "Create a student account to start your Japanese learning journey.",
+    loginToContinue: "Sign in to continue studying.",
+    createStudentAccount: "Create student account",
+    adminActivateNote: "After signing up, an administrator needs to grant a level and activate your account.",
+    useEmailPassword: "Use your account email and password.",
+    fullName: "Full name",
+    yourName: "Your name",
+    email: "Email",
+    password: "Password",
+    atLeast6: "At least 6 characters",
+    hasAccount: "Already have an account? Sign in",
+    noAccount: "No account yet? Create a student account",
+    forgotPassword: "Forgot password?",
+    resetEmailSent: "Password reset email sent",
+    resetEmailHelp: "Check your inbox (including Spam) and follow the instructions to set a new password.",
+    journeyTitle: "YOUR JOURNEY",
+    profileHeading: "Profile",
+    profileSub: "Small steps today build tomorrow's progress.",
+    defaultName: "Japanese learner",
+    localAccount: "Study account on this device",
+    studying: "STUDYING",
+    pendingReview: "PENDING",
+    suspended: "SUSPENDED",
+    notGranted: "NO ACCESS YET",
+    noAccessTitle: "Study access not granted",
+    pendingAccount: "Your account is waiting for administrator approval.",
+    suspendedAccount: "Your account is suspended. Please contact the administrator.",
+    needLevelActivate: "An administrator needs to grant a study level and activate your account.",
+    tipKeepGoing: "Keep up the pace",
+    tip10min: "Just 10 minutes a day is enough to make steady progress.",
+    tipManage: "You are in management mode",
+    tipManageDesc: "Use the Admin area to manage lessons and students.",
+    tipSynced: "Progress synced",
+    tipSyncedDesc: "You can practice vocabulary on other devices.",
+    tipWaiting: "Account awaiting access",
+    tipWaitingDesc: "Vocabulary will be available once you are granted access.",
+    practiceVocab: "Practice vocabulary →",
+    editName: "Edit display name",
+    saveName: "Save name",
+    cancel: "Cancel",
+    emptyLoginToStudy: "Sign in to practice",
+    loginOrCreate: "Sign in or create an account",
+    loginOrCreateSuffix: " to start once you are granted access.",
+    emptyNoCards: "No flashcards yet",
+    adminAddCards: "The administrator needs to add words/phrases with meanings in the lesson admin.",
+    allLessons: "All lessons",
+    lessonWord: "Lesson",
+    chooseLesson: "Choose lessons",
+    close: "Close",
+    level: "Level",
+    multiSelect: "Multi-select",
+    fromLesson: "From lesson",
+    toLesson: "To lesson",
+    apply: "Apply",
+    searchLesson: "Search lessons...",
+    searchLessonAria: "Search lessons",
+    noLessonFound: "No lessons found",
+    clearSelection: "Clear selection",
+    clearSelectionTitle: "Clear selection (study the whole level)",
+    selectedCount: "lessons selected",
+    noneSelected: "No lesson selected — studying the whole level",
+    done: "Done",
+    pickLessonAria: "Pick lessons to practice",
+    vietFace: "VIETNAMESE MEANING",
+    jpWordFace: "JAPANESE WORD / PHRASE",
+    tapToFlip: "Tap the card to flip",
+    meaningLabel: "MEANING",
+    patternLabel: "PATTERN",
+    tapSeePattern: "Tap the card to see the pattern",
+    tapSeeMeaning: "Tap the card to see the meaning",
+    vocabFace: "VOCABULARY",
+    flipToSeeBack: "Flip the card to see the back",
+    flipToSeeMeaning: "Flip the card to see the meaning",
+    flippedCard: "Card flipped. Tap to see the Japanese word again.",
+    flippedGrammar: "Card flipped. Tap to see the pattern again.",
+    flippedKanji: "Card flipped. Tap to see the kanji again.",
+    notKnown: "Not known",
+    known: "Known",
+    notKnownBadge: "Not known",
+    knownBadge: "Known",
+    swipeKnown: "✓ KNOWN",
+    swipeNotKnown: "× NOT KNOWN",
+    speakerOn: "Unmute",
+    speakerOff: "Mute",
+    speakerMutedTitle: "Speaker muted — press to unmute (A)",
+    speakerTitle: "Press to mute (A)",
+    undoLast: "↩ Undo",
+    undoLastTitle: "Undo the last answer",
+    undoLastCard: "↩ Undo last card",
+    shuffle: "Shuffle",
+    reset: "↻ Reset",
+    resetRound: "↻ Reset round",
+    exitStudy: "✕ Exit flashcards",
+    studyHint: "← → : not/known · ↑ ↓ or Space: flip card · A: speaker",
+    practiceProgress: "Round progress",
+    grammarProgress: "Grammar flashcard progress",
+    kanjiProgress: "Kanji flashcard progress",
+    roundComplete: "Round complete",
+    roundCompleteCards: "You know {known} / {total} cards. Known cards stay hidden until you press Reset.",
+    roundCompleteGrammar: "You know {known} / {total} patterns. Known cards stay hidden until you press Reset.",
+    roundCompleteKanji: "You know {known} / {total} words. Known cards stay hidden until you press Reset.",
+    startStudy: "🎴 Flashcards",
+    grammarCount: "patterns",
+    grammarHeading: "Grammar",
+    meaning: "Meaning",
+    usage: "Usage",
+    examples: "Examples",
+    notes: "⚠ Notes",
+    noGrammar: "No grammar yet",
+    adminAddGrammar: "The administrator needs to add grammar in the admin area.",
+    loginGrammar: "Sign in to study grammar",
+    pickGrammarAria: "Pick grammar lessons",
+    kanjiHeading: "Kanji",
+    noKanji: "No kanji yet",
+    adminAddKanji: "The administrator needs to add kanji in the admin area.",
+    loginKanji: "Sign in to study kanji",
+    readings: "Readings",
+    vocab: "Vocabulary",
+    kanjiCount: "kanji",
+    pickKanjiAria: "Pick kanji lessons",
+    dictionaryHeading: "Dictionary",
+    dictionarySub: "Japanese vocabulary and word lookup.",
+    searchPlaceholder: "Japanese, romaji, Vietnamese",
+    searchAria: "Look up Japanese, romaji or Vietnamese",
+    searchButton: "Search",
+    searchOptions: "Search options",
+    resultSource: "Result source",
+    all: "All",
+    searchInApp: "Search in the app",
+    resultsFor: "Results for",
+    resultsCount: "results",
+    noResults: "No results found",
+    noResultsHint: "Try another keyword.",
+    whichWord: "Which word do you want to look up?",
+    dictEmptyHint: "Search in Japanese, romaji or Vietnamese.",
+    appResultsN4: "N4 data",
+    appResults: "Search in the app",
+    noLessonMatch: "No matching lessons",
+    noLessonMatchHint: "Try another keyword.",
+    sourceNote: "Vietnamese meanings are shown together with the original English meanings.",
+    jishoLink: "Search on Jisho.org ↗",
+    speakWord: "Read the Japanese word",
+    someNotTranslated: "Some meanings could not be translated; English meanings are still shown.",
+    translateFail: "Could not translate the Vietnamese keyword right now. Try again later.",
+    dictConnectFail: "Could not connect to the dictionary right now. Try again later.",
+    dictNotFound: "No matching words found.",
+    translatedError: "Translation service returned error {code}",
+    translatedNoResult: "Translation service returned no result",
+    jotobaError: "Jotoba returned error {code}",
+    settingsSavedFail: "Could not save settings to your account. Try again later.",
+    requiredFields: "Please check the required fields.",
+    grammarUpdated: "Grammar pattern updated.",
+    grammarCreated: "Grammar pattern created.",
+    grammarSaveDenied: "Server refused to save (permission-denied). Check the admin role and management permissions on the Server.",
+    grammarSaveFail: "Could not save the grammar pattern ({code}). See details in the browser console.",
+    grammarDeleted: "Grammar pattern deleted.",
+    grammarDeleteFail: "Could not delete the grammar pattern. Try again later.",
+    grammarDeleteConfirm: "Delete the pattern \"{name}\"?",
+    maxExamples: "Each pattern can have up to 30 examples.",
+    maxNotes: "Each pattern can have up to 30 notes.",
+    grammarImported: "Imported {count} patterns{failed}.",
+    grammarImportNone: "No files imported. Check the JSON format.",
+    grammarImportPartial: "Imported {count} patterns before the error occurred.",
+    kanjiUpdated: "Kanji updated.",
+    kanjiCreated: "Kanji created.",
+    kanjiSaveFail: "Could not save the kanji ({code}). See details in the browser console.",
+    kanjiDeleted: "Kanji deleted.",
+    kanjiDeleteFail: "Could not delete the kanji. Try again later.",
+    kanjiDeleteConfirm: "Delete kanji \"{name}\"?",
+    maxWords: "Each kanji can have up to 50 vocabulary words.",
+    kanjiImported: "Imported {count} kanji{failed}.",
+    kanjiImportNone: "No files imported. Check the JSON format.",
+    kanjiImportPartial: "Imported {count} kanji before the error occurred.",
+    lessonUpdated: "Vocabulary updated.",
+    lessonCreated: "Vocabulary created.",
+    lessonSaveFail: "Could not save the vocabulary ({code}). See details in the browser console.",
+    lessonDeleted: "Vocabulary deleted.",
+    lessonDeleteFail: "Could not delete the lesson. Try again later.",
+    lessonDeleteConfirm: "Delete the lesson \"{name}\"?",
+    maxCards: "Each lesson can have up to 100 flashcards.",
+    cardNeedBoth: "Card {index}: enter both the Japanese word/phrase and the Vietnamese meaning.",
+    cardInvalid: "Card {index}: invalid data.",
+    cardNeedFrontBack: "Card {index}: front and back are required.",
+    cardTooLong: "Card {index}: content exceeds the allowed limit.",
+    lessonTitlePrompt: "Lesson title for \"{file}\":",
+    lessonTitleDefault: "Vocabulary lesson {number}",
+    lessonTitleEmpty: "Lesson title is required.",
+    jsonInvalidList: "JSON must be a list of cards or a list of lessons (title + flashcards).",
+    fileJsonInvalid: "File {file}: invalid JSON.",
+    fileImportFail: "File {file}: {message}",
+    fileImportBadLesson: "File {file}: could not import (missing valid flashcards).",
+    importSummary: "Imported {lessons} lessons · {cards} cards{failed}.",
+    importNone: "No lessons were imported.",
+    knownSaveFail: "Could not save known-card progress. Try again later.",
+    knownResetFail: "Could not reset known-card progress. Try again later.",
+    sessionSaveFail: "Could not record flashcard study time. Try again.",
+    studyTimeSaveFail: "Could not save study time. Try again.",
+    studentsLoadFail: "Could not load the student list. Check management permissions and try again.",
+    studentsTimeFail: "Study time could not be loaded.",
+    roleVerifyFail: "Could not verify the account role; the student list is unavailable.",
+    usersLoadFail: "Could not load the account list. Check management permissions and try again.",
+    studentActivateConfirm: "Activate the account {name}?",
+    studentSuspendConfirm: "Suspend the account {name}?",
+    studentStatusUpdated: "Account {verb}.",
+    studentStatusFail: "Could not update the account status. Try again later.",
+    adminOnlyLevel: "Only administrators can change the study level.",
+    chooseValidLevel: "Choose a valid study level.",
+    levelSaved: "Maximum study level set: {level}.",
+    levelSaveFail: "Could not update the study level. Try again later.",
+    nameLengthInvalid: "Display name must be 1 to 80 characters.",
+    nameUpdated: "Display name updated.",
+    nameSaveFail: "Could not update the name. Try again.",
+    adminOnlyRole: "Only administrators can change roles.",
+    roleChangeForbidden: "This account's role cannot be changed.",
+    roleAlreadySet: "This role is already set.",
+    roleGrantConfirm: "Grant administrator role to {name}?",
+    roleRevokeConfirm: "Move {name} back to student? They will need a level granted and reactivation.",
+    roleGranted: "Administrator role granted. The account needs to reload the page to apply it.",
+    roleRevoked: "Account moved back to student. The account needs to reload the page to apply it.",
+    roleSaveFail: "Could not update the role. Try again later.",
+    resetKnownConfirm: "Clear the \"known\" mark of {count} cards in this deck? They will appear again from the start.",
+    resetKnownGrammarConfirm: "Clear the \"known\" mark of {count} patterns in this deck? They will appear again from the start.",
+    enterName: "Please enter your full name.",
+    signupDone: "Account created and pending approval.",
+    loginSuccess: "Signed in successfully.",
+    resetEmailInput: "Enter your email in the Email field first, then press Forgot password.",
+    resetEmailSentTo: "Password reset email sent to {email}.",
+    accountLoadFail: "Could not load the account right now. Try again later.",
+    connectFail: "Cannot connect right now. Try again later.",
+    firebaseMissing: "Firebase is not configured. Fill your new project's config into firebase-config.js.",
+    lessonLoadFail: "Could not load lessons right now. Try again later.",
+    authEmailInUse: "This email is already registered. Sign in or use another email.",
+    authInvalidEmail: "Invalid email. Check the email address.",
+    authWeakPassword: "Password is too weak. Choose another one.",
+    authInvalidCredential: "Email or password is incorrect.",
+    authTooMany: "Too many attempts. Wait a moment and try again.",
+    authNetwork: "Cannot connect right now. Check your network and try again.",
+    authDefault: "Could not complete the request. Please try again later.",
+    adminHeading: "Admin",
+    adminEyebrow: "CONTENT MANAGEMENT",
+    adminSub: "Create, update and publish vocabulary decks for learners.",
+    importJson: "⇪ Import JSON",
+    newVocab: "＋ New vocabulary",
+    tabsLessons: "Vocabulary",
+    tabsGrammar: "Grammar",
+    tabsStudents: "Students",
+    tabsRoles: "Roles",
+    kanjiEyebrow: "KANJI MANAGEMENT",
+    kanjiAdminSub: "Manage kanji and related vocabulary by lesson.",
+    newKanji: "＋ New kanji",
+    grammarEyebrow: "GRAMMAR MANAGEMENT",
+    grammarAdminSub: "Manage grammar patterns by lesson.",
+    newGrammar: "＋ New pattern",
+    rolesEyebrow: "ACCOUNT MANAGEMENT",
+    rolesAdminSub: "The system has only two roles: administrator and student.",
+    refresh: "↻ Refresh",
+    studentsEyebrow: "STUDENT & PROGRESS MANAGEMENT",
+    studentsAdminSub: "View progress, study time and manage access.",
+    lessonList: "Vocabulary list",
+    items: "items",
+    published: "Published",
+    draft: "Draft",
+    editCards: "Edit flashcards",
+    deleteCards: "Delete flashcards",
+    noLessons: "No flashcards yet",
+    noLessonsHint: "Use \"Import JSON\" to import lesson files at once, or \"New vocabulary\" to add manually.",
+    editingCards: "Edit vocabulary",
+    creatingCards: "Create new vocabulary",
+    cancelEdit: "Cancel editing",
+    requiredMark: "Fields marked * are required",
+    lessonTitle: "Lesson title *",
+    lessonTitlePlaceholder: "E.g.: Vocabulary lesson 1",
+    shortDesc: "Short description",
+    descPlaceholder: "Goal of the lesson",
+    publishPublic: "Publish publicly",
+    saveChanges: "Save changes",
+    createVocab: "Create vocabulary",
+    cardEditorTitle: "Flashcards",
+    cardEditorHelp: "Add Japanese words/phrases, an optional reading and the Vietnamese meaning. If a reading exists, the card shows it above the kanji.",
+    addCard: "＋ Add word / phrase",
+    cardLegend: "Card",
+    cardFront: "Japanese word / phrase",
+    cardReading: "Reading (optional)",
+    cardBack: "Vietnamese meaning",
+    removeCard: "Remove card",
+    cardExample: "E.g.: dictionary",
+    grammarList: "Grammar list",
+    sampleCount: "patterns",
+    editGrammar: "Edit pattern",
+    deleteGrammar: "Delete pattern",
+    noGrammarAdmin: "No grammar yet",
+    noGrammarAdminHint: "Use \"Import JSON\" to import 25 lesson files at once, or \"New pattern\" to add manually.",
+    editingGrammar: "Edit pattern",
+    creatingGrammar: "Create new pattern",
+    lessonNumber: "Lesson number *",
+    lessonNumberPlaceholder: "E.g.: 1 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)",
+    orderInLesson: "Order in lesson *",
+    autoFill: "Auto",
+    levelN5: "N5 (lessons 1-25)",
+    levelN4: "N4 (lessons 26-50)",
+    levelN3: "N3 (lessons 51-68)",
+    levelN2: "N2 (lessons 69-92)",
+    levelN1: "N1 (lessons 93-154)",
+    grammarTitle: "Title *",
+    grammarTitlePlaceholder: "E.g.: N1 is N2",
+    pattern: "Pattern (Japanese)",
+    patternPlaceholder: "E.g.: N1はN2です。",
+    vietMeaning: "Vietnamese meaning",
+    meaningPlaceholder: "N1 is N2",
+    howToUse: "Usage",
+    usagePlaceholder: "Explain how to use the pattern",
+    examplesSection: "Examples",
+    examplesHelp: "Each example has a Japanese sentence and its Vietnamese meaning.",
+    addExample: "＋ Add example",
+    exampleLegend: "Example",
+    exampleJa: "Japanese sentence",
+    exampleVi: "Vietnamese meaning",
+    removeExample: "Remove example",
+    notesSection: "Notes",
+    notesHelp: "Each line is a separate note.",
+    addNote: "＋ Add note",
+    notePlaceholder: "Note content",
+    removeNote: "Remove note",
+    createGrammar: "Create pattern",
+    kanjiList: "Kanji list",
+    noKanjiAdmin: "No kanji yet",
+    noKanjiAdminHint: "Use \"Import JSON\" to import lesson files at once, or \"New kanji\" to add manually.",
+    editKanji: "Edit kanji",
+    deleteKanji: "Delete kanji",
+    editingKanji: "Edit kanji",
+    creatingKanji: "Create new kanji",
+    kanjiNumber: "Lesson number *",
+    kanjiNumberPlaceholder: "E.g.: 7 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)",
+    kanjiGlyph: "Kanji character *",
+    kanjiGlyphPlaceholder: "E.g.: 会",
+    hanViet: "Sino-Vietnamese",
+    kanjiMeaning: "Vietnamese meaning",
+    kanjiMeaningPlaceholder: "Meeting, gathering",
+    kunReading: "Kun reading",
+    onReading: "On reading",
+    relatedWords: "Related vocabulary",
+    relatedWordsHelp: "Each word has the kanji, its reading and a Vietnamese meaning.",
+    addWord: "＋ Add vocabulary",
+    wordLegend: "Vocabulary",
+    wordField: "Word",
+    wordReading: "Reading",
+    wordMeaning: "Meaning",
+    removeWord: "Remove word",
+    createKanji: "Create kanji",
+    wordPlaceholder: "E.g.: 会社",
+    readingPlaceholder: "かいしゃ",
+    wordMeaningPlaceholder: "Company",
+    statStudents: "STUDENTS",
+    statRegistered: "Registered accounts",
+    statActive: "ACTIVE",
+    statPendingSuspended: "{pending} pending · {suspended} suspended",
+    statAverage: "AVERAGE PROGRESS",
+    statByLevel: "By assigned level",
+    statTotalTime: "TOTAL STUDY TIME",
+    statTimeNote: "Counted only while the page is open and visible",
+    studentRoster: "Student roster",
+    signupViaProfile: "Signed up via Profile",
+    searchStudent: "Search students...",
+    searchStudentAria: "Search students",
+    noLevel: "Not granted",
+    pause: "Pause",
+    activate: "Activate",
+    noStudentsFound: "No students found",
+    noStudents: "No students yet",
+    searchOtherHint: "Try another name or email.",
+    signupHereHint: "Students can create an account in the Profile section of the study page.",
+    progressTitle: "Study progress",
+    lastActive: "Last active: {date}",
+    lessonsDone: "Lessons completed",
+    progress: "Progress",
+    studyTime: "Study time",
+    status: "Status",
+    maxLevelLabel: "Maximum study level",
+    chooseLevel: "Choose a level...",
+    levelN5Only: "N5 · N5 only",
+    levelN5N4: "N4 · N5 + N4",
+    levelN5N4N3: "N3 · N5 + N4 + N3",
+    levelUpToN2: "N2 · N5 + N4 + N3 + N2",
+    levelUpToN1: "N1 · N5 + N4 + N3 + N2 + N1",
+    studentLevelNote: "Students can study only after a level is chosen and the account is activated.",
+    saveLevel: "Save level",
+    maxLevelFixed: "Maximum level: {level}",
+    adminOnlyLevelNote: "Only administrators can change the study level.",
+    noCompletion: "No lessons completed",
+    noCompletionHint: "Progress appears when the student completes flashcard rounds.",
+    completedLast: "Last completed {date}",
+    studyTimeTitle: "Study time",
+    sessionsNote: "{count} sessions · counted only while the page is visible",
+    noStudyTime: "No study time yet",
+    noStudyTimeHint: "Time appears when the student practices flashcards.",
+    sessionFlashcard: "Flashcard",
+    sessionLesson: "Lesson",
+    sessionDone: "Completed",
+    sessionEnded: "Ended",
+    sessionStudying: "Studying",
+    cardsStudied: "cards studied",
+    cardsKnown: "known",
+    pickStudent: "Pick a student to see progress",
+    pickStudentHint: "Completed lesson details will appear here.",
+    registeredAccounts: "Registered accounts",
+    roleToggleNote: "Roles can only switch between student and administrator",
+    searchAccount: "Search accounts...",
+    searchAccountAria: "Search accounts",
+    noAccountsFound: "No accounts found",
+    noAccounts: "No accounts yet",
+    accountsAppearHint: "Student accounts appear after they sign up.",
+    roleStudent: "Student",
+    roleAdmin: "Administrator",
+    roleOf: "Role of {name}",
+    save: "Save",
+    lessonWordN: "Lesson {number}",
+    flashcardMode: "Flashcard",
+    noClearTime: "unknown time",
+    hourMin: "h",
+    minute: "min",
+    second: "s",
+    manyLessons: "Multiple lessons",
+    allLessonsTitle: "All lessons",
+    lessonsWord: "Lesson",
+    lessonN: "Lesson {number}",
+    lessonNumbers: "Lesson {numbers}",
+    grammarCardOf: "Lesson {number} · {title}",
+    errorTitle: "Error"
+  }
+};
 
 const state = {
   db: null,
@@ -19,6 +1006,7 @@ const state = {
   adminRequested: false,
   preferenceWriteQueue: Promise.resolve(),
   textScale: 1,
+  lang: "vi",
   kanjiReadingSide: "front",
   autoSpeak: true,
   meaningFirst: false,
@@ -98,14 +1086,64 @@ const state = {
 };
 
 const view = document.querySelector("#app-view");
-const labels = { practice: "Từ vựng", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" };
+// t(key, params): translate a UI string for the current language; params fill {placeholders}
+const t = (key, params = {}) => {
+  const table = STRINGS[state.lang] || STRINGS.vi;
+  let text = table[key] ?? STRINGS.vi[key] ?? key;
+  Object.entries(params).forEach(([name, value]) => {
+    text = text.split(`{${name}}`).join(String(value));
+  });
+  return text;
+};
+// themeName/label helpers read the active language at call time
+const themeName = (theme) => (STRINGS[state.lang] || STRINGS.vi).themeNames[theme] || theme;
+const routeLabel = (route) => (STRINGS[state.lang] || STRINGS.vi).labels[route] || route;
+// Static chrome in index.html (sidebar, topbar, menus) is translated in place
+function applyStaticChrome() {
+  document.documentElement.lang = state.lang;
+  document.title = state.lang === "en" ? "t-JP · Japanese Vocabulary" : "t-JP · Từ vựng tiếng Nhật";
+  const setText = (selector, text) => {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = text;
+  };
+  const setAttr = (selector, attr, text) => {
+    document.querySelectorAll(selector).forEach((el) => el.setAttribute(attr, text));
+  };
+  setText(".nav-caption", t("navCaption"));
+  document.querySelectorAll('.side-nav [data-nav] span:last-child').forEach((el) => {
+    el.textContent = routeLabel(el.closest("[data-nav]").dataset.nav);
+  });
+  document.querySelectorAll('.mobile-nav [data-nav] small').forEach((el) => {
+    el.textContent = routeLabel(el.closest("[data-nav]").dataset.nav);
+  });
+  setAttr(".side-nav", "aria-label", t("mainNav"));
+  setAttr(".mobile-nav", "aria-label", t("mobileNav"));
+  setAttr(".brand", "aria-label", `t-JP - ${t("home")}`);
+  setAttr(".text-size-controls", "aria-label", t("textSizeAdjust"));
+  setAttr("#text-smaller", "aria-label", t("textSmaller"));
+  setAttr("#text-smaller", "title", t("textSmaller"));
+  setAttr("#text-larger", "aria-label", t("textLarger"));
+  setAttr("#text-larger", "title", t("textLarger"));
+  setAttr("#theme-button", "aria-label", t("toggleTheme"));
+  setAttr("#theme-button", "title", t("toggleTheme"));
+  setAttr(".account-menu", "aria-label", t("accountOptions"));
+  setText("#account-signin span", t("signIn"));
+  setText("#account-signup span", t("signUp"));
+  setText("#account-profile span", t("profile"));
+  setText("#account-admin span", t("adminNav"));
+  setText("#account-settings span", t("settings"));
+  setText("#account-signout span", t("signOut"));
+  setAttr("#signout-button", "aria-label", t("signOut"));
+  setAttr("#signout-button", "title", t("signOut"));
+  setAttr("#account-admin", "title", t("adminNav"));
+}
 const levelOrder = ["N5", "N4", "N3", "N2", "N1"];
 const allowedLevels = (maxLevel) => {
   const maxLevelIndex = levelOrder.indexOf(maxLevel);
   return maxLevelIndex < 0 ? [] : levelOrder.slice(0, maxLevelIndex + 1);
 };
 const hasManagementAccess = () => state.isAdmin;
-const studentStatusLabel = (status) => status === "active" ? "Hoạt động" : status === "pending" ? "Chờ duyệt" : "Tạm dừng";
+const studentStatusLabel = (status) => status === "active" ? t("statusActive") : status === "pending" ? t("statusPending") : t("statusSuspended");
 const studentAccessReady = () => state.studentProfile?.status === "active" && allowedLevels(state.studentProfile.maxLevel).length > 0;
 const accessibleLessons = () => {
   if (hasManagementAccess()) return state.lessons;
@@ -148,7 +1186,7 @@ const practiceLevels = () => {
 const selectedPracticeLevel = () => practiceLevels().includes(state.practiceLevel) ? state.practiceLevel : practiceLevels()[0] || "N5";
 const practiceLessonsForLevel = (level) => practiceLessonOptions().filter((lesson) => (lesson.level || "N5") === level);
 const practicePickerLessons = () => practiceLessonsForLevel(selectedPracticeLevel())
-  .map((lesson, index) => ({ key: lesson.id, number: lesson.order || index + 1, label: lesson.title || "Bài học", title: lesson.title }));
+  .map((lesson, index) => ({ key: lesson.id, number: lesson.order || index + 1, label: lesson.title || t("sessionLesson"), title: lesson.title }));
 const selectedPracticeLessonKeys = () => {
   const validKeys = new Set(practicePickerLessons().map((lesson) => lesson.key));
   return state.practiceSelectedLessons.filter((key) => validKeys.has(key));
@@ -183,7 +1221,7 @@ const grammarLevels = () => {
 };
 const selectedGrammarLevel = () => grammarLevels().includes(state.grammarLevel) ? state.grammarLevel : grammarLevels()[0] || "N5";
 const grammarLessonNumbers = (level = selectedGrammarLevel()) => [...new Set(accessibleGrammar().filter((item) => grammarItemLevel(item) === level).map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
-const grammarPickerLessons = () => grammarLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: `Bài ${number}` }));
+const grammarPickerLessons = () => grammarLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: t("lessonN", { number }) }));
 const selectedGrammarNumbers = () => {
   const valid = new Set(grammarLessonNumbers());
   return state.grammarSelectedNumbers.map(Number).filter((number) => valid.has(number));
@@ -241,7 +1279,7 @@ const kanjiLevels = () => {
 };
 const selectedKanjiLevel = () => kanjiLevels().includes(state.kanjiLevel) ? state.kanjiLevel : kanjiLevels()[0] || "N5";
 const kanjiLessonNumbers = (level = selectedKanjiLevel()) => [...new Set(accessibleKanji().filter((item) => kanjiItemLevel(item) === level).map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
-const kanjiPickerLessons = () => kanjiLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: `Bài ${number}` }));
+const kanjiPickerLessons = () => kanjiLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: t("lessonN", { number }) }));
 const selectedKanjiNumbers = () => {
   const valid = new Set(kanjiLessonNumbers());
   return state.kanjiSelectedNumbers.map(Number).filter((number) => valid.has(number));
@@ -267,21 +1305,21 @@ function showToast(message, kind = "") {
 function authErrorMessage(error) {
   switch (error?.code) {
     case "auth/email-already-in-use":
-      return "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.";
+      return t("authEmailInUse");
     case "auth/invalid-email":
-      return "Email không hợp lệ. Hãy kiểm tra lại địa chỉ email.";
+      return t("authInvalidEmail");
     case "auth/weak-password":
-      return "Mật khẩu chưa đủ mạnh. Hãy chọn mật khẩu khác.";
+      return t("authWeakPassword");
     case "auth/invalid-credential":
     case "auth/user-not-found":
     case "auth/wrong-password":
-      return "Email hoặc mật khẩu không đúng.";
+      return t("authInvalidCredential");
     case "auth/too-many-requests":
-      return "Bạn đã thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.";
+      return t("authTooMany");
     case "auth/network-request-failed":
-      return "Không thể kết nối lúc này. Hãy kiểm tra mạng và thử lại.";
+      return t("authNetwork");
     default:
-      return "Không thể hoàn tất yêu cầu. Vui lòng thử lại sau.";
+      return t("authDefault");
   }
 }
 
@@ -292,6 +1330,10 @@ function adjustTextScale(change) {
 }
 
 function applyStoredPreferences(preferences) {
+  if (preferences?.lang === "vi" || preferences?.lang === "en") {
+    state.lang = preferences.lang;
+    localStorage.setItem("haru-lang", preferences.lang);
+  }
   if (preferences?.kanjiReadingSide === "front" || preferences?.kanjiReadingSide === "back") {
     state.kanjiReadingSide = preferences.kanjiReadingSide;
     localStorage.setItem("haru-kanji-reading-side", preferences.kanjiReadingSide);
@@ -324,6 +1366,7 @@ async function savePreferencesToAccount() {
       ? document.documentElement.dataset.theme
       : "dark",
     textScale: state.textScale,
+    lang: state.lang === "en" ? "en" : "vi",
     kanjiReadingSide: state.kanjiReadingSide === "back" ? "back" : "front",
     meaningFirst: state.meaningFirst === true,
     autoSpeak: state.autoSpeak !== false
@@ -336,7 +1379,7 @@ async function savePreferencesToAccount() {
   try {
     await currentWrite;
   } catch (error) {
-    showToast("Không thể lưu cài đặt vào tài khoản. Hãy thử lại sau.", "error");
+    showToast(t("settingsSavedFail"), "error");
   }
 }
 
@@ -355,10 +1398,10 @@ function closeAccountMenu(focusTrigger = false) {
 }
 
 function updateUserChrome() {
-  const displayName = state.user?.displayName || state.user?.email || "Khách học";
+  const displayName = state.user?.displayName || state.user?.email || t("guestLearner");
   document.querySelector("#sidebar-user-name").textContent = displayName;
   document.querySelector("#top-user-name").textContent = displayName;
-  document.querySelector("#sidebar-user-sub").textContent = state.isAdmin ? "Quản trị viên" : (state.user ? "Học viên" : "Chào mừng bạn");
+  document.querySelector("#sidebar-user-sub").textContent = state.isAdmin ? t("adminRole") : (state.user ? t("studentRole") : t("welcomeYou"));
   document.querySelector("#sidebar-avatar").textContent = displayName.slice(0, 1).toLocaleUpperCase();
   document.querySelector("#signout-button").hidden = !state.user;
   document.querySelector("#account-signin").hidden = Boolean(state.user);
@@ -377,14 +1420,15 @@ function updateUserChrome() {
   document.querySelectorAll('[data-nav="dictionary"]').forEach((item) => {
     item.hidden = !state.authReady || !state.user;
   });
+  applyStaticChrome();
 }
 
 function render() {
-  if (!labels[state.route]) state.route = "practice";
+  if (!routeLabel(state.route)) state.route = "practice";
   if (["admin", "settings", "dictionary", "grammar", "kanji"].includes(state.route) && !state.authReady) {
-    document.querySelector("#page-label").textContent = "Đang tải";
+    document.querySelector("#page-label").textContent = t("loading");
     updateUserChrome();
-    view.innerHTML = `<div class="setup-notice"><span class="notice-symbol">i</span><div><strong>Đang xác minh tài khoản</strong><p>Vui lòng đợi trong giây lát.</p></div></div>`;
+    view.innerHTML = `<div class="setup-notice"><span class="notice-symbol">i</span><div><strong>${t("verifying")}</strong><p>${t("pleaseWait")}</p></div></div>`;
     return;
   }
   if (["dictionary", "settings", "grammar", "kanji"].includes(state.route) && !state.user) {
@@ -399,8 +1443,8 @@ function render() {
   // Study pages show the Japanese subtitle in the topbar instead of a duplicated in-page heading
   const pageEm = { practice: "練習", grammar: "文法", kanji: "漢字" }[state.route];
   const pageLabel = document.querySelector("#page-label");
-  if (state.route === "profile" && !state.user) pageLabel.textContent = "Đăng nhập";
-  else pageLabel.innerHTML = `${escapeHtml(labels[state.route])}${pageEm ? ` <em lang="ja">${pageEm}</em>` : ""}`;
+  if (state.route === "profile" && !state.user) pageLabel.textContent = t("login");
+  else pageLabel.innerHTML = `${escapeHtml(routeLabel(state.route))}${pageEm ? ` <em lang="ja">${pageEm}</em>` : ""}`;
   document.querySelectorAll("[data-nav]").forEach((item) => item.classList.toggle("active", item.dataset.nav === state.route));
   updateUserChrome();
   if (state.route === "practice") view.innerHTML = renderPractice();
@@ -411,13 +1455,13 @@ function render() {
   if (state.route === "settings") view.innerHTML = renderSettings();
   if (state.route === "admin") view.innerHTML = renderAdmin();
   const greetingDay = view.querySelector(".welcome-row .eyebrow");
-  if (greetingDay) greetingDay.innerHTML = `<span class="eyebrow-line"></span>${new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date()).toLocaleUpperCase("vi-VN")}`;
+  if (greetingDay) greetingDay.innerHTML = `<span class="eyebrow-line"></span>${new Intl.DateTimeFormat(state.lang === "en" ? "en-US" : "vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date()).toLocaleUpperCase(state.lang === "en" ? "en-US" : "vi-VN")}`;
 }
 
 function renderSetupNotice() {
   const notice = state.dataError
-    ? `<strong>Dữ liệu chưa sẵn sàng</strong><p>${escapeHtml(state.dataError)} Hãy thử tải lại trang hoặc liên hệ quản trị viên.</p>`
-    : `<strong>Đang tải dữ liệu</strong><p>Vui lòng đợi trong giây lát.</p>`;
+    ? `<strong>${t("aboutTitle")}</strong><p>${escapeHtml(state.dataError)} ${t("retryOrContact")}</p>`
+    : `<strong>${t("loadingData")}</strong><p>${t("pleaseWait")}</p>`;
   return `<div class="setup-notice"><span class="notice-symbol">i</span><div>${notice}</div></div>`;
 }
 
@@ -462,14 +1506,14 @@ function syncKanjiDeck(points) {
 }
 
 const lessonPickerSummary = (lessons, selectedKeys) => {
-  if (!selectedKeys.length) return "Tất cả bài";
+  if (!selectedKeys.length) return t("allLessons");
   if (selectedKeys.length === 1) {
     const lesson = lessons.find((item) => item.key === selectedKeys[0]);
     if (lesson?.title) return lesson.title.length > 30 ? `${lesson.title.slice(0, 29)}…` : lesson.title;
   }
   const byKey = new Map(lessons.map((lesson) => [lesson.key, lesson.number]));
   const numbers = selectedKeys.map((key) => byKey.get(key)).filter((number) => Number.isFinite(number)).sort((left, right) => left - right);
-  if (!numbers.length) return "Tất cả bài";
+  if (!numbers.length) return t("allLessons");
   const runs = [];
   let start = numbers[0];
   let prev = numbers[0];
@@ -482,8 +1526,8 @@ const lessonPickerSummary = (lessons, selectedKeys) => {
     start = prev = number;
   }
   runs.push(start === prev ? `${start}` : `${start}–${prev}`);
-  const text = `Bài ${runs.join(", ")}`;
-  return text.length > 34 ? `Bài ${numbers[0]}–${numbers[numbers.length - 1]}…` : text;
+  const text = `${t("lessonWord")} ${runs.join(", ")}`;
+  return text.length > 34 ? `${t("lessonWord")} ${numbers[0]}–${numbers[numbers.length - 1]}…` : text;
 };
 
 function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiSelect, ariaLabel }) {
@@ -493,7 +1537,7 @@ function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiS
   if (state.lessonPickerOpen !== page) return `<div class="lesson-picker">${trigger}</div>`;
   const query = state.lessonPickerSearch.trim().toLocaleLowerCase();
   const visibleLessons = query
-    ? lessons.filter((lesson) => String(lesson.number).includes(query) || (lesson.title || `Bài ${lesson.number}`).toLocaleLowerCase().includes(query))
+    ? lessons.filter((lesson) => String(lesson.number).includes(query) || (lesson.title || `${t("lessonWord")} ${lesson.number}`).toLocaleLowerCase().includes(query))
     : lessons;
   const numbers = lessons.map((lesson) => lesson.number);
   const minNumber = Math.min(...numbers);
@@ -501,24 +1545,24 @@ function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiS
   const levelChips = levels.map((item) => `<button type="button" class="lesson-chip lesson-chip-level${item === level ? " is-selected" : ""}" data-action="${page}-level" data-level="${item}" aria-pressed="${item === level}">${item}</button>`).join("");
   const lessonChips = visibleLessons.length ? visibleLessons.map((lesson) => {
     const isSelected = selectedSet.has(lesson.key);
-    const name = lesson.title || `Bài ${lesson.number}`;
+    const name = lesson.title || `${t("lessonWord")} ${lesson.number}`;
     return `<button type="button" class="lesson-chip lesson-chip-lesson${isSelected ? " is-selected" : ""}" data-action="${page}-lesson" data-lesson="${escapeHtml(lesson.key)}" aria-pressed="${isSelected}" aria-label="${escapeHtml(name)}" title="${escapeHtml(name)}"><i>${lesson.number}</i>${lesson.label ? `<span>${escapeHtml(lesson.label)}</span>` : ""}</button>`;
-  }).join("") : `<p class="lesson-picker-empty">Không tìm thấy bài nào</p>`;
-  const clearChip = selectedKeys.length ? `<button type="button" class="lesson-chip lesson-chip-clear" data-action="${page}-clear" aria-label="Bỏ chọn hết" title="Bỏ chọn hết (học cả cấp độ)">✕</button>` : "";
+  }).join("") : `<p class="lesson-picker-empty">${t("noLessonFound")}</p>`;
+  const clearChip = selectedKeys.length ? `<button type="button" class="lesson-chip lesson-chip-clear" data-action="${page}-clear" aria-label="${t("clearSelection")}" title="${t("clearSelectionTitle")}">✕</button>` : "";
   return `<div class="lesson-picker">
     ${trigger}
     <div class="lesson-modal" data-action="${page}-picker-backdrop">
       <div class="lesson-modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(ariaLabel)}" data-action="${page}-picker-card">
-        <header class="lesson-modal-head"><strong>Chọn bài học</strong><button type="button" class="lesson-modal-close" data-action="${page}-picker-close" aria-label="Đóng">✕</button></header>
+        <header class="lesson-modal-head"><strong>${t("chooseLesson")}</strong><button type="button" class="lesson-modal-close" data-action="${page}-picker-close" aria-label="${t("close")}">✕</button></header>
         <div class="lesson-picker-bar">
-          <span class="lesson-picker-caption">Cấp độ</span>${levelChips}
+          <span class="lesson-picker-caption">${t("level")}</span>${levelChips}
           <span class="lesson-picker-sep" aria-hidden="true"></span>
-          <button type="button" class="lesson-chip lesson-chip-mode${multiSelect ? " is-selected" : ""}" data-action="${page}-multi" aria-pressed="${multiSelect}">Chọn nhiều</button>
-          <span class="lesson-range"><input type="number" inputmode="numeric" id="${page}-range-from" min="${minNumber}" max="${maxNumber}" placeholder="Từ bài" aria-label="Từ bài số"><span class="lesson-range-arrow" aria-hidden="true">→</span><input type="number" inputmode="numeric" id="${page}-range-to" min="${minNumber}" max="${maxNumber}" placeholder="Đến bài" aria-label="Đến bài số"><button type="button" class="lesson-chip lesson-chip-apply" data-action="${page}-range">Áp dụng</button></span>
+          <button type="button" class="lesson-chip lesson-chip-mode${multiSelect ? " is-selected" : ""}" data-action="${page}-multi" aria-pressed="${multiSelect}">${t("multiSelect")}</button>
+          <span class="lesson-range"><input type="number" inputmode="numeric" id="${page}-range-from" min="${minNumber}" max="${maxNumber}" placeholder="${t("fromLesson")}" aria-label="${t("fromLesson")}"><span class="lesson-range-arrow" aria-hidden="true">→</span><input type="number" inputmode="numeric" id="${page}-range-to" min="${minNumber}" max="${maxNumber}" placeholder="${t("toLesson")}" aria-label="${t("toLesson")}"><button type="button" class="lesson-chip lesson-chip-apply" data-action="${page}-range">${t("apply")}</button></span>
         </div>
-        <input type="search" id="${page}-lesson-search" class="lesson-search" placeholder="🔍 Tìm bài..." value="${escapeHtml(state.lessonPickerSearch)}" aria-label="Tìm bài học">
+        <input type="search" id="${page}-lesson-search" class="lesson-search" placeholder="🔍 ${t("searchLesson")}" value="${escapeHtml(state.lessonPickerSearch)}" aria-label="${t("searchLessonAria")}">
         <div class="lesson-picker-chips" role="group" aria-label="${escapeHtml(ariaLabel)}">${lessonChips}${clearChip}</div>
-        <footer class="lesson-modal-foot"><span class="lesson-picker-count">${selectedKeys.length ? `${selectedKeys.length} bài đã chọn` : "Chưa chọn bài — học cả cấp độ"}</span><button type="button" class="button button-primary" data-action="${page}-picker-close">Xong</button></footer>
+        <footer class="lesson-modal-foot"><span class="lesson-picker-count">${selectedKeys.length ? `${selectedKeys.length} ${t("selectedCount")}` : t("noneSelected")}</span><button type="button" class="button button-primary" data-action="${page}-picker-close">${t("done")}</button></footer>
       </div>
     </div>
   </div>`;
@@ -534,7 +1578,7 @@ function renderPracticeLessonSelector() {
     lessons,
     selectedKeys: selectedPracticeLessonKeys(),
     multiSelect: state.practiceMultiSelect,
-    ariaLabel: "Chọn bài học để luyện tập"
+    ariaLabel: t("pickLessonAria")
   });
 }
 
@@ -546,10 +1590,10 @@ function renderPractice() {
   if (!cards.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
-    return `${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? "Đăng nhập để luyện tập" : accessPending ? "Chưa được cấp quyền học" : "Chưa có thẻ ghi nhớ"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm thẻ từ/cụm từ và nghĩa trong phần quản trị bài học."}</p></div>`;
+    return `${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? t("emptyLoginToStudy") : accessPending ? t("noAccessTitle") : t("emptyNoCards")}</strong><p>${guest ? `<a href="#/profile">${t("loginOrCreate")}</a>${t("loginOrCreateSuffix")}` : accessPending ? t("needLevelActivate") : t("adminAddCards")}</p></div>`;
   }
   if (!state.practiceQueue.length) {
-    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt học</h2><p>Bạn đã thuộc ${state.practiceKnown.length} / ${cards.length} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><div class="practice-complete-actions"><button class="button button-primary" data-action="practice-reset">↻ Đặt lại lượt học</button>${state.lastPracticeResult ? `<button class="button button-quiet" data-action="practice-undo">↩ Hoàn tác thẻ vừa rồi</button>` : ""}</div></section>`;
+    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteCards", { known: state.practiceKnown.length, total: cards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="practice-reset">${t("resetRound")}</button>${state.lastPracticeResult ? `<button class="button button-quiet" data-action="practice-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
   }
   const cardById = new Map(cards.map((card) => [card.id, card]));
   const card = cardById.get(state.practiceQueue[0]);
@@ -566,37 +1610,37 @@ function renderPractice() {
   // Reverse mode: show the Vietnamese meaning first, flip to reveal the Japanese
   const meaningFirst = state.meaningFirst === true;
   const frontFace = meaningFirst
-    ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>`
-    : `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">春</span></span>`;
+    ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.back)}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">春</span></span>`
+    : `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">${t("jpWordFace")}</span><strong>${front}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">春</span></span>`;
   const backFace = meaningFirst
-    ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">TỪ / CỤM TỪ TIẾNG NHẬT</span><strong>${front}</strong>${readingOnBack ? "" : (card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : "")}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
-    : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`;
-  const speakButton = `<button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>`;
+    ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("jpWordFace")}</span><strong>${front}</strong>${readingOnBack ? "" : (card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : "")}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
+    : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`;
+  const speakButton = `<button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="speak-card" aria-label="${state.autoSpeak === false ? t("speakerOn") : t("speakerOff")}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? t("speakerMutedTitle") : t("speakerTitle")}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>`;
   return `<section class="practice-wrap">${lessonSelector}<div class="practice-topline">
-        <span class="practice-badge practice-badge-learning"><i>${notKnown}</i>Chưa thuộc</span>
-        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${known}" aria-label="Tiến độ lượt học"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
-        <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
+        <span class="practice-badge practice-badge-learning"><i>${notKnown}</i>${t("notKnownBadge")}</span>
+        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${known}" aria-label="${t("practiceProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
+        <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
       </div>
       <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
-        <div class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem mặt sau" aria-pressed="${state.practiceRevealed}">
+        <div class="flashcard ${state.practiceRevealed ? "is-flipped" : ""}" id="flashcard" role="button" tabindex="0" aria-label="${t("flipToSeeBack")}" aria-pressed="${state.practiceRevealed}">
           ${speakButton}
           <span class="flashcard-inner">
             ${frontFace}
             ${backFace}
           </span>
-          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
-          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">${t("swipeKnown")}</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">${t("swipeNotKnown")}</span>
         </div>
       </div>
       <div class="practice-controls"><div class="practice-review-actions">
-        <button class="practice-review-button practice-skip" data-action="practice-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
-        <button class="practice-review-button practice-known" data-action="practice-known" aria-label="Đã thuộc"><span aria-hidden="true">✓</span><span class="review-text">Đã thuộc</span></button>
+        <button class="practice-review-button practice-skip" data-action="practice-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
+        <button class="practice-review-button practice-known" data-action="practice-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
       </div><div class="practice-deck-actions">
-        <button class="button button-quiet" data-action="practice-undo" ${state.lastPracticeResult ? "" : "disabled"} title="Hoàn tác lần trả thẻ gần nhất">↩ Hoàn tác</button>
-        <button class="button button-quiet ${state.practiceShuffled ? "is-selected" : ""}" data-action="practice-shuffle" aria-pressed="${state.practiceShuffled}" ${remaining < 2 ? "disabled" : ""}><span aria-hidden="true">${state.practiceShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
-        <button class="button button-quiet" data-action="practice-reset">↻ Đặt lại</button>
+        <button class="button button-quiet" data-action="practice-undo" ${state.lastPracticeResult ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet ${state.practiceShuffled ? "is-selected" : ""}" data-action="practice-shuffle" aria-pressed="${state.practiceShuffled}" ${remaining < 2 ? "disabled" : ""}><span aria-hidden="true">${state.practiceShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
+        <button class="button button-quiet" data-action="practice-reset">${t("reset")}</button>
       </div></div>
-      <p class="practice-hint">← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa</p>
+      <p class="practice-hint">${t("studyHint")}</p>
     </section>`;
 }
 
@@ -635,9 +1679,9 @@ function updateSpeakButtons() {
     const muted = state.autoSpeak === false;
     button.classList.toggle("is-muted", muted);
     button.textContent = muted ? "🔇" : "🔊";
-    button.setAttribute("aria-label", muted ? "Bật loa" : "Tắt loa");
+    button.setAttribute("aria-label", muted ? t("speakerOn") : t("speakerOff"));
     button.setAttribute("aria-pressed", String(!muted));
-    button.title = muted ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)";
+    button.title = muted ? t("speakerMutedTitle") : t("speakerTitle");
     if (muted) button.classList.remove("is-speaking");
   });
 }
@@ -684,7 +1728,7 @@ function renderGrammarLessonSelector() {
     lessons,
     selectedKeys: selectedGrammarNumbers().map(String),
     multiSelect: state.grammarMultiSelect,
-    ariaLabel: "Chọn bài ngữ pháp"
+    ariaLabel: t("pickGrammarAria")
   });
 }
 
@@ -694,10 +1738,10 @@ function renderGrammarDetail(point) {
   const notes = (Array.isArray(point.notes) ? point.notes : []).filter((note) => String(note || "").trim());
   const examples = (Array.isArray(point.examples) ? point.examples : []).filter((example) => example && (String(example.ja || "").trim() || String(example.vi || "").trim()));
   return `<div class="grammar-detail">
-    ${meaning ? `<div class="grammar-zone grammar-meaning"><span class="grammar-zone-label">Nghĩa</span><p lang="vi">${escapeHtml(meaning)}</p></div>` : ""}
-    ${usage ? `<div class="grammar-zone grammar-usage"><span class="grammar-zone-label">Cách dùng</span><p lang="vi">${escapeHtml(usage)}</p></div>` : ""}
-    ${examples.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">Ví dụ</span>${examples.map((example) => `<div class="grammar-example">${String(example.ja || "").trim() ? `<p lang="ja">${escapeHtml(example.ja)}</p>` : ""}${String(example.vi || "").trim() ? `<small lang="vi">${escapeHtml(example.vi)}</small>` : ""}</div>`).join("")}</div>` : ""}
-    ${notes.length ? `<div class="grammar-zone grammar-notes"><span class="grammar-zone-label">⚠ Lưu ý</span>${notes.map((note) => `<p lang="vi">${escapeHtml(note)}</p>`).join("")}</div>` : ""}
+    ${meaning ? `<div class="grammar-zone grammar-meaning"><span class="grammar-zone-label">${t("meaning")}</span><p lang="vi">${escapeHtml(meaning)}</p></div>` : ""}
+    ${usage ? `<div class="grammar-zone grammar-usage"><span class="grammar-zone-label">${t("usage")}</span><p lang="vi">${escapeHtml(usage)}</p></div>` : ""}
+    ${examples.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">${t("examples")}</span>${examples.map((example) => `<div class="grammar-example">${String(example.ja || "").trim() ? `<p lang="ja">${escapeHtml(example.ja)}</p>` : ""}${String(example.vi || "").trim() ? `<small lang="vi">${escapeHtml(example.vi)}</small>` : ""}</div>`).join("")}</div>` : ""}
+    ${notes.length ? `<div class="grammar-zone grammar-notes"><span class="grammar-zone-label">${t("notes")}</span>${notes.map((note) => `<p lang="vi">${escapeHtml(note)}</p>`).join("")}</div>` : ""}
   </div>`;
 }
 
@@ -707,12 +1751,12 @@ function renderGrammar() {
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
-    return `${lessonSelector}<div class="empty-state"><span>文</span><strong>${guest ? "Đăng nhập để học ngữ pháp" : accessPending ? "Chưa được cấp quyền học" : "Chưa có ngữ pháp"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm ngữ pháp trong phần quản trị."}</p></div>`;
+    return `${lessonSelector}<div class="empty-state"><span>文</span><strong>${guest ? t("loginGrammar") : accessPending ? t("noAccessTitle") : t("noGrammar")}</strong><p>${guest ? `<a href="#/profile">${t("loginOrCreate")}</a>${t("loginOrCreateSuffix")}` : accessPending ? t("needLevelActivate") : t("adminAddGrammar")}</p></div>`;
   }
   if (state.grammarStudyMode) {
     syncGrammarDeck(points);
     if (!state.grammarQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.grammarKnown.length} / ${points.length} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><div class="practice-complete-actions"><button class="button button-primary" data-action="grammar-reset">↻ Đặt lại lượt học</button>${state.lastGrammarResult ? `<button class="button button-quiet" data-action="grammar-undo">↩ Hoàn tác thẻ vừa rồi</button>` : ""}</div></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteGrammar", { known: state.grammarKnown.length, total: points.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="grammar-reset">${t("resetRound")}</button>${state.lastGrammarResult ? `<button class="button button-quiet" data-action="grammar-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.grammarQueue[0]);
@@ -723,38 +1767,38 @@ function renderGrammar() {
     const meaning = String(point.meaning || "").trim() || String(point.title || "").trim();
     const meaningFirst = state.meaningFirst === true;
     const grammarFrontFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>Nhấn vào thẻ để xem mẫu câu</small><span class="card-watermark" aria-hidden="true">文</span></span>`
-      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">MẪU CÂU</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>Nhấn vào thẻ để xem nghĩa</small><span class="card-watermark" aria-hidden="true">文</span></span>`;
+      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">${t("meaningLabel")}</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${t("tapSeePattern")}</small><span class="card-watermark" aria-hidden="true">文</span></span>`
+      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>${t("tapSeeMeaning")}</small><span class="card-watermark" aria-hidden="true">文</span></span>`;
     const grammarBackFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">MẪU CÂU</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber} · ${point.title || ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
-      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">NGHĨA</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${escapeHtml(`Bài ${point.lessonNumber} · ${point.title || ""}`)}</small><span class="card-watermark" aria-hidden="true">意</span></span>`;
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
+      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("meaningLabel")}</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`;
     return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
-        <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>Chưa thuộc</span>
-        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="Tiến độ luyện thẻ ngữ pháp"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
-        <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
+        <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>${t("notKnownBadge")}</span>
+        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="${t("grammarProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
+        <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
       </div>
       <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
-        <div class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.grammarRevealed}">
-          <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="grammar-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
+        <div class="flashcard ${state.grammarRevealed ? "is-flipped" : ""}" id="grammar-flashcard" role="button" tabindex="0" aria-label="${t("flipToSeeMeaning")}" aria-pressed="${state.grammarRevealed}">
+          <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="grammar-speak-card" aria-label="${state.autoSpeak === false ? t("speakerOn") : t("speakerOff")}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? t("speakerMutedTitle") : t("speakerTitle")}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
           <span class="flashcard-inner">
             ${grammarFrontFace}
             ${grammarBackFace}
           </span>
-          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
-          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">${t("swipeKnown")}</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">${t("swipeNotKnown")}</span>
         </div>
       </div>
       <div class="practice-controls"><div class="practice-review-actions">
-        <button class="practice-review-button practice-skip" data-action="grammar-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
-        <button class="practice-review-button practice-known" data-action="grammar-known" aria-label="Đã thuộc"><span aria-hidden="true">✓</span><span class="review-text">Đã thuộc</span></button>
+        <button class="practice-review-button practice-skip" data-action="grammar-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
+        <button class="practice-review-button practice-known" data-action="grammar-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
       </div><div class="practice-deck-actions">
-        <button class="button button-quiet" data-action="grammar-undo" ${state.lastGrammarResult ? "" : "disabled"} title="Hoàn tác lần trả thẻ gần nhất">↩ Hoàn tác</button>
-        <button class="button button-quiet ${state.grammarShuffled ? "is-selected" : ""}" data-action="grammar-shuffle" aria-pressed="${state.grammarShuffled}" ${state.grammarQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.grammarShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
-        <button class="button button-quiet" data-action="grammar-reset">↻ Đặt lại</button>
-        <button class="button button-quiet" data-action="grammar-exit-study">✕ Thoát luyện thẻ</button>
+        <button class="button button-quiet" data-action="grammar-undo" ${state.lastGrammarResult ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet ${state.grammarShuffled ? "is-selected" : ""}" data-action="grammar-shuffle" aria-pressed="${state.grammarShuffled}" ${state.grammarQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.grammarShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
+        <button class="button button-quiet" data-action="grammar-reset">${t("reset")}</button>
+        <button class="button button-quiet" data-action="grammar-exit-study">${t("exitStudy")}</button>
       </div></div>
-      <p class="practice-hint">← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa</p>
+      <p class="practice-hint">${t("studyHint")}</p>
     </section>`;
   }
   const list = points.map((point) => {
@@ -771,7 +1815,7 @@ function renderGrammar() {
   }).join("");
   return `${lessonSelector}
     <section class="grammar-wrap">
-      <div class="grammar-toolbar"><button class="button button-primary" data-action="grammar-enter-study">🎴 Luyện thẻ</button><span class="grammar-count">${points.length} mẫu câu</span></div>
+      <div class="grammar-toolbar"><button class="button button-primary" data-action="grammar-enter-study">${t("startStudy")}</button><span class="grammar-count">${points.length} ${t("grammarCount")}</span></div>
       <div class="grammar-list">${list}</div>
     </section>`;
 }
@@ -786,7 +1830,7 @@ function renderKanjiLessonSelector() {
     lessons,
     selectedKeys: selectedKanjiNumbers().map(String),
     multiSelect: state.kanjiMultiSelect,
-    ariaLabel: "Chọn bài kanji"
+    ariaLabel: t("pickKanjiAria")
   });
 }
 
@@ -847,9 +1891,9 @@ function renderKanjiDetail(point) {
   const onReading = String(point.onReading || "").trim();
   const words = (Array.isArray(point.words) ? point.words : []).filter((word) => word && (String(word.word || "").trim() || String(word.reading || "").trim()));
   return `<div class="kanji-detail">
-    ${meaning ? `<div class="grammar-zone grammar-meaning"><span class="grammar-zone-label">Nghĩa</span><p lang="vi">${escapeHtml(meaning)}</p></div>` : ""}
-    ${kunReading || onReading ? `<div class="grammar-zone kanji-readings"><span class="grammar-zone-label">Cách đọc</span>${kunReading ? `<p class="kanji-kun" lang="ja"><strong>Kun</strong>${escapeHtml(kunReading)}</p>` : ""}${onReading ? `<p class="kanji-on" lang="ja"><strong>On</strong>${escapeHtml(onReading)}</p>` : ""}</div>` : ""}
-    ${words.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">Từ vựng</span>${words.map((word) => `<div class="kanji-word"><p lang="ja"><strong>${escapeHtml(word.word || "")}</strong>${String(word.reading || "").trim() ? `<span lang="ja">${escapeHtml(word.reading)}</span>` : ""}</p>${String(word.meaning || "").trim() ? `<small lang="vi">${escapeHtml(word.meaning)}</small>` : ""}</div>`).join("")}</div>` : ""}
+    ${meaning ? `<div class="grammar-zone grammar-meaning"><span class="grammar-zone-label">${t("meaning")}</span><p lang="vi">${escapeHtml(meaning)}</p></div>` : ""}
+    ${kunReading || onReading ? `<div class="grammar-zone kanji-readings"><span class="grammar-zone-label">${t("readings")}</span>${kunReading ? `<p class="kanji-kun" lang="ja"><strong>Kun</strong>${escapeHtml(kunReading)}</p>` : ""}${onReading ? `<p class="kanji-on" lang="ja"><strong>On</strong>${escapeHtml(onReading)}</p>` : ""}</div>` : ""}
+    ${words.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">${t("vocab")}</span>${words.map((word) => `<div class="kanji-word"><p lang="ja"><strong>${escapeHtml(word.word || "")}</strong>${String(word.reading || "").trim() ? `<span lang="ja">${escapeHtml(word.reading)}</span>` : ""}</p>${String(word.meaning || "").trim() ? `<small lang="vi">${escapeHtml(word.meaning)}</small>` : ""}</div>`).join("")}</div>` : ""}
   </div>`;
 }
 
@@ -859,14 +1903,14 @@ function renderKanji() {
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
-    return `${lessonSelector}<div class="empty-state"><span>漢</span><strong>${guest ? "Đăng nhập để học kanji" : accessPending ? "Chưa được cấp quyền học" : "Chưa có kanji"}</strong><p>${guest ? `<a href="#/profile">Đăng nhập hoặc tạo tài khoản</a> để bắt đầu sau khi được cấp quyền học.` : accessPending ? "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản." : "Quản trị viên cần thêm kanji trong phần quản trị."}</p></div>`;
+    return `${lessonSelector}<div class="empty-state"><span>漢</span><strong>${guest ? t("loginKanji") : accessPending ? t("noAccessTitle") : t("noKanji")}</strong><p>${guest ? `<a href="#/profile">${t("loginOrCreate")}</a>${t("loginOrCreateSuffix")}` : accessPending ? t("needLevelActivate") : t("adminAddKanji")}</p></div>`;
   }
   if (state.kanjiStudyMode) {
     const points = kanjiPoints();
     syncKanjiDeck(points);
     const allCards = kanjiStudyCards(points);
     if (!state.kanjiQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>Hoàn thành lượt luyện thẻ</h2><p>Bạn đã thuộc ${state.kanjiKnown.length} / ${allCards.length} từ vựng. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.</p><div class="practice-complete-actions"><button class="button button-primary" data-action="kanji-reset">↻ Đặt lại lượt học</button>${state.lastKanjiResult ? `<button class="button button-quiet" data-action="kanji-undo">↩ Hoàn tác thẻ vừa rồi</button>` : ""}</div></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteKanji", { known: state.kanjiKnown.length, total: allCards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="kanji-reset">${t("resetRound")}</button>${state.lastKanjiResult ? `<button class="button button-quiet" data-action="kanji-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
     }
     const cardById = new Map(allCards.map((card) => [card.id, card]));
     const card = cardById.get(state.kanjiQueue[0]);
@@ -880,38 +1924,38 @@ function renderKanji() {
       : `<span lang="ja">${escapeHtml(card.word)}</span>`;
     const watermark = card.kanji.slice(0, 1) || "漢";
     const kanjiFrontFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
-      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">TỪ VỰNG</span><strong>${wordFront}</strong><small>Nhấn vào thẻ để lật</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
+      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
+      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
     const kanjiBackFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">TỪ VỰNG</span><strong>${wordFront}</strong><small>${escapeHtml(`Bài ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
-      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">NGHĨA TIẾNG VIỆT</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${!readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`Bài ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong><small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
+      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${!readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
     return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
-        <span class="practice-badge practice-badge-learning"><i>${allCards.length - known}</i>Chưa thuộc</span>
-        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${allCards.length}" aria-valuenow="${known}" aria-label="Tiến độ luyện thẻ kanji"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
-        <span class="practice-badge practice-badge-known"><i>${known}</i>Đã thuộc</span>
+        <span class="practice-badge practice-badge-learning"><i>${allCards.length - known}</i>${t("notKnownBadge")}</span>
+        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${allCards.length}" aria-valuenow="${known}" aria-label="${t("kanjiProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
+        <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
       </div>
       <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
-        <div class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem nghĩa" aria-pressed="${state.kanjiRevealed}">
-          <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="kanji-speak-card" aria-label="${state.autoSpeak === false ? "Bật loa" : "Tắt loa"}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? "Loa đang tắt — bấm để bật (A)" : "Bấm để tắt loa (A)"}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
+        <div class="flashcard ${state.kanjiRevealed ? "is-flipped" : ""}" id="kanji-flashcard" role="button" tabindex="0" aria-label="${t("flipToSeeMeaning")}" aria-pressed="${state.kanjiRevealed}">
+          <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="kanji-speak-card" aria-label="${state.autoSpeak === false ? t("speakerOn") : t("speakerOff")}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? t("speakerMutedTitle") : t("speakerTitle")}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
           <span class="flashcard-inner">
             ${kanjiFrontFace}
             ${kanjiBackFace}
           </span>
-          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">✓ ĐÃ THUỘC</span>
-          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">× CHƯA THUỘC</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">${t("swipeKnown")}</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">${t("swipeNotKnown")}</span>
         </div>
       </div>
       <div class="practice-controls"><div class="practice-review-actions">
-        <button class="practice-review-button practice-skip" data-action="kanji-skip" aria-label="Chưa thuộc"><span aria-hidden="true">×</span><span class="review-text">Chưa thuộc</span></button>
-        <button class="practice-review-button practice-known" data-action="kanji-known" aria-label="Đã thuộc"><span aria-hidden="true">✓</span><span class="review-text">Đã thuộc</span></button>
+        <button class="practice-review-button practice-skip" data-action="kanji-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
+        <button class="practice-review-button practice-known" data-action="kanji-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
       </div><div class="practice-deck-actions">
-        <button class="button button-quiet" data-action="kanji-undo" ${state.lastKanjiResult ? "" : "disabled"} title="Hoàn tác lần trả thẻ gần nhất">↩ Hoàn tác</button>
-        <button class="button button-quiet ${state.kanjiShuffled ? "is-selected" : ""}" data-action="kanji-shuffle" aria-pressed="${state.kanjiShuffled}" ${state.kanjiQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.kanjiShuffled ? "✓" : "⇄"}</span>Xáo trộn</button>
-        <button class="button button-quiet" data-action="kanji-reset">↻ Đặt lại</button>
-        <button class="button button-quiet" data-action="kanji-exit-study">✕ Thoát luyện thẻ</button>
+        <button class="button button-quiet" data-action="kanji-undo" ${state.lastKanjiResult ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet ${state.kanjiShuffled ? "is-selected" : ""}" data-action="kanji-shuffle" aria-pressed="${state.kanjiShuffled}" ${state.kanjiQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.kanjiShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
+        <button class="button button-quiet" data-action="kanji-reset">${t("reset")}</button>
+        <button class="button button-quiet" data-action="kanji-exit-study">${t("exitStudy")}</button>
       </div></div>
-      <p class="practice-hint">← → : chưa/đã thuộc · ↑ ↓ hoặc Space: lật thẻ · A: loa</p>
+      <p class="practice-hint">${t("studyHint")}</p>
     </section>`;
   }
   const list = points.map((point) => {
@@ -929,84 +1973,85 @@ function renderKanji() {
   }).join("");
   return `${lessonSelector}
     <section class="grammar-wrap">
-      <div class="grammar-toolbar"><button class="button button-primary" data-action="kanji-enter-study">🎴 Luyện thẻ</button><span class="grammar-count">${points.length} kanji</span></div>
+      <div class="grammar-toolbar"><button class="button button-primary" data-action="kanji-enter-study">${t("startStudy")}</button><span class="grammar-count">${points.length} ${t("kanjiCount")}</span></div>
       <div class="grammar-list">${list}</div>
     </section>`;
 }
 
 function renderDictionary() {
   const resultRows = state.dictionaryResults.length
-    ? state.dictionaryResults.map((item) => `<article class="dictionary-card"><div class="dictionary-word"><div class="dictionary-word-text"><strong lang="ja">${escapeHtml(item.japanese || "—")}</strong><span lang="ja">${escapeHtml(item.reading || "")}</span></div><button type="button" class="dictionary-speak" data-action="dictionary-speak" data-text="${escapeHtml(item.reading || item.japanese || "")}" aria-label="Đọc từ tiếng Nhật" title="Phát âm">🔊</button></div><div class="dictionary-meaning">${(item.senses || []).slice(0, 2).map((sense) => `${sense.vietnamese_definitions?.length ? `<p class="meaning-vietnamese" lang="vi">${escapeHtml(sense.vietnamese_definitions.join("; "))}</p>` : ""}${sense.english_definitions?.length ? `<small class="meaning-english" lang="en">${escapeHtml(sense.english_definitions.join("; "))}</small>` : ""}`).join("")}</div></article>`).join("")
-    : `<div class="dictionary-empty"><span class="dictionary-mark">辞</span><strong>${state.dictionaryQuery ? "Không tìm thấy kết quả" : "Bạn muốn tra từ nào?"}</strong><p>${state.dictionaryQuery ? "Thử từ khóa khác nhé." : "Tìm bằng tiếng Nhật, romaji hoặc tiếng Việt."}</p></div>`;
+    ? state.dictionaryResults.map((item) => `<article class="dictionary-card"><div class="dictionary-word"><div class="dictionary-word-text"><strong lang="ja">${escapeHtml(item.japanese || "—")}</strong><span lang="ja">${escapeHtml(item.reading || "")}</span></div><button type="button" class="dictionary-speak" data-action="dictionary-speak" data-text="${escapeHtml(item.reading || item.japanese || "")}" aria-label="${t("speakWord")}" title="${t("speakWord")}">🔊</button></div><div class="dictionary-meaning">${(item.senses || []).slice(0, 2).map((sense) => `${sense.vietnamese_definitions?.length ? `<p class="meaning-vietnamese" lang="vi">${escapeHtml(sense.vietnamese_definitions.join("; "))}</p>` : ""}${sense.english_definitions?.length ? `<small class="meaning-english" lang="en">${escapeHtml(sense.english_definitions.join("; "))}</small>` : ""}`).join("")}</div></article>`).join("")
+    : `<div class="dictionary-empty"><span class="dictionary-mark">辞</span><strong>${state.dictionaryQuery ? t("noResults") : t("whichWord")}</strong><p>${state.dictionaryQuery ? t("noResultsHint") : t("dictEmptyHint")}</p></div>`;
   const appResultRows = state.dictionaryAppResults.map((lesson) => `<article class="dictionary-card dictionary-app-card"><span class="dictionary-word"><strong>${escapeHtml(lesson.title)}</strong><span>${escapeHtml(lesson.level || "")} · ${escapeHtml(lesson.japanese || "")}</span></span><span class="dictionary-meaning"><span>${escapeHtml(lesson.description || "")}</span></span></article>`).join("");
   const showAppResults = state.dictionaryAppSearchActive || state.dictionarySource === "n4";
-  return `<section class="dictionary-search-card"><h1>Từ điển</h1>
-      <form class="dictionary-form" id="dictionary-form" role="search"><span aria-hidden="true">⌕</span><input id="dictionary-input" name="keyword" value="${escapeHtml(state.dictionaryQuery)}" aria-label="Tra từ Nhật, romaji hoặc tiếng Việt" placeholder="Tiếng Nhật, romaji, tiếng Việt" autocomplete="off" required><button class="button button-primary" type="submit">Tra</button></form>
+  return `<section class="dictionary-search-card"><h1>${t("dictionaryHeading")}</h1>
+      <form class="dictionary-form" id="dictionary-form" role="search"><span aria-hidden="true">⌕</span><input id="dictionary-input" name="keyword" value="${escapeHtml(state.dictionaryQuery)}" aria-label="${t("searchAria")}" placeholder="${t("searchPlaceholder")}" autocomplete="off" required><button class="button button-primary" type="submit">${t("searchButton")}</button></form>
     </section>
-    <details class="dictionary-options" open><summary>Tùy chọn tra cứu</summary><div class="dictionary-options-body"><fieldset class="dictionary-source-options"><legend>Nguồn kết quả</legend><label><input type="radio" name="dictionary-source" value="all" ${state.dictionarySource === "all" ? "checked" : ""}> Tất cả</label></fieldset><button class="text-button dictionary-app-search" type="button" data-action="dictionary-app-search">Tìm kiếm trong ứng dụng</button></div></details>
+    <details class="dictionary-options" open><summary>${t("searchOptions")}</summary><div class="dictionary-options-body"><fieldset class="dictionary-source-options"><legend>${t("resultSource")}</legend><label><input type="radio" name="dictionary-source" value="all" ${state.dictionarySource === "all" ? "checked" : ""}> ${t("all")}</label></fieldset><button class="text-button dictionary-app-search" type="button" data-action="dictionary-app-search">${t("searchInApp")}</button></div></details>
     ${state.dictionaryTranslationWarning ? `<p class="dictionary-translation-warning" role="status">${escapeHtml(state.dictionaryTranslationWarning)}</p>` : ""}
-    ${state.dictionaryQuery && state.dictionarySource === "all" && !state.dictionaryAppSearchActive ? `<div class="dictionary-result-heading"><span>Kết quả cho “${escapeHtml(state.dictionaryQuery)}”</span><strong>${state.dictionaryResults.length} kết quả</strong></div>` : ""}
+    ${state.dictionaryQuery && state.dictionarySource === "all" && !state.dictionaryAppSearchActive ? `<div class="dictionary-result-heading"><span>${t("resultsFor")} “${escapeHtml(state.dictionaryQuery)}”</span><strong>${state.dictionaryResults.length} ${t("resultsCount")}</strong></div>` : ""}
     ${state.dictionarySource === "all" && !state.dictionaryAppSearchActive ? `<div class="dictionary-results">${resultRows}</div>` : ""}
-    ${state.dictionaryExternalUrl ? `<p class="dictionary-external-link"><a href="${escapeHtml(state.dictionaryExternalUrl)}" target="_blank" rel="noopener noreferrer">Tra trên Jisho.org ↗</a></p>` : ""}
-    ${showAppResults ? `<section class="dictionary-app-results"><h2>${state.dictionarySource === "n4" ? "Dữ liệu N4" : "Tìm kiếm trong ứng dụng"} <span>${state.dictionaryAppResults.length}</span></h2><div class="dictionary-results">${appResultRows || `<div class="dictionary-empty"><strong>Không tìm thấy bài học phù hợp</strong><p>Thử từ khóa khác nhé.</p></div>`}</div></section>` : ""}
-    <p class="source-note">Nghĩa tiếng Việt được hiển thị kèm nghĩa gốc tiếng Anh.</p>`;
+    ${state.dictionaryExternalUrl ? `<p class="dictionary-external-link"><a href="${escapeHtml(state.dictionaryExternalUrl)}" target="_blank" rel="noopener noreferrer">${t("jishoLink")}</a></p>` : ""}
+    ${showAppResults ? `<section class="dictionary-app-results"><h2>${state.dictionarySource === "n4" ? t("appResultsN4") : t("appResults")} <span>${state.dictionaryAppResults.length}</span></h2><div class="dictionary-results">${appResultRows || `<div class="dictionary-empty"><strong>${t("noLessonMatch")}</strong><p>${t("noLessonMatchHint")}</p></div>`}</div></section>` : ""}
+    <p class="source-note">${t("sourceNote")}</p>`;
 }
 
 function renderSettings() {
   const currentTheme = themeOrder.includes(document.documentElement.dataset.theme)
     ? document.documentElement.dataset.theme
     : "dark";
-  return `<section class="page-intro"><p class="eyebrow">TÙY CHỈNH KHÔNG GIAN HỌC</p><h1>Cài đặt <em>設定</em></h1><p>Giao diện và cỡ chữ được lưu trong tài khoản của bạn.</p></section>
+  return `<section class="page-intro"><p class="eyebrow">${t("customize")}</p><h1>${t("settings")} <em>設定</em></h1><p>${t("fontNote")}</p></section>
     <section class="settings-panel">
-      <div class="settings-row"><div><strong>Giao diện</strong><small>Hiện tại: ${themeNames[currentTheme]}</small></div><div class="theme-options" role="radiogroup" aria-label="Chọn giao diện">${themeOrder.map((theme) => `<button type="button" class="theme-option theme-${theme} ${currentTheme === theme ? "selected" : ""}" data-action="set-theme" data-theme="${theme}" role="radio" aria-checked="${currentTheme === theme}" aria-label="${themeNames[theme]}"><span></span>${themeNames[theme]}</button>`).join("")}</div></div>
-      <div class="settings-row"><div><strong>Cỡ chữ</strong><small>Hiện tại: ${Math.round(state.textScale * 100)}%</small></div><div class="text-size-controls" role="group" aria-label="Điều chỉnh cỡ chữ"><button class="text-size-button" data-action="text-smaller" aria-label="Giảm cỡ chữ">A−</button><button class="text-size-button" data-action="text-larger" aria-label="Tăng cỡ chữ">A+</button></div></div>
-      <div class="settings-row"><div><strong>Cách đọc Kanji</strong><small>Hiện tại: ${state.kanjiReadingSide === "back" ? "Mặt sau" : "Mặt trước"} · Áp dụng cho từ có kanji; từ không có kanji vẫn hiện cách đọc ở mặt trước</small></div><div class="reading-side-options" role="radiogroup" aria-label="Vị trí hiển thị cách đọc">${[["front", "Mặt trước"], ["back", "Mặt sau"]].map(([side, sideLabel]) => `<button type="button" class="reading-side-option${state.kanjiReadingSide === side ? " selected" : ""}" data-action="set-kanji-reading-side" data-side="${side}" role="radio" aria-checked="${state.kanjiReadingSide === side}">${sideLabel}</button>`).join("")}</div></div>
-      <div class="settings-row"><div><strong>Học ngược</strong><small>Hiện tại: ${state.meaningFirst ? "Nghĩa trước" : "Tiếng Nhật trước"} · Hiện mặt nghĩa tiếng Việt ra trước khi lật thẻ — áp dụng cho Flashcard, Ngữ pháp và Kanji</small></div><div class="reading-side-options" role="radiogroup" aria-label="Chế độ học ngược">${[["off", "Tiếng Nhật trước"], ["on", "Nghĩa trước"]].map(([value, label]) => `<button type="button" class="reading-side-option${(state.meaningFirst ? "on" : "off") === value ? " selected" : ""}" data-action="set-meaning-first" data-value="${value}" role="radio" aria-checked="${(state.meaningFirst ? "on" : "off") === value}">${label}</button>`).join("")}</div></div>
-      ${hasManagementAccess() ? `<div class="settings-row"><div><strong>Quản trị</strong><small>Quản lý bài học, kanji, ngữ pháp và học viên</small></div><button class="button button-quiet" data-action="account-admin">Mở Quản trị →</button></div>` : ""}
+      <div class="settings-row"><div><strong>${t("language")}</strong><small>${t("languageHelp")}</small></div><div class="reading-side-options" role="radiogroup" aria-label="${t("language")}">${[["vi", "Tiếng Việt"], ["en", "English"]].map(([code, label]) => `<button type="button" class="reading-side-option${state.lang === code ? " selected" : ""}" data-action="set-language" data-lang="${code}" role="radio" aria-checked="${state.lang === code}">${label}</button>`).join("")}</div></div>
+      <div class="settings-row"><div><strong>${t("appearance")}</strong><small>${t("current")}: ${themeName(currentTheme)}</small></div><div class="theme-options" role="radiogroup" aria-label="${t("chooseTheme")}">${themeOrder.map((theme) => `<button type="button" class="theme-option theme-${theme} ${currentTheme === theme ? "selected" : ""}" data-action="set-theme" data-theme="${theme}" role="radio" aria-checked="${currentTheme === theme}" aria-label="${themeName(theme)}"><span></span>${themeName(theme)}</button>`).join("")}</div></div>
+      <div class="settings-row"><div><strong>${t("fontSize")}</strong><small>${t("current")}: ${Math.round(state.textScale * 100)}%</small></div><div class="text-size-controls" role="group" aria-label="${t("textSizeAdjust")}"><button class="text-size-button" data-action="text-smaller" aria-label="${t("textSmaller")}">A−</button><button class="text-size-button" data-action="text-larger" aria-label="${t("textLarger")}">A+</button></div></div>
+      <div class="settings-row"><div><strong>${t("kanjiReading")}</strong><small>${t("current")}: ${state.kanjiReadingSide === "back" ? t("readingBack") : t("readingFront")} · ${t("readingSideHelp")}</small></div><div class="reading-side-options" role="radiogroup" aria-label="${t("readingPlacement")}">${[["front", t("readingFront")], ["back", t("readingBack")]].map(([side, sideLabel]) => `<button type="button" class="reading-side-option${state.kanjiReadingSide === side ? " selected" : ""}" data-action="set-kanji-reading-side" data-side="${side}" role="radio" aria-checked="${state.kanjiReadingSide === side}">${sideLabel}</button>`).join("")}</div></div>
+      <div class="settings-row"><div><strong>${t("reverseStudy")}</strong><small>${t("current")}: ${state.meaningFirst ? t("meaningFirst") : t("japaneseFirst")} · ${t("reverseStudyHelp")}</small></div><div class="reading-side-options" role="radiogroup" aria-label="${t("reverseMode")}">${[["off", t("japaneseFirst")], ["on", t("meaningFirst")]].map(([value, label]) => `<button type="button" class="reading-side-option${(state.meaningFirst ? "on" : "off") === value ? " selected" : ""}" data-action="set-meaning-first" data-value="${value}" role="radio" aria-checked="${(state.meaningFirst ? "on" : "off") === value}">${label}</button>`).join("")}</div></div>
+      ${hasManagementAccess() ? `<div class="settings-row"><div><strong>${t("adminRow")}</strong><small>${t("adminRowHelp")}</small></div><button class="button button-quiet" data-action="account-admin">${t("openAdmin")}</button></div>` : ""}
     </section>`;
 }
 
 function renderProfile() {
-  if (!state.firebaseReady) return `<section class="page-intro"><p class="eyebrow">TÀI KHOẢN</p><h1>Đăng nhập <em>ログイン</em></h1></section>${renderSetupNotice()}`;
+  if (!state.firebaseReady) return `<section class="page-intro"><p class="eyebrow">${t("accountSection")}</p><h1>${t("login")} <em>${t("loginEm")}</em></h1></section>${renderSetupNotice()}`;
   if (state.firebaseReady && !state.user) {
     const signingUp = state.authMode === "signup";
-    return `<section class="page-intro"><p class="eyebrow">TÀI KHOẢN</p><h1>${signingUp ? "Tạo tài khoản" : "Đăng nhập"} <em>${signingUp ? "登録" : "ログイン"}</em></h1><p>${signingUp ? "Tạo tài khoản học viên để bắt đầu hành trình học tiếng Nhật." : "Đăng nhập để tiếp tục học tập."}</p></section>
-      <form class="auth-card" id="student-auth-form"><div class="auth-icon">春</div><h2>${signingUp ? "Tạo tài khoản học viên" : "Đăng nhập"}</h2><p>${signingUp ? "Sau khi đăng ký, quản trị viên cần cấp cấp độ và kích hoạt tài khoản." : "Sử dụng email và mật khẩu tài khoản của bạn."}</p>
-        ${signingUp ? `<label>Họ tên<input name="displayName" required maxlength="80" autocomplete="name" placeholder="Tên của bạn"></label>` : ""}
-        <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-        <label>Mật khẩu<input name="password" type="password" required minlength="6" autocomplete="${signingUp ? "new-password" : "current-password"}" placeholder="Ít nhất 6 ký tự"></label>
-        <button class="button button-primary full-button" type="submit">${signingUp ? "Tạo tài khoản" : "Đăng nhập"} <span>→</span></button>
-        <button class="text-button auth-switch" type="button" data-action="toggle-auth-mode">${signingUp ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Tạo tài khoản học viên"}</button>
-        ${!signingUp ? `<button class="text-button auth-switch" type="button" data-action="send-password-reset">Quên mật khẩu?</button>` : ""}
-        ${!signingUp && state.passwordResetSent ? `<div class="setup-notice auth-reset-notice"><span class="notice-symbol">✉</span><div><strong>Đã gửi email đặt lại mật khẩu</strong><p>Kiểm tra hộp thư (kể cả mục Spam) và làm theo hướng dẫn để đặt mật khẩu mới.</p></div></div>` : ""}
+    return `<section class="page-intro"><p class="eyebrow">${t("accountSection")}</p><h1>${signingUp ? t("createAccount") : t("login")} <em>${signingUp ? "登録" : "ログイン"}</em></h1><p>${signingUp ? t("createAccountJp") : t("loginToContinue")}</p></section>
+      <form class="auth-card" id="student-auth-form"><div class="auth-icon">春</div><h2>${signingUp ? t("createStudentAccount") : t("login")}</h2><p>${signingUp ? t("adminActivateNote") : t("useEmailPassword")}</p>
+        ${signingUp ? `<label>${t("fullName")}<input name="displayName" required maxlength="80" autocomplete="name" placeholder="${t("yourName")}"></label>` : ""}
+        <label>${t("email")}<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>${t("password")}<input name="password" type="password" required minlength="6" autocomplete="${signingUp ? "new-password" : "current-password"}" placeholder="${t("atLeast6")}"></label>
+        <button class="button button-primary full-button" type="submit">${signingUp ? t("createAccount") : t("login")} <span>→</span></button>
+        <button class="text-button auth-switch" type="button" data-action="toggle-auth-mode">${signingUp ? t("hasAccount") : t("noAccount")}</button>
+        ${!signingUp ? `<button class="text-button auth-switch" type="button" data-action="send-password-reset">${t("forgotPassword")}</button>` : ""}
+        ${!signingUp && state.passwordResetSent ? `<div class="setup-notice auth-reset-notice"><span class="notice-symbol">✉</span><div><strong>${t("resetEmailSent")}</strong><p>${t("resetEmailHelp")}</p></div></div>` : ""}
       </form>`;
   }
-  const name = state.studentProfile?.displayName || state.user?.displayName || "Người học tiếng Nhật";
-  const email = state.user?.email || "Tài khoản học tập trên thiết bị này";
+  const name = state.studentProfile?.displayName || state.user?.displayName || t("defaultName");
+  const email = state.user?.email || t("localAccount");
   const studentLevel = state.studentProfile?.maxLevel
-    ? `${escapeHtml(state.studentProfile.maxLevel)} · ĐANG HỌC`
+    ? `${escapeHtml(state.studentProfile.maxLevel)} · ${t("studying")}`
     : state.studentProfile?.status === "pending"
-      ? "CHỜ DUYỆT"
+      ? t("pendingReview")
       : state.studentProfile?.status === "suspended"
-        ? "TẠM KHÓA"
-        : "CHƯA ĐƯỢC CẤP QUYỀN";
+        ? t("suspended")
+        : t("notGranted");
   const accessNotice = state.user && !hasManagementAccess() && !studentAccessReady()
-    ? `<div class="setup-notice"><span class="notice-symbol">i</span><div><strong>Chưa được cấp quyền học</strong><p>${state.studentProfile?.status === "pending" ? "Tài khoản đang chờ quản trị viên duyệt." : state.studentProfile?.status === "suspended" ? "Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên." : "Quản trị viên cần cấp cấp độ học và kích hoạt tài khoản."}</p></div></div>`
+    ? `<div class="setup-notice"><span class="notice-symbol">i</span><div><strong>${t("noAccessTitle")}</strong><p>${state.studentProfile?.status === "pending" ? t("pendingAccount") : state.studentProfile?.status === "suspended" ? t("suspendedAccount") : t("needLevelActivate")}</p></div></div>`
     : "";
   const profileTip = !state.user
-    ? ["Tiếp tục giữ nhịp nhé", "Chỉ cần 10 phút mỗi ngày là đủ để tiến bộ đều đặn."]
+    ? [t("tipKeepGoing"), t("tip10min")]
     : hasManagementAccess()
-      ? ["Bạn đang ở chế độ quản lý", "Dùng khu vực Quản trị để quản lý bài học và học viên."]
+      ? [t("tipManage"), t("tipManageDesc")]
       : studentAccessReady()
-        ? ["Tiến độ đã được đồng bộ", "Bạn có thể luyện từ vựng trên các thiết bị khác."]
-        : ["Tài khoản đang chờ cấp quyền", "Từ vựng sẽ sẵn sàng sau khi được cấp quyền học."];
-  return `<section class="page-intro"><p class="eyebrow">HÀNH TRÌNH CỦA BẠN</p><h1>Hồ sơ <em>プロフィール</em></h1><p>Những bước nhỏ hôm nay sẽ tạo nên tiến bộ ngày mai.</p></section>
+        ? [t("tipSynced"), t("tipSyncedDesc")]
+        : [t("tipWaiting"), t("tipWaitingDesc")];
+  return `<section class="page-intro"><p class="eyebrow">${t("journeyTitle")}</p><h1>${t("profileHeading")} <em>プロフィール</em></h1><p>${t("profileSub")}</p></section>
     <section class="profile-panel"><div class="profile-cover"></div><div class="profile-main"><div class="profile-avatar">${escapeHtml(name.slice(0, 1).toLocaleUpperCase())}</div><div>${state.profileNameEditing
-      ? `<form class="profile-name-inline-form" id="profile-name-form"><h2><input class="profile-name-inline-input" name="displayName" required maxlength="80" value="${escapeHtml(name)}" aria-label="Tên hiển thị" autocomplete="name"><button class="profile-name-save" type="submit" aria-label="Lưu tên">✓</button><button class="profile-name-cancel" type="button" data-action="cancel-profile-name" aria-label="Hủy">×</button></h2></form>`
-      : `<h2>${escapeHtml(name)}${!hasManagementAccess() ? `<button class="profile-name-edit" type="button" data-action="edit-profile-name" aria-label="Sửa tên hiển thị">✎</button>` : ""}</h2>`}<p>${escapeHtml(email)}</p></div><span class="level-pill">${state.isAdmin ? "QUẢN TRỊ VIÊN" : studentLevel}</span></div></section>
+      ? `<form class="profile-name-inline-form" id="profile-name-form"><h2><input class="profile-name-inline-input" name="displayName" required maxlength="80" value="${escapeHtml(name)}" aria-label="${t("editName")}" autocomplete="name"><button class="profile-name-save" type="submit" aria-label="${t("saveName")}">✓</button><button class="profile-name-cancel" type="button" data-action="cancel-profile-name" aria-label="${t("cancel")}">×</button></h2></form>`
+      : `<h2>${escapeHtml(name)}${!hasManagementAccess() ? `<button class="profile-name-edit" type="button" data-action="edit-profile-name" aria-label="${t("editName")}">✎</button>` : ""}</h2>`}<p>${escapeHtml(email)}</p></div><span class="level-pill">${state.isAdmin ? t("adminRole").toLocaleUpperCase() : studentLevel}</span></div></section>
     ${accessNotice}
-    <div class="profile-tip"><span>✦</span><div><strong>${profileTip[0]}</strong><p>${profileTip[1]}</p></div><a href="#/practice">Luyện từ vựng →</a></div>
-    ${state.user ? `<button class="button button-quiet profile-signout" data-action="sign-out">Đăng xuất ↗</button>` : ""}`;
+    <div class="profile-tip"><span>✦</span><div><strong>${profileTip[0]}</strong><p>${profileTip[1]}</p></div><a href="#/practice">${t("practiceVocab")}</a></div>
+    ${state.user ? `<button class="button button-quiet profile-signout" data-action="sign-out">${t("signOut")} ↗</button>` : ""}`;
 }
 
 function lessonFlashcardsForEditor(lesson) {
@@ -1019,18 +2064,18 @@ function lessonFlashcardsForEditor(lesson) {
 function renderLessonFlashcardEditorRow(card = {}, index = 0) {
   card = card && typeof card === "object" ? card : {};
   return `<fieldset class="flashcard-editor-row" data-lesson-flashcard>
-    <legend>Thẻ <span data-flashcard-number>${index + 1}</span></legend>
-    <div class="form-grid flashcard-editor-grid"><label>Từ / cụm từ tiếng Nhật<input data-flashcard-front maxlength="100" value="${escapeHtml(card.front || "")}" placeholder="例: 辞書"></label><label>Cách đọc (không bắt buộc)<input data-flashcard-reading maxlength="100" value="${escapeHtml(card.reading || "")}" placeholder="例: じしょ"></label><label>Nghĩa tiếng Việt<textarea data-flashcard-back rows="2" maxlength="500" placeholder="Ví dụ: từ điển">${escapeHtml(card.back || "")}</textarea></label></div>
-    <button type="button" class="text-button danger-text" data-action="flashcard-remove">Xóa thẻ</button>
+    <legend>${t("cardLegend")} <span data-flashcard-number>${index + 1}</span></legend>
+    <div class="form-grid flashcard-editor-grid"><label>${t("cardFront")}<input data-flashcard-front maxlength="100" value="${escapeHtml(card.front || "")}" placeholder="例: 辞書"></label><label>${t("cardReading")}<input data-flashcard-reading maxlength="100" value="${escapeHtml(card.reading || "")}" placeholder="例: じしょ"></label><label>${t("cardBack")}<textarea data-flashcard-back rows="2" maxlength="500" placeholder="${t("cardExample")}">${escapeHtml(card.back || "")}</textarea></label></div>
+    <button type="button" class="text-button danger-text" data-action="flashcard-remove">${t("removeCard")}</button>
   </fieldset>`;
 }
 
 function renderLessonFlashcardEditor(lesson) {
   const cards = lessonFlashcardsForEditor(lesson);
   return `<section class="flashcard-editor">
-    <div><strong>Thẻ ghi nhớ</strong><p>Thêm từ/cụm từ tiếng Nhật, cách đọc tùy chọn và nghĩa tiếng Việt. Nếu có cách đọc, thẻ sẽ hiển thị cách đọc phía trên kanji.</p></div>
+    <div><strong>${t("cardEditorTitle")}</strong><p>${t("cardEditorHelp")}</p></div>
     <div id="lesson-flashcard-list">${cards.map((card, index) => renderLessonFlashcardEditorRow(card, index)).join("")}</div>
-    <div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="flashcard-add">＋ Thêm từ / cụm từ</button></div>
+    <div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="flashcard-add">${t("addCard")}</button></div>
     <small class="flashcard-import-help">JSON: [{"front":"辞書","reading":"じしょ","back":"từ điển"}] — nhập xong tạo bài ngay (sẽ hỏi tên bài). Cũng hỗ trợ dạng bài học đầy đủ [{"title","level","flashcards":[...]}]: một tệp nhiều bài sẽ nhập tất cả.</small>
   </section>`;
 }
@@ -1043,23 +2088,23 @@ function renumberLessonFlashcards() {
 
 function renderAdmin() {
   if (!hasManagementAccess()) return renderSetupNotice();
-  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">Từ vựng</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">Ngữ pháp <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">Học viên <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">Vai trò</button>` : ""}</div>`;
-  if (state.adminTab === "kanji") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ KANJI</p><h1>Kanji <em>漢字</em></h1><p>Quản lý kanji và từ vựng liên quan theo bài học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="kanji-import">⇪ Nhập JSON</button><input type="file" data-kanji-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-kanji">＋ Kanji mới</button></div></section>${tabs}${renderAdminKanji()}`;
-  if (state.adminTab === "grammar") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NGỮ PHÁP</p><h1>Ngữ pháp <em>文法</em></h1><p>Quản lý các mẫu câu ngữ pháp theo bài học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="grammar-import">⇪ Nhập JSON</button><input type="file" data-grammar-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-grammar">＋ Mẫu câu mới</button></div></section>${tabs}${renderAdminGrammar()}`;
-  if (state.adminTab === "roles" && state.isAdmin) return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ TÀI KHOẢN</p><h1>Vai trò <em>権限</em></h1><p>Hệ thống chỉ có hai vai trò: quản trị viên và học viên.</p></div><button class="button button-quiet" data-action="refresh-users">↻ Làm mới</button></section>${tabs}${renderAdminRoles()}`;
-  if (state.adminTab === "students") return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ HỌC VIÊN VÀ TIẾN ĐỘ</p><h1>Học viên <em>学習者</em></h1><p>Xem tiến độ, thời gian học và quản lý quyền truy cập.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="refresh-students">↻ Làm mới</button></div></section>${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}${tabs}${renderAdminStudents()}`;
+  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">${t("tabsLessons")}</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">${t("tabsGrammar")} <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">${t("tabsStudents")} <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">${t("tabsRoles")}</button>` : ""}</div>`;
+  if (state.adminTab === "kanji") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("kanjiEyebrow")}</p><h1>Kanji <em>漢字</em></h1><p>${t("kanjiAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="kanji-import">${t("importJson")}</button><input type="file" data-kanji-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-kanji">${t("newKanji")}</button></div></section>${tabs}${renderAdminKanji()}`;
+  if (state.adminTab === "grammar") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("grammarEyebrow")}</p><h1>${t("grammarHeading")} <em>文法</em></h1><p>${t("grammarAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="grammar-import">${t("importJson")}</button><input type="file" data-grammar-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-grammar">${t("newGrammar")}</button></div></section>${tabs}${renderAdminGrammar()}`;
+  if (state.adminTab === "roles" && state.isAdmin) return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("rolesEyebrow")}</p><h1>${t("tabsRoles")} <em>権限</em></h1><p>${t("rolesAdminSub")}</p></div><button class="button button-quiet" data-action="refresh-users">${t("refresh")}</button></section>${tabs}${renderAdminRoles()}`;
+  if (state.adminTab === "students") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("studentsEyebrow")}</p><h1>${t("tabsStudents")} <em>学習者</em></h1><p>${t("studentsAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="refresh-students">${t("refresh")}</button></div></section>${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}${tabs}${renderAdminStudents()}`;
   const current = state.editId ? state.lessons.find((item) => item.id === state.editId) : null;
-  return `<section class="page-intro admin-heading"><div><p class="eyebrow">QUẢN LÝ NỘI DUNG</p><h1>Quản trị <em>管理</em></h1><p>Tạo, cập nhật và xuất bản bộ thẻ từ vựng cho người học.</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="flashcard-import">⇪ Nhập JSON</button><input type="file" data-flashcard-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-lesson">＋ Từ vựng mới</button></div></section>${tabs}
-    <div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách từ vựng</strong><small>${state.lessons.length} mục</small></div></div>
-    <div class="admin-lesson-list">${state.lessons.length ? state.lessons.map((lesson) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="status-dot ${lesson.published ? "online" : ""}"></span><div><strong>${escapeHtml(lesson.title)}</strong><small>${escapeHtml(lesson.japanese || "")} · ${escapeHtml(lesson.level || "N4")} · ${(lesson.flashcards || []).length} thẻ</small></div></div><div class="admin-row-actions"><span class="publish-label ${lesson.published ? "published" : ""}">${lesson.published ? "Đã đăng" : "Bản nháp"}</span><button class="icon-button compact" data-action="edit-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Sửa flashcards">✎</button><button class="icon-button compact danger-icon" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="Xóa flashcards">×</button></div></article>`).join("") : `<div class="empty-state compact-empty"><strong>Chưa có flashcards</strong><p>Dùng “Nhập JSON” để nhập cả tệp bài học cùng lúc, hoặc “Flashcards mới” để thêm thủ công.</p></div>`}</div></section>
-    <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa từ vựng" : "Tạo từ vựng mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-lesson">Hủy sửa</button>` : ""}</div>
+  return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("adminEyebrow")}</p><h1>${t("adminHeading")} <em>管理</em></h1><p>${t("adminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="flashcard-import">${t("importJson")}</button><input type="file" data-flashcard-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-lesson">${t("newVocab")}</button></div></section>${tabs}
+    <div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>${t("lessonList")}</strong><small>${state.lessons.length} ${t("items")}</small></div></div>
+    <div class="admin-lesson-list">${state.lessons.length ? state.lessons.map((lesson) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="status-dot ${lesson.published ? "online" : ""}"></span><div><strong>${escapeHtml(lesson.title)}</strong><small>${escapeHtml(lesson.japanese || "")} · ${escapeHtml(lesson.level || "N4")} · ${(lesson.flashcards || []).length} ${t("cardLegend").toLocaleLowerCase()}</small></div></div><div class="admin-row-actions"><span class="publish-label ${lesson.published ? "published" : ""}">${lesson.published ? t("published") : t("draft")}</span><button class="icon-button compact" data-action="edit-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="${t("editCards")}">✎</button><button class="icon-button compact danger-icon" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="${t("deleteCards")}">×</button></div></article>`).join("") : `<div class="empty-state compact-empty"><strong>${t("noLessons")}</strong><p>${t("noLessonsHint")}</p></div>`}</div></section>
+    <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? t("editingCards") : t("creatingCards")}</strong><small>${t("requiredMark")}</small></div>${current ? `<button class="text-button" data-action="new-lesson">${t("cancelEdit")}</button>` : ""}</div>
     <form id="lesson-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-      <label>Tên bài học *<input name="title" required maxlength="100" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: Từ vựng bài 1"></label>
-      <label>Cấp độ<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option><option ${current?.level === "N2" ? "selected" : ""}>N2</option><option ${current?.level === "N1" ? "selected" : ""}>N1</option></select></label>
-      <label>Mô tả ngắn<input name="description" maxlength="180" value="${escapeHtml(current?.description || "")}" placeholder="Mục tiêu của bài học"></label>
+      <label>${t("lessonTitle")}<input name="title" required maxlength="100" value="${escapeHtml(current?.title || "")}" placeholder="${t("lessonTitlePlaceholder")}"></label>
+      <label>${t("level")}<select name="level"><option ${current?.level === "N5" ? "selected" : ""}>N5</option><option ${!current || current.level === "N4" ? "selected" : ""}>N4</option><option ${current?.level === "N3" ? "selected" : ""}>N3</option><option ${current?.level === "N2" ? "selected" : ""}>N2</option><option ${current?.level === "N1" ? "selected" : ""}>N1</option></select></label>
+      <label>${t("shortDesc")}<input name="description" maxlength="180" value="${escapeHtml(current?.description || "")}" placeholder="${t("descPlaceholder")}"></label>
       ${renderLessonFlashcardEditor(current)}
-      <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> Xuất bản công khai</label>
-      <button class="button button-primary full-button" type="submit">${current ? "Lưu thay đổi" : "Tạo từ vựng"} <span>→</span></button>
+      <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> ${t("publishPublic")}</label>
+      <button class="button button-primary full-button" type="submit">${current ? t("saveChanges") : t("createVocab")} <span>→</span></button>
     </form></section></div>`;
 }
 
@@ -1072,35 +2117,35 @@ function renderAdminGrammar() {
     grouped.get(key).push(item);
   });
   const groups = [...grouped.entries()].sort((a, b) => a[0] - b[0]);
-  const listHtml = groups.length ? groups.map(([lessonNumber, items]) => `<div class="grammar-admin-group"><div class="grammar-admin-group-head"><strong>Bài ${lessonNumber}</strong><small>${items.length} mẫu câu</small></div>${items.map((item) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="grammar-number small">${item.order}</span><div><strong>${escapeHtml(item.title || "")}</strong><small lang="ja">${escapeHtml(item.pattern || "")}</small></div></div><div class="admin-row-actions"><span class="publish-label ${item.published ? "published" : ""}">${item.published ? "Đã đăng" : "Bản nháp"}</span><button class="icon-button compact" data-action="edit-grammar" data-id="${escapeHtml(item.id)}" aria-label="Sửa mẫu câu">✎</button><button class="icon-button compact danger-icon" data-action="delete-grammar" data-id="${escapeHtml(item.id)}" aria-label="Xóa mẫu câu">×</button></div></article>`).join("")}</div>`).join("") : `<div class="empty-state compact-empty"><strong>Chưa có ngữ pháp</strong><p>Dùng “Nhập JSON” để nhập 25 tệp bài học cùng lúc, hoặc “Mẫu câu mới” để thêm thủ công.</p></div>`;
+  const listHtml = groups.length ? groups.map(([lessonNumber, items]) => `<div class="grammar-admin-group"><div class="grammar-admin-group-head"><strong>${t("lessonWord")} ${lessonNumber}</strong><small>${items.length} ${t("sampleCount")}</small></div>${items.map((item) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="grammar-number small">${item.order}</span><div><strong>${escapeHtml(item.title || "")}</strong><small lang="ja">${escapeHtml(item.pattern || "")}</small></div></div><div class="admin-row-actions"><span class="publish-label ${item.published ? "published" : ""}">${item.published ? t("published") : t("draft")}</span><button class="icon-button compact" data-action="edit-grammar" data-id="${escapeHtml(item.id)}" aria-label="${t("editGrammar")}">✎</button><button class="icon-button compact danger-icon" data-action="delete-grammar" data-id="${escapeHtml(item.id)}" aria-label="${t("deleteGrammar")}">×</button></div></article>`).join("")}</div>`).join("") : `<div class="empty-state compact-empty"><strong>${t("noGrammarAdmin")}</strong><p>${t("noGrammarAdminHint")}</p></div>`;
   const examples = current?.examples || [];
   const notes = current?.notes || [];
-  return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách ngữ pháp</strong><small>${state.grammarLessons.length} mẫu câu · ${groups.length} bài</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
-  <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa mẫu câu" : "Tạo mẫu câu mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-grammar">Hủy sửa</button>` : ""}</div>
+  return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>${t("grammarList")}</strong><small>${state.grammarLessons.length} ${t("sampleCount")} · ${groups.length} ${t("lessonWord").toLocaleLowerCase()}</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
+  <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? t("editingGrammar") : t("creatingGrammar")}</strong><small>${t("requiredMark")}</small></div>${current ? `<button class="text-button" data-action="new-grammar">${t("cancelEdit")}</button>` : ""}</div>
   <form id="grammar-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 1 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự trong bài *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="Tự điền" data-auto-order="grammar"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
-    <label>Tiêu đề *<input name="title" required maxlength="200" value="${escapeHtml(current?.title || "")}" placeholder="Ví dụ: N1 LÀ N2"></label>
-    <label>Mẫu câu (tiếng Nhật)<input name="pattern" maxlength="300" value="${escapeHtml(current?.pattern || "")}" placeholder="Ví dụ: N1はN2です。"></label>
-    <label>Nghĩa tiếng Việt<textarea name="meaning" rows="2" maxlength="1000" placeholder="N1 là N2">${escapeHtml(current?.meaning || "")}</textarea></label>
-    <label>Cách dùng<textarea name="usage" rows="3" maxlength="2000" placeholder="Giải thích cách dùng mẫu câu">${escapeHtml(current?.usage || "")}</textarea></label>
-    <section class="flashcard-editor"><div><strong>Ví dụ</strong><p>Mỗi ví dụ gồm câu tiếng Nhật và nghĩa tiếng Việt.</p></div><div id="grammar-example-list">${examples.map((example, index) => renderGrammarExampleRow(example, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="grammar-example-add">＋ Thêm ví dụ</button></div></section>
-    <section class="flashcard-editor"><div><strong>Lưu ý</strong><p>Mỗi dòng là một lưu ý riêng.</p></div><div id="grammar-note-list">${notes.map((note, index) => renderGrammarNoteRow(note, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="grammar-note-add">＋ Thêm lưu ý</button></div></section>
-    <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> Xuất bản công khai</label>
-    <button class="button button-primary full-button" type="submit">${current ? "Lưu thay đổi" : "Tạo mẫu câu"} <span>→</span></button>
+    <div class="form-grid"><label>${t("lessonNumber")}<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="${t("lessonNumberPlaceholder")}"></label><label>${t("orderInLesson")}<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="${t("autoFill")}" data-auto-order="grammar"></label><label>${t("level")}<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>${t("levelN5")}</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>${t("levelN4")}</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>${t("levelN3")}</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>${t("levelN2")}</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>${t("levelN1")}</option></select></label></div>
+    <label>${t("grammarTitle")}<input name="title" required maxlength="200" value="${escapeHtml(current?.title || "")}" placeholder="${t("grammarTitlePlaceholder")}"></label>
+    <label>${t("pattern")}<input name="pattern" maxlength="300" value="${escapeHtml(current?.pattern || "")}" placeholder="${t("patternPlaceholder")}"></label>
+    <label>${t("vietMeaning")}<textarea name="meaning" rows="2" maxlength="1000" placeholder="${t("meaningPlaceholder")}">${escapeHtml(current?.meaning || "")}</textarea></label>
+    <label>${t("howToUse")}<textarea name="usage" rows="3" maxlength="2000" placeholder="${t("usagePlaceholder")}">${escapeHtml(current?.usage || "")}</textarea></label>
+    <section class="flashcard-editor"><div><strong>${t("examplesSection")}</strong><p>${t("examplesHelp")}</p></div><div id="grammar-example-list">${examples.map((example, index) => renderGrammarExampleRow(example, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="grammar-example-add">${t("addExample")}</button></div></section>
+    <section class="flashcard-editor"><div><strong>${t("notesSection")}</strong><p>${t("notesHelp")}</p></div><div id="grammar-note-list">${notes.map((note, index) => renderGrammarNoteRow(note, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="grammar-note-add">${t("addNote")}</button></div></section>
+    <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> ${t("publishPublic")}</label>
+    <button class="button button-primary full-button" type="submit">${current ? t("saveChanges") : t("createGrammar")} <span>→</span></button>
   </form></section></div>`;
 }
 
 function renderGrammarExampleRow(example = {}, index = 0) {
   example = example && typeof example === "object" ? example : {};
   return `<fieldset class="flashcard-editor-row" data-grammar-example>
-    <legend>Ví dụ <span data-grammar-number>${index + 1}</span></legend>
-    <div class="form-grid grammar-example-grid"><label>Câu tiếng Nhật<input data-grammar-ja maxlength="300" value="${escapeHtml(example.ja || "")}" placeholder="例: わたしはけんしゅうせいです。"></label><label>Nghĩa tiếng Việt<input data-grammar-vi maxlength="300" value="${escapeHtml(example.vi || "")}" placeholder="(Tôi là thực tập sinh)"></label></div>
-    <button type="button" class="text-button danger-text" data-action="grammar-example-remove">Xóa ví dụ</button>
+    <legend>${t("exampleLegend")} <span data-grammar-number>${index + 1}</span></legend>
+    <div class="form-grid grammar-example-grid"><label>${t("exampleJa")}<input data-grammar-ja maxlength="300" value="${escapeHtml(example.ja || "")}" placeholder="例: わたしはけんしゅうせいです。"></label><label>${t("exampleVi")}<input data-grammar-vi maxlength="300" value="${escapeHtml(example.vi || "")}" placeholder="(Tôi là thực tập sinh)"></label></div>
+    <button type="button" class="text-button danger-text" data-action="grammar-example-remove">${t("removeExample")}</button>
   </fieldset>`;
 }
 
 function renderGrammarNoteRow(note = "", index = 0) {
-  return `<div class="grammar-note-row" data-grammar-note><input data-grammar-note-input maxlength="500" value="${escapeHtml(note)}" placeholder="Nội dung lưu ý"><button type="button" class="icon-button compact danger-icon" data-action="grammar-note-remove" aria-label="Xóa lưu ý">×</button></div>`;
+  return `<div class="grammar-note-row" data-grammar-note><input data-grammar-note-input maxlength="500" value="${escapeHtml(note)}" placeholder="${t("notePlaceholder")}"><button type="button" class="icon-button compact danger-icon" data-action="grammar-note-remove" aria-label="${t("removeNote")}">×</button></div>`;
 }
 
 function renumberGrammarRows() {
@@ -1111,7 +2156,7 @@ function renumberGrammarRows() {
 
 function readGrammarExamples(form) {
   const rows = [...form.querySelectorAll("[data-grammar-example]")];
-  if (rows.length > 30) return { examples: [], error: "Mỗi mẫu câu có thể có tối đa 30 ví dụ." };
+  if (rows.length > 30) return { examples: [], error: t("maxExamples") };
   const examples = [];
   for (const row of rows) {
     const ja = row.querySelector("[data-grammar-ja]").value.trim();
@@ -1124,7 +2169,7 @@ function readGrammarExamples(form) {
 
 function readGrammarNotes(form) {
   const rows = [...form.querySelectorAll("[data-grammar-note-input]")];
-  if (rows.length > 30) return { notes: [], error: "Mỗi mẫu câu có thể có tối đa 30 lưu ý." };
+  if (rows.length > 30) return { notes: [], error: t("maxNotes") };
   return { notes: rows.map((row) => row.value.trim()).filter(Boolean), error: "" };
 }
 
@@ -1157,7 +2202,7 @@ async function saveGrammar(form) {
     updatedAt: new Date().toISOString()
   };
   if (!Number.isFinite(lessonNumber) || lessonNumber < 1 || !Number.isFinite(order) || order < 1 || !point.title) {
-    showToast("Vui lòng kiểm tra các trường bắt buộc.", "error");
+    showToast(t("requiredFields"), "error");
     return;
   }
   try {
@@ -1170,13 +2215,13 @@ async function saveGrammar(form) {
     state.grammarEditId = null;
     await loadGrammar();
     render();
-    showToast(id ? "Đã cập nhật mẫu câu." : "Đã tạo mẫu câu.");
+    showToast(id ? t("grammarUpdated") : t("grammarCreated"));
   } catch (error) {
     const errorCode = error?.code || "unknown";
     console.error("Could not save grammar point.", error);
     showToast(errorCode === "permission-denied"
-      ? "Server từ chối lưu (permission-denied). Kiểm tra vai trò admin và quyền quản lý trên Server."
-      : `Không thể lưu mẫu câu (${errorCode}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.`,
+      ? t("grammarSaveDenied")
+      : t("grammarSaveFail", { code: errorCode }),
     "error");
   }
 }
@@ -1191,15 +2236,15 @@ async function editGrammar(id) {
 
 async function deleteGrammar(id) {
   const point = state.grammarLessons.find((item) => item.id === id);
-  if (!point || !window.confirm(`Xóa mẫu câu “${point.title || point.pattern || id}”?`)) return;
+  if (!point || !window.confirm(t("grammarDeleteConfirm", { name: point.title || point.pattern || id }))) return;
   try {
     await state.firestore.deleteDoc(state.firestore.doc(state.db, "grammar", id));
     bumpContentVersion();
     await loadGrammar();
     render();
-    showToast("Đã xóa mẫu câu.");
+    showToast(t("grammarDeleted"));
   } catch (error) {
-    showToast("Không thể xóa mẫu câu. Hãy thử lại sau.", "error");
+    showToast(t("grammarDeleteFail"), "error");
   }
 }
 
@@ -1263,11 +2308,11 @@ async function importGrammarFiles(input) {
     if (imported) bumpContentVersion();
     await loadGrammar();
     render();
-    if (imported) showToast(`Đã nhập ${imported} mẫu câu${failed ? ` · ${failed} tệp lỗi` : ""}.`);
-    else showToast("Không nhập được tệp nào. Hãy kiểm tra định dạng JSON.", "error");
+    if (imported) showToast(t("grammarImported", { count: imported, failed: failed ? ` \u00b7 ${failed} ${t("filesFailed")}` : "" }));
+    else showToast(t("grammarImportNone"), "error");
   } catch (error) {
     console.error("Could not import grammar files.", error);
-    showToast(`Đã nhập ${imported} mẫu câu trước khi lỗi xảy ra.`, "error");
+    showToast(t("grammarImportPartial", { count: imported }), "error");
   } finally {
     input.value = "";
   }
@@ -1276,9 +2321,9 @@ async function importGrammarFiles(input) {
 function renderKanjiWordRow(word = {}, index = 0) {
   word = word && typeof word === "object" ? word : {};
   return `<fieldset class="flashcard-editor-row" data-kanji-word>
-    <legend>Từ vựng <span data-kanji-number>${index + 1}</span></legend>
-    <div class="form-grid kanji-word-grid"><label>Từ<input data-kanji-word-input maxlength="100" value="${escapeHtml(word.word || "")}" placeholder="例: 会社"></label><label>Cách đọc<input data-kanji-reading-input maxlength="100" value="${escapeHtml(word.reading || "")}" placeholder="かいしゃ"></label><label>Nghĩa<input data-kanji-meaning-input maxlength="300" value="${escapeHtml(word.meaning || "")}" placeholder="Công ty"></label></div>
-    <button type="button" class="text-button danger-text" data-action="kanji-word-remove">Xóa từ</button>
+    <legend>${t("wordLegend")} <span data-kanji-number>${index + 1}</span></legend>
+    <div class="form-grid kanji-word-grid"><label>${t("wordField")}<input data-kanji-word-input maxlength="100" value="${escapeHtml(word.word || "")}" placeholder="${t("wordPlaceholder")}"></label><label>${t("wordReading")}<input data-kanji-reading-input maxlength="100" value="${escapeHtml(word.reading || "")}" placeholder="${t("readingPlaceholder")}"></label><label>${t("wordMeaning")}<input data-kanji-meaning-input maxlength="300" value="${escapeHtml(word.meaning || "")}" placeholder="${t("wordMeaningPlaceholder")}"></label></div>
+    <button type="button" class="text-button danger-text" data-action="kanji-word-remove">${t("removeWord")}</button>
   </fieldset>`;
 }
 
@@ -1291,18 +2336,18 @@ function renderAdminKanji() {
     grouped.get(key).push(item);
   });
   const groups = [...grouped.entries()].sort((a, b) => a[0] - b[0]);
-  const listHtml = groups.length ? groups.map(([lessonNumber, items]) => `<div class="grammar-admin-group"><div class="grammar-admin-group-head"><strong>Bài ${lessonNumber}</strong><small>${items.length} kanji</small></div>${items.map((item) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="grammar-number small">${item.order}</span><div><strong lang="ja">${escapeHtml(item.kanji || "")}</strong><small lang="vi">${escapeHtml(item.hanViet || "")}${item.meaning ? ` · ${escapeHtml(item.meaning)}` : ""}</small></div></div><div class="admin-row-actions"><span class="publish-label ${item.published ? "published" : ""}">${item.published ? "Đã đăng" : "Bản nháp"}</span><button class="icon-button compact" data-action="edit-kanji" data-id="${escapeHtml(item.id)}" aria-label="Sửa kanji">✎</button><button class="icon-button compact danger-icon" data-action="delete-kanji" data-id="${escapeHtml(item.id)}" aria-label="Xóa kanji">×</button></div></article>`).join("")}</div>`).join("") : `<div class="empty-state compact-empty"><strong>Chưa có kanji</strong><p>Dùng “Nhập JSON” để nhập các tệp bài học cùng lúc, hoặc “Kanji mới” để thêm thủ công.</p></div>`;
+  const listHtml = groups.length ? groups.map(([lessonNumber, items]) => `<div class="grammar-admin-group"><div class="grammar-admin-group-head"><strong>${t("lessonWord")} ${lessonNumber}</strong><small>${items.length} ${t("kanjiCount")}</small></div>${items.map((item) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="grammar-number small">${item.order}</span><div><strong lang="ja">${escapeHtml(item.kanji || "")}</strong><small lang="vi">${escapeHtml(item.hanViet || "")}${item.meaning ? ` · ${escapeHtml(item.meaning)}` : ""}</small></div></div><div class="admin-row-actions"><span class="publish-label ${item.published ? "published" : ""}">${item.published ? t("published") : t("draft")}</span><button class="icon-button compact" data-action="edit-kanji" data-id="${escapeHtml(item.id)}" aria-label="${t("editKanji")}">✎</button><button class="icon-button compact danger-icon" data-action="delete-kanji" data-id="${escapeHtml(item.id)}" aria-label="${t("deleteKanji")}">×</button></div></article>`).join("")}</div>`).join("") : `<div class="empty-state compact-empty"><strong>${t("noKanjiAdmin")}</strong><p>${t("noKanjiAdminHint")}</p></div>`;
   const words = current?.words || [];
-  return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>Danh sách kanji</strong><small>${state.kanjiLessons.length} kanji · ${groups.length} bài</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
-  <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? "Chỉnh sửa kanji" : "Tạo kanji mới"}</strong><small>Các trường có dấu * là bắt buộc</small></div>${current ? `<button class="text-button" data-action="new-kanji">Hủy sửa</button>` : ""}</div>
+  return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>${t("kanjiList")}</strong><small>${state.kanjiLessons.length} ${t("kanjiCount")} · ${groups.length} ${t("lessonWord").toLocaleLowerCase()}</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
+  <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? t("editingKanji") : t("creatingKanji")}</strong><small>${t("requiredMark")}</small></div>${current ? `<button class="text-button" data-action="new-kanji">${t("cancelEdit")}</button>` : ""}</div>
   <form id="kanji-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>Bài số *<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="Ví dụ: 7 (N5), 26 (N4), 51 (N3), 69 (N2), 93 (N1)"></label><label>Thứ tự trong bài *<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="Tự điền" data-auto-order="kanji"></label><label>Cấp độ<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>N5 (bài 1-25)</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>N4 (bài 26-50)</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>N3 (bài 51-68)</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>N2 (bài 69-92)</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1 (bài 93-154)</option></select></label></div>
-    <div class="form-grid"><label>Chữ Kanji *<input name="kanji" required maxlength="10" lang="ja" value="${escapeHtml(current?.kanji || "")}" placeholder="例: 会"></label><label>Hán Việt<input name="hanViet" maxlength="50" value="${escapeHtml(current?.hanViet || "")}" placeholder="HỘI"></label></div>
-    <label>Nghĩa tiếng Việt<textarea name="meaning" rows="2" maxlength="1000" placeholder="Gặp gỡ, Hội họp">${escapeHtml(current?.meaning || "")}</textarea></label>
-    <div class="form-grid"><label>Âm Kun<input name="kunReading" maxlength="200" lang="ja" value="${escapeHtml(current?.kunReading || "")}" placeholder="あ・う"></label><label>Âm On<input name="onReading" maxlength="200" lang="ja" value="${escapeHtml(current?.onReading || "")}" placeholder="カイ、エ"></label></div>
-    <section class="flashcard-editor"><div><strong>Từ vựng liên quan</strong><p>Mỗi từ gồm chữ kanji, cách đọc và nghĩa tiếng Việt.</p></div><div id="kanji-word-list">${words.map((word, index) => renderKanjiWordRow(word, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="kanji-word-add">＋ Thêm từ vựng</button></div></section>
-    <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> Xuất bản công khai</label>
-    <button class="button button-primary full-button" type="submit">${current ? "Lưu thay đổi" : "Tạo kanji"} <span>→</span></button>
+    <div class="form-grid"><label>${t("kanjiNumber")}<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="${t("kanjiNumberPlaceholder")}"></label><label>${t("orderInLesson")}<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="${t("autoFill")}" data-auto-order="kanji"></label><label>${t("level")}<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>${t("levelN5")}</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>${t("levelN4")}</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>${t("levelN3")}</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>${t("levelN2")}</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>${t("levelN1")}</option></select></label></div>
+    <div class="form-grid"><label>${t("kanjiGlyph")}<input name="kanji" required maxlength="10" lang="ja" value="${escapeHtml(current?.kanji || "")}" placeholder="${t("kanjiGlyphPlaceholder")}"></label><label>${t("hanViet")}<input name="hanViet" maxlength="50" value="${escapeHtml(current?.hanViet || "")}" placeholder="HỘI"></label></div>
+    <label>${t("kanjiMeaning")}<textarea name="meaning" rows="2" maxlength="1000" placeholder="${t("kanjiMeaningPlaceholder")}">${escapeHtml(current?.meaning || "")}</textarea></label>
+    <div class="form-grid"><label>${t("kunReading")}<input name="kunReading" maxlength="200" lang="ja" value="${escapeHtml(current?.kunReading || "")}" placeholder="あ・う"></label><label>${t("onReading")}<input name="onReading" maxlength="200" lang="ja" value="${escapeHtml(current?.onReading || "")}" placeholder="カイ、エ"></label></div>
+    <section class="flashcard-editor"><div><strong>${t("relatedWords")}</strong><p>${t("relatedWordsHelp")}</p></div><div id="kanji-word-list">${words.map((word, index) => renderKanjiWordRow(word, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="kanji-word-add">${t("addWord")}</button></div></section>
+    <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> ${t("publishPublic")}</label>
+    <button class="button button-primary full-button" type="submit">${current ? t("saveChanges") : t("createKanji")} <span>→</span></button>
   </form></section></div>`;
 }
 
@@ -1314,7 +2359,7 @@ function renumberKanjiRows() {
 
 function readKanjiWords(form) {
   const rows = [...form.querySelectorAll("[data-kanji-word]")];
-  if (rows.length > 50) return { words: [], error: "Mỗi kanji có thể có tối đa 50 từ vựng." };
+  if (rows.length > 50) return { words: [], error: t("maxWords") };
   const words = [];
   for (const row of rows) {
     const word = row.querySelector("[data-kanji-word-input]").value.trim();
@@ -1350,7 +2395,7 @@ async function saveKanji(form) {
     updatedAt: new Date().toISOString()
   };
   if (!Number.isFinite(lessonNumber) || lessonNumber < 1 || !Number.isFinite(order) || order < 1 || !point.kanji) {
-    showToast("Vui lòng kiểm tra các trường bắt buộc.", "error");
+    showToast(t("requiredFields"), "error");
     return;
   }
   try {
@@ -1363,13 +2408,13 @@ async function saveKanji(form) {
     state.kanjiEditId = null;
     await loadKanji();
     render();
-    showToast(id ? "Đã cập nhật kanji." : "Đã tạo kanji.");
+    showToast(id ? t("kanjiUpdated") : t("kanjiCreated"));
   } catch (error) {
     const errorCode = error?.code || "unknown";
     console.error("Could not save kanji entry.", error);
     showToast(errorCode === "permission-denied"
-      ? "Server từ chối lưu (permission-denied). Kiểm tra vai trò admin và quyền quản lý trên Server."
-      : `Không thể lưu kanji (${errorCode}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.`,
+      ? t("grammarSaveDenied")
+      : t("kanjiSaveFail", { code: errorCode }),
     "error");
   }
 }
@@ -1384,15 +2429,15 @@ async function editKanji(id) {
 
 async function deleteKanji(id) {
   const point = state.kanjiLessons.find((item) => item.id === id);
-  if (!point || !window.confirm(`Xóa kanji “${point.kanji || id}”?`)) return;
+  if (!point || !window.confirm(t("kanjiDeleteConfirm", { name: point.kanji || id }))) return;
   try {
     await state.firestore.deleteDoc(state.firestore.doc(state.db, "kanji", id));
     bumpContentVersion();
     await loadKanji();
     render();
-    showToast("Đã xóa kanji.");
+    showToast(t("kanjiDeleted"));
   } catch (error) {
-    showToast("Không thể xóa kanji. Hãy thử lại sau.", "error");
+    showToast(t("kanjiDeleteFail"), "error");
   }
 }
 
@@ -1454,11 +2499,11 @@ async function importKanjiFiles(input) {
     if (imported) bumpContentVersion();
     await loadKanji();
     render();
-    if (imported) showToast(`Đã nhập ${imported} kanji${failed ? ` · ${failed} tệp lỗi` : ""}.`);
-    else showToast("Không nhập được tệp nào. Hãy kiểm tra định dạng JSON.", "error");
+    if (imported) showToast(t("kanjiImported", { count: imported, failed: failed ? ` \u00b7 ${failed} ${t("filesFailed")}` : "" }));
+    else showToast(t("kanjiImportNone"), "error");
   } catch (error) {
     console.error("Could not import kanji files.", error);
-    showToast(`Đã nhập ${imported} kanji trước khi lỗi xảy ra.`, "error");
+    showToast(t("kanjiImportPartial", { count: imported }), "error");
   } finally {
     input.value = "";
   }
@@ -1475,14 +2520,14 @@ function renderAdminStudents() {
   const selected = state.students.find((student) => student.id === state.selectedStudentId);
   const learningSessionRows = selected?.learningSessions?.length
     ? aggregateLearningSessions(selected.learningSessions).map((session) => {
-      const modeLabel = session.mode === "flashcard" ? "Flashcard" : "Bài học";
-      const statusLabel = session.endedAt ? session.completed ? "Hoàn thành" : "Đã kết thúc" : "Đang học";
+      const modeLabel = session.mode === "flashcard" ? t("flashcardMode") : t("sessionLesson");
+      const statusLabel = session.endedAt ? session.completed ? t("sessionDone") : t("sessionEnded") : t("sessionStudying");
       const cardProgress = session.mode === "flashcard"
-        ? ` · ${Number(session.completedCards) || 0} thẻ đã học · ${Number(session.knownCards) || 0} đã thuộc`
+        ? ` · ${Number(session.completedCards) || 0} ${t("cardsStudied")} · ${Number(session.knownCards) || 0} ${t("cardsKnown")}`
         : "";
-      return `<div class="student-learning-session"><span><strong>${escapeHtml(session.lessonTitle || "Bài học")}</strong><small>${modeLabel} · ${statusLabel} · ${escapeHtml(formatDate(session.startedAt))}</small><small>${escapeHtml(formatLearningDuration(session.durationSeconds))}${cardProgress}</small></span></div>`;
+      return `<div class="student-learning-session"><span><strong>${escapeHtml(session.lessonTitle || t("sessionLesson"))}</strong><small>${modeLabel} · ${statusLabel} · ${escapeHtml(formatDate(session.startedAt))}</small><small>${escapeHtml(formatLearningDuration(session.durationSeconds))}${cardProgress}</small></span></div>`;
     }).join("")
-    : `<div class="empty-state compact-empty"><strong>Chưa có thời gian học</strong><p>Thời gian sẽ xuất hiện khi học viên luyện flashcard.</p></div>`;
+    : `<div class="empty-state compact-empty"><strong>${t("noStudyTime")}</strong><p>${t("noStudyTimeHint")}</p></div>`;
   // Completed lesson = at least one completed flashcard session; sorted by latest completion
   const selectedSessions = selected?.learningSessions || [];
   const learningSessionsByLesson = new Map();
@@ -1499,35 +2544,35 @@ function renderAdminStudents() {
     .sort((a, b) => timestampValue(learningSessionsByLesson.get(b.id)?.endedAt) - timestampValue(learningSessionsByLesson.get(a.id)?.endedAt));
   const studentLevelControl = selected && (state.isAdmin
     ? `<form class="student-level-form" id="student-level-form" data-student-id="${escapeHtml(selected.id)}">
-        <label>Cấp độ tối đa được học<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>Chọn cấp độ...</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>N5 · Chỉ N5</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>N4 · N5 + N4</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>N3 · N5 + N4 + N3</option><option value="N2" ${selected.maxLevel === "N2" ? "selected" : ""}>N2 · N5 + N4 + N3 + N2</option><option value="N1" ${selected.maxLevel === "N1" ? "selected" : ""}>N1 · N5 + N4 + N3 + N2 + N1</option></select></label>
-        <small>Học viên chỉ được học sau khi đã chọn cấp độ và được kích hoạt.</small>
-        <button class="button button-primary full-button" type="submit">Lưu cấp độ</button>
+        <label>${t("maxLevelLabel")}<select name="maxLevel"><option value="" disabled ${selected.maxLevel ? "" : "selected"}>${t("chooseLevel")}</option><option value="N5" ${selected.maxLevel === "N5" ? "selected" : ""}>${t("levelN5Only")}</option><option value="N4" ${selected.maxLevel === "N4" ? "selected" : ""}>${t("levelN5N4")}</option><option value="N3" ${selected.maxLevel === "N3" ? "selected" : ""}>${t("levelN5N4N3")}</option><option value="N2" ${selected.maxLevel === "N2" ? "selected" : ""}>${t("levelUpToN2")}</option><option value="N1" ${selected.maxLevel === "N1" ? "selected" : ""}>${t("levelUpToN1")}</option></select></label>
+        <small>${t("studentLevelNote")}</small>
+        <button class="button button-primary full-button" type="submit">${t("saveLevel")}</button>
       </form>`
-    : `<div class="student-level-form"><strong>Cấp độ tối đa: ${escapeHtml(selected.maxLevel || "Chưa cấp")}</strong><small>Chỉ quản trị viên mới có thể thay đổi cấp độ học.</small></div>`);
+    : `<div class="student-level-form"><strong>${t("maxLevelFixed", { level: escapeHtml(selected.maxLevel || t("noLevel")) })}</strong><small>${t("adminOnlyLevelNote")}</small></div>`);
   return `<div class="student-stats">
-      <article><span>HỌC VIÊN</span><strong>${total}</strong><small>Tài khoản đã đăng ký</small></article>
-      <article><span>ĐANG HOẠT ĐỘNG</span><strong>${active}</strong><small>${pending} chờ duyệt · ${suspended} tạm dừng</small></article>
-      <article><span>TIẾN ĐỘ TRUNG BÌNH</span><strong>${average}%</strong><small>Theo cấp độ được giao</small></article>
-      <article><span>TỔNG THỜI GIAN HỌC</span><strong>${escapeHtml(formatLearningDuration(totalLearningSeconds))}</strong><small>Chỉ tính khi trang đang mở và được xem</small></article>
+      <article><span>${t("statStudents")}</span><strong>${total}</strong><small>${t("statRegistered")}</small></article>
+      <article><span>${t("statActive")}</span><strong>${active}</strong><small>${t("statPendingSuspended", { pending, suspended })}</small></article>
+      <article><span>${t("statAverage")}</span><strong>${average}%</strong><small>${t("statByLevel")}</small></article>
+      <article><span>${t("statTotalTime")}</span><strong>${escapeHtml(formatLearningDuration(totalLearningSeconds))}</strong><small>${t("statTimeNote")}</small></article>
     </div>
     ${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}
     <div class="student-admin-layout"><section class="admin-list-panel student-roster">
-      <div class="admin-panel-heading student-list-heading"><div><strong>Danh sách học viên</strong><small>Đăng ký qua mục Hồ sơ</small></div><label class="search-field"><span>⌕</span><input id="student-search" type="search" value="${escapeHtml(state.studentSearch)}" placeholder="Tìm học viên..." aria-label="Tìm học viên"></label></div>
+      <div class="admin-panel-heading student-list-heading"><div><strong>${t("studentRoster")}</strong><small>${t("signupViaProfile")}</small></div><label class="search-field"><span>⌕</span><input id="student-search" type="search" value="${escapeHtml(state.studentSearch)}" placeholder="${t("searchStudent")}" aria-label="${t("searchStudentAria")}"></label></div>
       <div class="student-list">${filtered.length ? filtered.map((student) => `<article class="student-row ${student.id === state.selectedStudentId ? "selected" : ""}">
-        <button class="student-open" data-action="view-student" data-id="${escapeHtml(student.id)}"><span class="student-avatar">${escapeHtml((student.displayName || student.email || "H").slice(0, 1).toLocaleUpperCase())}</span><span class="student-identity"><strong>${escapeHtml(student.displayName || "Học viên")}</strong><small>${escapeHtml(student.email || "")} · ${escapeHtml(student.maxLevel || "Chưa cấp")}</small></span><span class="student-progress-cell"><span class="student-progress-value">${student.completedCount}/${student.levelLessonCount}</span><span class="progress-track"><span style="width:${student.progressPercent}%"></span></span></span><span class="student-status ${student.status === "active" ? "is-active" : student.status === "pending" ? "is-pending" : "is-suspended"}">${escapeHtml(studentStatusLabel(student.status))}</span></button>
-        <button class="text-button student-status-action" data-action="toggle-student-status" data-id="${escapeHtml(student.id)}">${student.status === "active" ? "Tạm dừng" : "Kích hoạt"}</button>
-      </article>`).join("") : `<div class="empty-state"><span>◉</span><strong>${total ? "Không tìm thấy học viên" : "Chưa có học viên"}</strong><p>${total ? "Thử tìm theo tên hoặc email khác." : "Học viên có thể tạo tài khoản tại mục Hồ sơ trên trang học."}</p></div>`}</div>
+        <button class="student-open" data-action="view-student" data-id="${escapeHtml(student.id)}"><span class="student-avatar">${escapeHtml((student.displayName || student.email || "H").slice(0, 1).toLocaleUpperCase())}</span><span class="student-identity"><strong>${escapeHtml(student.displayName || t("studentRole"))}</strong><small>${escapeHtml(student.email || "")} · ${escapeHtml(student.maxLevel || t("noLevel"))}</small></span><span class="student-progress-cell"><span class="student-progress-value">${student.completedCount}/${student.levelLessonCount}</span><span class="progress-track"><span style="width:${student.progressPercent}%"></span></span></span><span class="student-status ${student.status === "active" ? "is-active" : student.status === "pending" ? "is-pending" : "is-suspended"}">${escapeHtml(studentStatusLabel(student.status))}</span></button>
+        <button class="text-button student-status-action" data-action="toggle-student-status" data-id="${escapeHtml(student.id)}">${student.status === "active" ? t("pause") : t("activate")}</button>
+      </article>`).join("") : `<div class="empty-state"><span>◉</span><strong>${total ? t("noStudentsFound") : t("noStudents")}</strong><p>${total ? t("searchOtherHint") : t("signupHereHint")}</p></div>`}</div>
     </section>
-    <section class="admin-form-panel student-detail-panel">${selected ? `<div class="admin-panel-heading"><div><strong>Tiến độ học tập</strong><small>${escapeHtml(selected.displayName || selected.email)}</small></div><button class="icon-button compact" data-action="close-student-detail" aria-label="Đóng chi tiết">×</button></div>
-      <div class="student-detail-summary"><span class="student-avatar large">${escapeHtml((selected.displayName || selected.email || "H").slice(0, 1).toLocaleUpperCase())}</span><div><strong>${escapeHtml(selected.displayName || "Học viên")}</strong><small>${escapeHtml(selected.email || "")}</small><small>Hoạt động gần nhất: ${escapeHtml(formatDate(selected.lastActiveAt))}</small></div></div>
-      <div class="student-detail-metrics"><span><strong>${selected.completedCount}</strong>Bài hoàn thành</span><span><strong>${selected.progressPercent}%</strong>Tiến độ</span><span><strong>${escapeHtml(formatLearningDuration(selected.learningTimeSeconds))}</strong>Thời gian học</span><span><strong>${escapeHtml(studentStatusLabel(selected.status))}</strong>Trạng thái</span></div>
+    <section class="admin-form-panel student-detail-panel">${selected ? `<div class="admin-panel-heading"><div><strong>${t("progressTitle")}</strong><small>${escapeHtml(selected.displayName || selected.email)}</small></div><button class="icon-button compact" data-action="close-student-detail" aria-label="${t("close")}">×</button></div>
+      <div class="student-detail-summary"><span class="student-avatar large">${escapeHtml((selected.displayName || selected.email || "H").slice(0, 1).toLocaleUpperCase())}</span><div><strong>${escapeHtml(selected.displayName || t("studentRole"))}</strong><small>${escapeHtml(selected.email || "")}</small><small>${t("lastActive", { date: escapeHtml(formatDate(selected.lastActiveAt)) })}</small></div></div>
+      <div class="student-detail-metrics"><span><strong>${selected.completedCount}</strong>${t("lessonsDone")}</span><span><strong>${selected.progressPercent}%</strong>${t("progress")}</span><span><strong>${escapeHtml(formatLearningDuration(selected.learningTimeSeconds))}</strong>${t("studyTime")}</span><span><strong>${escapeHtml(studentStatusLabel(selected.status))}</strong>${t("status")}</span></div>
       ${studentLevelControl}
       <div class="student-progress-list">${completedLessons.length ? completedLessons.map((lesson) => {
         const lastSession = learningSessionsByLesson.get(lesson.id);
-        return `<div class="student-completion"><span class="completed-check">✓</span><span><strong>${escapeHtml(lesson.title || "Bài học")}</strong><small>Hoàn thành lần cuối ${escapeHtml(formatDate(lastSession?.endedAt || lastSession?.startedAt))}</small></span></div>`;
-      }).join("") : `<div class="empty-state compact-empty"><strong>Chưa hoàn thành bài học</strong><p>Tiến độ sẽ xuất hiện khi học viên hoàn thành lượt luyện flashcard.</p></div>`}</div>
-      <section class="student-learning-sessions"><div class="admin-panel-heading"><div><strong>Thời gian học</strong><small>${selected.learningSessionCount || 0} phiên · chỉ tính khi trang đang được xem</small></div></div>${learningSessionRows}</section>
-    ` : `<div class="student-detail-empty"><span>進</span><strong>Chọn học viên để xem tiến độ</strong><p>Chi tiết bài đã hoàn thành sẽ hiển thị tại đây.</p></div>`}</section></div>`;
+        return `<div class="student-completion"><span class="completed-check">✓</span><span><strong>${escapeHtml(lesson.title || t("sessionLesson"))}</strong><small>${t("completedLast", { date: escapeHtml(formatDate(lastSession?.endedAt || lastSession?.startedAt)) })}</small></span></div>`;
+      }).join("") : `<div class="empty-state compact-empty"><strong>${t("noCompletion")}</strong><p>${t("noCompletionHint")}</p></div>`}</div>
+      <section class="student-learning-sessions"><div class="admin-panel-heading"><div><strong>${t("studyTimeTitle")}</strong><small>${t("sessionsNote", { count: selected.learningSessionCount || 0 })}</small></div></div>${learningSessionRows}</section>
+    ` : `<div class="student-detail-empty"><span>進</span><strong>${t("pickStudent")}</strong><p>${t("pickStudentHint")}</p></div>`}</section></div>`;
 }
 
 function renderAdminRoles() {
@@ -1537,26 +2582,26 @@ function renderAdminRoles() {
     return `${user.email || ""} ${profile?.displayName || ""}`.toLocaleLowerCase().includes(search);
   });
   return `<section class="admin-list-panel role-management-panel">
-    <div class="admin-panel-heading student-list-heading"><div><strong>Tài khoản đã đăng ký</strong><small>Chỉ có thể đổi vai trò giữa học viên và quản trị viên</small></div><label class="search-field"><span>⌕</span><input id="role-search" type="search" value="${escapeHtml(state.roleSearch)}" placeholder="Tìm tài khoản..." aria-label="Tìm tài khoản"></label></div>
+    <div class="admin-panel-heading student-list-heading"><div><strong>${t("registeredAccounts")}</strong><small>${t("roleToggleNote")}</small></div><label class="search-field"><span>⌕</span><input id="role-search" type="search" value="${escapeHtml(state.roleSearch)}" placeholder="${t("searchAccount")}" aria-label="${t("searchAccountAria")}"></label></div>
     ${state.roleError ? `<div class="error-banner" role="alert">${escapeHtml(state.roleError)}</div>` : ""}
     <div class="role-account-list">${filtered.length ? filtered.map((user) => {
       const profile = state.students.find((student) => student.id === user.id);
       const role = user.role === "admin" ? "admin" : "student";
       const protectedAccount = user.id === state.user?.uid;
-      const displayName = profile?.displayName || user.email || "Tài khoản";
+      const displayName = profile?.displayName || user.email || t("studentRole");
       return `<article class="role-account-row">
         <span class="student-avatar">${escapeHtml(displayName.slice(0, 1).toLocaleUpperCase())}</span>
         <span class="role-account-identity"><strong>${escapeHtml(displayName)}</strong><small>${escapeHtml(user.email || "")}</small></span>
-        <span class="publish-label ${role === "admin" ? "published" : ""}">${role === "admin" ? "Quản trị viên" : "Học viên"}</span>
+        <span class="publish-label ${role === "admin" ? "published" : ""}">${role === "admin" ? t("roleAdmin") : t("roleStudent")}</span>
         <form class="account-role-form" data-user-id="${escapeHtml(user.id)}">
-          <select name="role" aria-label="Vai trò của ${escapeHtml(user.email || displayName)}" ${protectedAccount ? "disabled" : ""}>
-            <option value="student" ${role === "student" ? "selected" : ""}>Học viên</option>
-            <option value="admin" ${role === "admin" ? "selected" : ""}>Quản trị viên</option>
+          <select name="role" aria-label="${t("roleOf", { name: escapeHtml(user.email || displayName) })}" ${protectedAccount ? "disabled" : ""}>
+            <option value="student" ${role === "student" ? "selected" : ""}>${t("roleStudent")}</option>
+            <option value="admin" ${role === "admin" ? "selected" : ""}>${t("roleAdmin")}</option>
           </select>
-          <button class="button button-quiet" type="submit" ${protectedAccount ? "disabled" : ""}>Lưu</button>
+          <button class="button button-quiet" type="submit" ${protectedAccount ? "disabled" : ""}>${t("save")}</button>
         </form>
       </article>`;
-    }).join("") : `<div class="empty-state compact-empty"><strong>${state.managedUsers.length ? "Không tìm thấy tài khoản" : "Chưa có tài khoản"}</strong><p>${state.managedUsers.length ? "Thử tìm theo tên hoặc email khác." : "Tài khoản học viên sẽ xuất hiện sau khi đăng ký."}</p></div>`}</div>
+    }).join("") : `<div class="empty-state compact-empty"><strong>${state.managedUsers.length ? t("noAccountsFound") : t("noAccounts")}</strong><p>${state.managedUsers.length ? t("searchOtherHint") : t("accountsAppearHint")}</p></div>`}</div>
   </section>`;
 }
 
@@ -1568,7 +2613,7 @@ function timestampValue(value) {
 
 function formatDate(value) {
   const timestamp = timestampValue(value);
-  return timestamp ? new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp)) : "chưa rõ thời gian";
+  return timestamp ? new Intl.DateTimeFormat(state.lang === "en" ? "en-US" : "vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp)) : t("noClearTime");
 }
 
 function formatLearningDuration(seconds) {
@@ -1576,9 +2621,9 @@ function formatLearningDuration(seconds) {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const remainingSeconds = totalSeconds % 60;
-  if (hours) return `${hours} giờ ${minutes} phút`;
-  if (minutes) return `${minutes} phút ${remainingSeconds} giây`;
-  return `${remainingSeconds} giây`;
+  if (hours) return `${hours} ${t("hourMin")} ${minutes} ${t("minute")}`;
+  if (minutes) return `${minutes} ${t("minute")} ${remainingSeconds} ${t("second")}`;
+  return `${remainingSeconds} ${t("second")}`;
 }
 
 function learningDayKey(value) {
@@ -1620,9 +2665,9 @@ function aggregateLearningSessions(sessions) {
 
 async function initializeFirebase() {
   if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-    state.dataError = "Chưa cấu hình Firebase. Hãy điền cấu hình của dự án mới vào firebase-config.js.";
+    state.dataError = t("firebaseMissing");
     state.authReady = true;
-    setConnection(false, "Chưa cấu hình");
+    setConnection(false, t("notConfigured"));
     render();
     return;
   }
@@ -1638,7 +2683,7 @@ async function initializeFirebase() {
     state.db = firestoreSdk.getFirestore(app);
     state.firestore = firestoreSdk;
     state.firebaseReady = true;
-    setConnection(true, "Đã kết nối");
+    setConnection(true, t("connected"));
     authSdk.onAuthStateChanged(state.auth, async (user) => {
       state.authReady = false;
       state.user = user;
@@ -1707,7 +2752,7 @@ async function initializeFirebase() {
             }
           }
         } catch (error) {
-          state.dataError = "Không thể tải tài khoản lúc này. Hãy thử lại sau.";
+          state.dataError = t("accountLoadFail");
           showToast(state.dataError, "error");
         }
       }
@@ -1729,9 +2774,9 @@ async function initializeFirebase() {
     });
   } catch (error) {
     state.firebaseReady = false;
-    state.dataError = "Không thể kết nối lúc này. Hãy thử lại sau.";
+    state.dataError = t("connectFail");
     state.authReady = true;
-    setConnection(false, "Không thể kết nối");
+    setConnection(false, t("cannotConnect"));
     render();
   }
 }
@@ -1828,12 +2873,12 @@ async function loadLessons() {
   const { collection, getDocs, query, where } = state.firestore;
   if (!state.user && !hasManagementAccess()) {
     state.lessons = [];
-    setConnection(true, "Đăng nhập để học");
+    setConnection(true, t("loginToStudy"));
     return;
   }
   if (!hasManagementAccess() && state.user && !studentAccessReady()) {
     state.lessons = [];
-    setConnection(true, "Đã kết nối Server");
+    setConnection(true, t("connectedServer"));
     return;
   }
   // Students: reuse the cached lessons while the content version is unchanged
@@ -1842,7 +2887,7 @@ async function loadLessons() {
     if (cached) {
       state.lessons = cached;
       state.dataError = "";
-      setConnection(true, "Đã kết nối Server");
+      setConnection(true, t("connectedServer"));
       return;
     }
   }
@@ -1860,10 +2905,10 @@ async function loadLessons() {
       storeContentCacheVersion();
     }
     state.dataError = "";
-    setConnection(true, "Đã kết nối Server");
+    setConnection(true, t("connectedServer"));
   } catch (error) {
-    state.dataError = "Không thể tải bài học lúc này. Hãy thử lại sau.";
-    setConnection(false, "Không thể tải dữ liệu");
+    state.dataError = t("lessonLoadFail");
+    setConnection(false, t("cannotLoadData"));
     showToast(state.dataError, "error");
   }
 }
@@ -1973,7 +3018,7 @@ function persistKnownProgress(page, cardKey, isKnown) {
     { merge: true }
   ).catch((error) => {
     console.error("Could not save known-card progress.", error);
-    showToast("Không thể lưu tiến độ thẻ đã thuộc. Hãy thử lại sau.", "error");
+    showToast(t("knownSaveFail"), "error");
   });
 }
 
@@ -1985,7 +3030,7 @@ function clearKnownProgress(page, cardKeys) {
     { merge: true }
   ).catch((error) => {
     console.error("Could not clear known-card progress.", error);
-    showToast("Không thể đặt lại tiến độ thẻ đã thuộc. Hãy thử lại sau.", "error");
+    showToast(t("knownResetFail"), "error");
   });
 }
 
@@ -2130,12 +3175,12 @@ async function ensurePracticeLearningSession(cards) {
   const level = selectedPracticeLevel();
   const numberList = chosen.map((lesson) => lesson.number).join(", ");
   const lessonId = chosen.length === 1 ? chosen[0].key : chosen.length ? `multi:${level}:${chosen.map((lesson) => lesson.number).join(",")}` : `all:${level}`;
-  const title = chosen.length === 1 ? chosen[0].title : chosen.length ? (numberList.length <= 40 ? `Bài ${numberList}` : "Nhiều bài học") : "Tất cả bài học";
+  const title = chosen.length === 1 ? chosen[0].title : chosen.length ? (numberList.length <= 40 ? t("lessonNumbers", { numbers: numberList }) : t("manyLessons")) : t("allLessonsTitle");
   try {
     await startLearningSession("flashcard", lessonId, title, cards.length);
   } catch (error) {
     console.error("Could not start flashcard learning session.", error);
-    showToast("Không thể ghi nhận thời gian luyện thẻ. Hãy thử lại.", "error");
+    showToast(t("sessionSaveFail"), "error");
   }
 }
 
@@ -2144,7 +3189,7 @@ async function loadStudents() {
   if (state.roleError) {
     state.students = [];
     state.selectedStudentId = null;
-    state.studentError = "Không thể xác minh vai trò tài khoản; chưa thể tải danh sách học viên.";
+    state.studentError = t("roleVerifyFail");
     return;
   }
   const { collection, collectionGroup, getDocs } = state.firestore;
@@ -2209,12 +3254,12 @@ async function loadStudents() {
     }).sort((a, b) => String(a.displayName || a.email).localeCompare(String(b.displayName || b.email), "vi"));
     if (!state.students.some((student) => student.id === state.selectedStudentId)) state.selectedStudentId = null;
     const warnings = [];
-    if (learningSessionLoadFailed) warnings.push("Thời gian học chưa thể tải.");
+    if (learningSessionLoadFailed) warnings.push(t("studentsTimeFail"));
     state.studentError = warnings.length ? warnings.join(" ") : "";
     if (learningSessionLoadFailed) showToast(state.studentError, "error");
   } catch (error) {
     state.students = [];
-    state.studentError = "Không tải được danh sách học viên. Hãy kiểm tra quyền quản lý rồi thử lại.";
+    state.studentError = t("studentsLoadFail");
     showToast(state.studentError, "error");
   }
 }
@@ -2229,7 +3274,7 @@ async function loadManagedUsers() {
     state.roleError = "";
   } catch (error) {
     state.managedUsers = [];
-    state.roleError = "Không tải được danh sách tài khoản. Hãy kiểm tra quyền quản lý rồi thử lại.";
+    state.roleError = t("usersLoadFail");
   }
 }
 
@@ -2237,8 +3282,8 @@ async function toggleStudentStatus(uid) {
   const student = state.students.find((item) => item.id === uid);
   if (!student) return;
   const status = student.status === "active" ? "suspended" : "active";
-  const verb = status === "active" ? "kích hoạt" : "tạm dừng";
-  if (!window.confirm(`Bạn muốn ${verb} tài khoản ${student.displayName || student.email}?`)) return;
+  const confirmName = student.displayName || student.email;
+  if (!window.confirm(status === "active" ? t("studentActivateConfirm", { name: confirmName }) : t("studentSuspendConfirm", { name: confirmName }))) return;
   try {
     await state.firestore.updateDoc(state.firestore.doc(state.db, "students", uid), {
       status,
@@ -2246,21 +3291,21 @@ async function toggleStudentStatus(uid) {
     });
     await loadStudents();
     render();
-    showToast(`Đã ${verb} tài khoản học viên.`);
+    showToast(t("studentStatusUpdated", { verb: status === "active" ? t("verbActivate") : t("verbPause") }));
   } catch (error) {
-    showToast("Không thể cập nhật trạng thái tài khoản. Hãy thử lại sau.", "error");
+    showToast(t("studentStatusFail"), "error");
   }
 }
 
 async function saveStudentLevel(form) {
   if (!state.isAdmin) {
-    showToast("Chỉ quản trị viên mới có thể thay đổi cấp độ học.", "error");
+    showToast(t("adminOnlyLevel"), "error");
     return;
   }
   const uid = form.dataset.studentId;
   const maxLevel = String(new FormData(form).get("maxLevel") || "");
   if (!uid || !levelOrder.includes(maxLevel)) {
-    showToast("Chọn cấp độ học hợp lệ.", "error");
+    showToast(t("chooseValidLevel"), "error");
     return;
   }
   try {
@@ -2270,16 +3315,16 @@ async function saveStudentLevel(form) {
     });
     await loadStudents();
     render();
-    showToast(`Đã đặt cấp độ học tối đa: ${maxLevel}.`);
+    showToast(t("levelSaved", { level: maxLevel }));
   } catch (error) {
-    showToast("Không thể cập nhật cấp độ học. Hãy thử lại sau.", "error");
+    showToast(t("levelSaveFail"), "error");
   }
 }
 
 async function saveProfileDisplayName(form) {
   const displayName = String(new FormData(form).get("displayName") || "").trim();
   if (!displayName || displayName.length > 80) {
-    showToast("Tên hiển thị phải có từ 1 đến 80 ký tự.", "error");
+    showToast(t("nameLengthInvalid"), "error");
     return;
   }
   if (!state.user || hasManagementAccess()) return;
@@ -2293,33 +3338,33 @@ async function saveProfileDisplayName(form) {
     state.user.displayName = displayName;
     state.profileNameEditing = false;
     render();
-    showToast("Đã cập nhật tên hiển thị.");
+    showToast(t("nameUpdated"));
   } catch (error) {
     console.error("Could not update profile display name.", error);
-    showToast("Không thể cập nhật tên. Hãy thử lại.", "error");
+    showToast(t("nameSaveFail"), "error");
   }
 }
 
 async function saveAccountRole(form) {
   if (!state.isAdmin) {
-    showToast("Chỉ quản trị viên mới có thể thay đổi vai trò.", "error");
+    showToast(t("adminOnlyRole"), "error");
     return;
   }
   const uid = form.dataset.userId;
   const targetRole = String(new FormData(form).get("role") || "");
   const account = state.managedUsers.find((item) => item.id === uid);
   if (!uid || !account || !["student", "admin"].includes(targetRole) || uid === state.user?.uid) {
-    showToast("Không thể thay đổi vai trò của tài khoản này.", "error");
+    showToast(t("roleChangeForbidden"), "error");
     return;
   }
   if (account.role === targetRole) {
-    showToast("Vai trò này đã được thiết lập.");
+    showToast(t("roleAlreadySet"));
     return;
   }
   const displayName = state.students.find((student) => student.id === uid)?.displayName || account.email?.split("@")[0] || "Học viên";
   const confirmation = targetRole === "admin"
-    ? `Cấp quyền quản trị viên cho ${account.email || displayName}?`
-    : `Chuyển ${account.email || displayName} về học viên? Họ sẽ cần được cấp cấp độ và kích hoạt lại.`;
+    ? t("roleGrantConfirm", { name: account.email || displayName })
+    : t("roleRevokeConfirm", { name: account.email || displayName });
   if (!window.confirm(confirmation)) return;
   try {
     const { doc, getDoc, serverTimestamp, writeBatch } = state.firestore;
@@ -2338,11 +3383,9 @@ async function saveAccountRole(form) {
     await loadManagedUsers();
     await loadStudents();
     render();
-    showToast(targetRole === "admin"
-      ? "Đã cấp quyền quản trị viên. Tài khoản cần tải lại trang để áp dụng."
-      : "Đã chuyển tài khoản về học viên. Tài khoản cần tải lại trang để áp dụng.");
+    showToast(targetRole === "admin" ? t("roleGranted") : t("roleRevoked"));
   } catch (error) {
-    showToast("Không thể cập nhật vai trò. Hãy thử lại sau.", "error");
+    showToast(t("roleSaveFail"), "error");
   }
 }
 
@@ -2359,10 +3402,10 @@ async function translateDictionaryText(text, from, to) {
   if (dictionaryTranslationCache.has(cacheKey)) return dictionaryTranslationCache.get(cacheKey);
   const params = new URLSearchParams({ q: source.slice(0, 450), langpair: `${from}|${to}` });
   const response = await fetch(`https://api.mymemory.translated.net/get?${params}`);
-  if (!response.ok) throw new Error(`Dịch vụ dịch trả về lỗi ${response.status}`);
+  if (!response.ok) throw new Error(t("translatedError", { code: response.status }));
   const result = await response.json();
   const translatedText = result.responseStatus === 200 ? String(result.responseData?.translatedText || "").trim() : "";
-  if (!translatedText) throw new Error("Dịch vụ dịch không trả về kết quả");
+  if (!translatedText) throw new Error(t("translatedNoResult"));
   if (dictionaryTranslationCache.size >= 120) dictionaryTranslationCache.delete(dictionaryTranslationCache.keys().next().value);
   dictionaryTranslationCache.set(cacheKey, translatedText);
   return translatedText;
@@ -2477,7 +3520,7 @@ async function searchDictionary(query) {
       body: JSON.stringify({ query: searchTerm, language: "English", no_english: false })
     });
     if (requestId !== state.dictionaryRequestId) return;
-    if (!response.ok) throw new Error(`Jotoba trả về lỗi ${response.status}`);
+    if (!response.ok) throw new Error(t("jotobaError", { code: response.status }));
     const result = await response.json();
     const words = Array.isArray(result.words) ? result.words : [];
     const entries = words.length
@@ -2494,28 +3537,26 @@ async function searchDictionary(query) {
     const translatedResults = await addVietnameseMeanings(entries);
     if (requestId !== state.dictionaryRequestId) return;
     state.dictionaryResults = translatedResults.results;
-    if (translatedResults.translationFailed) state.dictionaryTranslationWarning = "Một số nghĩa chưa dịch được; các nghĩa tiếng Anh vẫn được hiển thị.";
+    if (translatedResults.translationFailed) state.dictionaryTranslationWarning = t("someNotTranslated");
     render();
-    if (!state.dictionaryResults.length) showToast("Không tìm thấy từ phù hợp.");
+    if (!state.dictionaryResults.length) showToast(t("dictNotFound"));
   } catch (error) {
     if (requestId !== state.dictionaryRequestId) return;
-    state.dictionaryTranslationWarning = vietnameseInput
-      ? "Không thể dịch từ khóa tiếng Việt lúc này. Hãy thử lại sau."
-      : "Không thể kết nối từ điển lúc này. Hãy thử lại sau.";
+    state.dictionaryTranslationWarning = vietnameseInput ? t("translateFail") : t("dictConnectFail");
     render();
   }
 }
 
 function readLessonFlashcards(form) {
   const rows = [...form.querySelectorAll("[data-lesson-flashcard]")];
-  if (rows.length > 100) return { flashcards: [], error: "Mỗi bài học có thể có tối đa 100 thẻ ghi nhớ." };
+  if (rows.length > 100) return { flashcards: [], error: t("maxCards") };
   const flashcards = [];
   for (const [index, row] of rows.entries()) {
     const front = row.querySelector("[data-flashcard-front]").value.trim();
     const reading = row.querySelector("[data-flashcard-reading]").value.trim();
     const back = row.querySelector("[data-flashcard-back]").value.trim();
     if (!front && !reading && !back) continue;
-    if (!front || !back) return { flashcards: [], error: `Thẻ ${index + 1}: nhập cả từ/cụm từ tiếng Nhật và nghĩa tiếng Việt.` };
+    if (!front || !back) return { flashcards: [], error: t("cardNeedBoth", { index: index + 1 }) };
     flashcards.push({ front, reading, back });
   }
   return { flashcards, error: "" };
@@ -2550,7 +3591,7 @@ async function importLessonFlashcards(input) {
               ? Number(entry.order)
               : state.lessons.length + importedLessons + 1;
             const lesson = {
-              title: (typeof entry.title === "string" && entry.title.trim() ? entry.title.trim() : `Bài ${order}`).slice(0, 100),
+              title: (typeof entry.title === "string" && entry.title.trim() ? entry.title.trim() : t("lessonN", { number: order })).slice(0, 100),
               japanese: (typeof entry.japanese === "string" ? entry.japanese.trim() : (cards[0]?.front || "")).slice(0, 100),
               level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : "N4",
               description: (typeof entry.description === "string" ? entry.description.trim() : "").slice(0, 180),
@@ -2569,20 +3610,20 @@ async function importLessonFlashcards(input) {
         }
         // Plain card array: ask for the lesson title, then create the lesson directly
         const entries = Array.isArray(parsed) ? parsed : parsed?.flashcards;
-        if (!Array.isArray(entries) || !entries.length) throw new Error("JSON phải là danh sách thẻ hoặc danh sách bài học (title + flashcards).");
+        if (!Array.isArray(entries) || !entries.length) throw new Error(t("jsonInvalidList"));
         const cards = entries.map((entry, index) => {
-          if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`Thẻ ${index + 1}: dữ liệu không hợp lệ.`);
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(t("cardInvalid", { index: index + 1 }));
           const front = typeof entry.front === "string" ? entry.front.trim() : "";
           const reading = typeof entry.reading === "string" ? entry.reading.trim() : "";
           const back = typeof entry.back === "string" ? entry.back.trim() : "";
-          if (!front || !back) throw new Error(`Thẻ ${index + 1}: cần có front và back.`);
-          if (front.length > 100 || reading.length > 100 || back.length > 500) throw new Error(`Thẻ ${index + 1}: nội dung vượt giới hạn cho phép.`);
+          if (!front || !back) throw new Error(t("cardNeedFrontBack", { index: index + 1 }));
+          if (front.length > 100 || reading.length > 100 || back.length > 500) throw new Error(t("cardTooLong", { index: index + 1 }));
           return { front, reading, back };
         });
         const suggestedTitle = file.name.replace(/\.json$/i, "").replace(/^n\d-/, "").replace(/-/g, " ").trim();
-        const title = window.prompt(`Tên bài học cho "${file.name}":`, suggestedTitle || `Từ vựng bài ${state.lessons.length + 1}`);
+        const title = window.prompt(t("lessonTitlePrompt", { file: file.name }), suggestedTitle || t("lessonTitleDefault", { number: state.lessons.length + 1 }));
         if (title === null) continue; // user cancelled this file
-        if (!title.trim()) throw new Error("Chưa nhập tên bài học.");
+        if (!title.trim()) throw new Error(t("lessonTitleEmpty"));
         const lesson = {
           title: title.trim().slice(0, 100),
           japanese: cards[0].front.slice(0, 100),
@@ -2602,17 +3643,17 @@ async function importLessonFlashcards(input) {
         failed += 1;
         console.error(`Could not import "${file.name}".`, error);
         showToast(error instanceof SyntaxError
-          ? `Tệp ${file.name}: JSON không hợp lệ.`
-          : error.message && error.message !== "bad-lesson" ? `Tệp ${file.name}: ${error.message}` : `Tệp ${file.name}: không nhập được (thiếu flashcards hợp lệ).`, "error");
+          ? t("fileJsonInvalid", { file: file.name })
+          : error.message && error.message !== "bad-lesson" ? t("fileImportFail", { file: file.name, message: error.message }) : t("fileImportBadLesson", { file: file.name }), "error");
       }
     }
     if (importedLessons) {
       bumpContentVersion();
       await loadLessons();
       render();
-      showToast(`Đã nhập ${importedLessons} bài học · ${importedCards} thẻ${failed ? ` · ${failed} tệp lỗi` : ""}.`);
+      showToast(t("importSummary", { lessons: importedLessons, cards: importedCards, failed: failed ? ` \u00b7 ${failed} ${t("filesFailed")}` : "" }));
     } else if (!failed) {
-      showToast("Không có bài học nào được nhập.", "error");
+      showToast(t("importNone"), "error");
     }
   } finally {
     input.value = "";
@@ -2642,7 +3683,7 @@ async function saveLesson(form) {
     updatedAt: new Date().toISOString()
   };
   if (!lesson.title) {
-    showToast("Vui lòng kiểm tra các trường bắt buộc.", "error");
+    showToast(t("requiredFields"), "error");
     return;
   }
   try {
@@ -2655,13 +3696,13 @@ async function saveLesson(form) {
     state.editId = null;
     await loadLessons();
     render();
-    showToast(id ? "Đã cập nhật từ vựng." : "Đã tạo từ vựng.");
+    showToast(id ? t("lessonUpdated") : t("lessonCreated"));
   } catch (error) {
     const errorCode = error?.code || "unknown";
     console.error("Could not save lesson to server.", error);
     showToast(errorCode === "permission-denied"
-      ? "Server từ chối lưu (permission-denied). Kiểm tra vai trò admin và quyền quản lý trên Server."
-      : `Không thể lưu từ vựng (${errorCode}). Xem lỗi chi tiết trong bảng điều khiển trình duyệt.`,
+      ? t("grammarSaveDenied")
+      : t("lessonSaveFail", { code: errorCode }),
     "error");
   }
 }
@@ -2676,15 +3717,15 @@ async function editLesson(id) {
 
 async function deleteLesson(id) {
   const lesson = state.lessons.find((item) => item.id === id);
-  if (!lesson || !window.confirm(`Xóa bài học “${lesson.title}”?`)) return;
+  if (!lesson || !window.confirm(t("lessonDeleteConfirm", { name: lesson.title }))) return;
   try {
     await state.firestore.deleteDoc(state.firestore.doc(state.db, "lessons", id));
     bumpContentVersion();
     await loadLessons();
     render();
-    showToast("Đã xóa từ vựng.");
+    showToast(t("lessonDeleted"));
   } catch (error) {
-    showToast("Không thể xóa bài học. Hãy thử lại sau.", "error");
+    showToast(t("lessonDeleteFail"), "error");
   }
 }
 
@@ -2714,7 +3755,7 @@ function commitPracticeResult(result) {
   if (!state.practiceQueue.length) {
     void finishLearningSession(true).catch((error) => {
       console.error("Could not finish flashcard learning session.", error);
-      showToast("Không thể lưu thời gian luyện thẻ. Hãy thử lại.", "error");
+      showToast(t("studyTimeSaveFail"), "error");
     });
   }
   render();
@@ -3170,7 +4211,7 @@ document.addEventListener("click", async (event) => {
     if (revealed && state.autoSpeak !== false) speakPracticeCard();
     target.classList.toggle("is-flipped", state.practiceRevealed);
     target.setAttribute("aria-pressed", String(state.practiceRevealed));
-    target.setAttribute("aria-label", state.practiceRevealed ? "Thẻ đã lật. Bấm để xem lại từ tiếng Nhật." : "Lật thẻ để xem mặt sau");
+    target.setAttribute("aria-label", state.practiceRevealed ? t("flippedCard") : t("flipToSeeBack"));
     target.querySelector(".flashcard-front").setAttribute("aria-hidden", String(state.practiceRevealed));
     target.querySelector(".flashcard-back-face").setAttribute("aria-hidden", String(!state.practiceRevealed));
     return;
@@ -3185,7 +4226,7 @@ document.addEventListener("click", async (event) => {
     if (state.grammarRevealed && state.autoSpeak !== false) speakGrammarCard();
     target.classList.toggle("is-flipped", state.grammarRevealed);
     target.setAttribute("aria-pressed", String(state.grammarRevealed));
-    target.setAttribute("aria-label", state.grammarRevealed ? "Thẻ đã lật. Bấm để xem lại mẫu câu." : "Lật thẻ để xem nghĩa");
+    target.setAttribute("aria-label", state.grammarRevealed ? t("flippedGrammar") : t("flipToSeeMeaning"));
     target.querySelector(".flashcard-front").setAttribute("aria-hidden", String(state.grammarRevealed));
     target.querySelector(".flashcard-back-face").setAttribute("aria-hidden", String(!state.grammarRevealed));
     return;
@@ -3200,7 +4241,7 @@ document.addEventListener("click", async (event) => {
     if (state.kanjiRevealed && state.autoSpeak !== false) speakKanjiCard();
     target.classList.toggle("is-flipped", state.kanjiRevealed);
     target.setAttribute("aria-pressed", String(state.kanjiRevealed));
-    target.setAttribute("aria-label", state.kanjiRevealed ? "Thẻ đã lật. Bấm để xem lại kanji." : "Lật thẻ để xem nghĩa");
+    target.setAttribute("aria-label", state.kanjiRevealed ? t("flippedKanji") : t("flipToSeeMeaning"));
     target.querySelector(".flashcard-front").setAttribute("aria-hidden", String(state.kanjiRevealed));
     target.querySelector(".flashcard-back-face").setAttribute("aria-hidden", String(!state.kanjiRevealed));
     return;
@@ -3230,6 +4271,14 @@ document.addEventListener("click", async (event) => {
       state.meaningFirst = target.dataset.value === "on";
       localStorage.setItem("haru-meaning-first", state.meaningFirst ? "1" : "");
       if (state.route === "settings") render();
+      await savePreferencesToAccount();
+      break;
+    }
+    case "set-language": {
+      // Language switch: re-render everything (chrome + page) and persist the choice
+      state.lang = target.dataset.lang === "en" ? "en" : "vi";
+      localStorage.setItem("haru-lang", state.lang);
+      render();
       await savePreferencesToAccount();
       break;
     }
@@ -3263,7 +4312,7 @@ document.addEventListener("click", async (event) => {
     case "practice-reset": {
       const cards = practiceFlashcards();
       syncPracticeDeck(cards);
-      if (state.practiceKnown.length && !window.confirm(`Bỏ dấu "đã thuộc" của ${state.practiceKnown.length} thẻ trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.`)) break;
+      if (state.practiceKnown.length && !window.confirm(t("resetKnownConfirm", { count: state.practiceKnown.length }))) break;
       resetKnownProgressForDeck("flashcards", cards, state.practiceKnown, (card) => card.id);
       state.practiceQueue = cards.map((card) => card.id);
       state.practiceOriginalQueue = state.practiceQueue.slice();
@@ -3319,7 +4368,7 @@ document.addEventListener("click", async (event) => {
     case "grammar-reset": {
       const points = grammarPoints();
       syncGrammarDeck(points);
-      if (state.grammarKnown.length && !window.confirm(`Bỏ dấu "đã thuộc" của ${state.grammarKnown.length} mẫu câu trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.`)) break;
+      if (state.grammarKnown.length && !window.confirm(t("resetKnownGrammarConfirm", { count: state.grammarKnown.length }))) break;
       resetKnownProgressForDeck("grammar", points, state.grammarKnown, knownItemKey);
       state.grammarQueue = points.map((point) => point.id);
       state.grammarOriginalQueue = state.grammarQueue.slice();
@@ -3407,7 +4456,7 @@ document.addEventListener("click", async (event) => {
       const kanjiEntries = kanjiPoints();
       syncKanjiDeck(kanjiEntries);
       const kanjiCards = kanjiStudyCards(kanjiEntries);
-      if (state.kanjiKnown.length && !window.confirm(`Bỏ dấu "đã thuộc" của ${state.kanjiKnown.length} thẻ trong bài này? Các thẻ sẽ xuất hiện lại từ đầu.`)) break;
+      if (state.kanjiKnown.length && !window.confirm(t("resetKnownConfirm", { count: state.kanjiKnown.length }))) break;
       resetKnownProgressForDeck("kanji", kanjiCards, state.kanjiKnown, kanjiCardKey);
       state.kanjiQueue = kanjiCards.map((card) => card.id);
       state.kanjiOriginalQueue = state.kanjiQueue.slice();
@@ -3450,7 +4499,7 @@ document.addEventListener("click", async (event) => {
       const emailInput = document.querySelector("#student-auth-form input[name=\"email\"]");
       const email = String(emailInput?.value || "").trim();
       if (!email) {
-        showToast("Nhập email của bạn vào ô Email trước, sau đó bấm Quên mật khẩu.", "error");
+        showToast(t("resetEmailInput"), "error");
         emailInput?.focus();
         break;
       }
@@ -3458,7 +4507,7 @@ document.addEventListener("click", async (event) => {
         await state.authSdk.sendPasswordResetEmail(state.auth, email);
         state.passwordResetSent = true;
         render();
-        showToast(`Đã gửi email đặt lại mật khẩu tới ${email}.`);
+        showToast(t("resetEmailSentTo", { email }));
       } catch (error) {
         showToast(authErrorMessage(error), "error");
       }
@@ -3661,7 +4710,7 @@ document.addEventListener("submit", async (event) => {
       if (state.authMode === "signup") {
         const displayName = String(form.get("displayName") || "").trim();
         if (!displayName) {
-          showToast("Vui lòng nhập họ tên.", "error");
+          showToast(t("enterName"), "error");
           return;
         }
         state.studentSignupInProgress = true;
@@ -3688,10 +4737,10 @@ document.addEventListener("submit", async (event) => {
         await savePreferencesToAccount();
         await loadLessons();
         render();
-        showToast("Tài khoản đã tạo và đang chờ duyệt.");
+        showToast(t("signupDone"));
       } else {
         await state.authSdk.signInWithEmailAndPassword(state.auth, email, password);
-        showToast("Đăng nhập thành công.");
+        showToast(t("loginSuccess"));
       }
     } catch (error) {
       state.studentSignupInProgress = false;
@@ -3736,7 +4785,7 @@ window.addEventListener("hashchange", () => {
   if (previousRoute !== state.route && state.learningSession) {
     void finishLearningSession(false).catch((error) => {
       console.error("Could not finish learning session.", error);
-      showToast("Không thể lưu thời gian học. Hãy thử lại.", "error");
+      showToast(t("studyTimeSaveFail"), "error");
     });
   }
   render();
@@ -3791,9 +4840,11 @@ window.addEventListener("pagehide", () => {
 document.documentElement.dataset.theme = themeOrder.includes(localStorage.getItem("haru-theme"))
   ? localStorage.getItem("haru-theme")
   : "dark";
+if (localStorage.getItem("haru-lang") === "en" || localStorage.getItem("haru-lang") === "vi") state.lang = localStorage.getItem("haru-lang");
 if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadingSide = "back";
 if (localStorage.getItem("haru-auto-speak") === "") state.autoSpeak = false;
 if (localStorage.getItem("haru-meaning-first") === "1") state.meaningFirst = true;
-document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+const todayLocale = state.lang === "en" ? "en-US" : "vi-VN";
+document.querySelector("#today-label").textContent = new Intl.DateTimeFormat(todayLocale, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 render();
 initializeFirebase();
