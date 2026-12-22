@@ -1010,9 +1010,9 @@ const state = {
   kanjiReadingSide: "front",
   autoSpeak: true,
   meaningFirst: false,
-  lastPracticeResult: null,
-  lastGrammarResult: null,
-  lastKanjiResult: null,
+  practiceHistory: [],
+  grammarHistory: [],
+  kanjiHistory: [],
   user: null,
   isAdmin: false,
   lessons: [],
@@ -1475,7 +1475,7 @@ function syncPracticeDeck(cards) {
   state.practiceKnown = cards.filter((card) => known.has(card.id)).map((card) => card.id);
   state.practiceShuffled = false;
   state.practiceRevealed = false;
-  state.lastPracticeResult = null;
+  state.practiceHistory = [];
 }
 
 function syncGrammarDeck(points) {
@@ -1488,7 +1488,7 @@ function syncGrammarDeck(points) {
   state.grammarKnown = points.filter((point) => known.has(knownItemKey(point))).map((point) => point.id);
   state.grammarShuffled = false;
   state.grammarRevealed = false;
-  state.lastGrammarResult = null;
+  state.grammarHistory = [];
 }
 
 function syncKanjiDeck(points) {
@@ -1502,7 +1502,7 @@ function syncKanjiDeck(points) {
   state.kanjiKnown = cards.filter((card) => known.has(kanjiCardKey(card))).map((card) => card.id);
   state.kanjiShuffled = false;
   state.kanjiRevealed = false;
-  state.lastKanjiResult = null;
+  state.kanjiHistory = [];
 }
 
 const lessonPickerSummary = (lessons, selectedKeys) => {
@@ -1593,7 +1593,7 @@ function renderPractice() {
     return `${lessonSelector}<div class="empty-state"><span>練</span><strong>${guest ? t("emptyLoginToStudy") : accessPending ? t("noAccessTitle") : t("emptyNoCards")}</strong><p>${guest ? `<a href="#/profile">${t("loginOrCreate")}</a>${t("loginOrCreateSuffix")}` : accessPending ? t("needLevelActivate") : t("adminAddCards")}</p></div>`;
   }
   if (!state.practiceQueue.length) {
-    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteCards", { known: state.practiceKnown.length, total: cards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="practice-reset">${t("resetRound")}</button>${state.lastPracticeResult ? `<button class="button button-quiet" data-action="practice-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
+    return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteCards", { known: state.practiceKnown.length, total: cards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="practice-reset">${t("resetRound")}</button>${state.practiceHistory.length ? `<button class="button button-quiet" data-action="practice-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
   }
   const cardById = new Map(cards.map((card) => [card.id, card]));
   const card = cardById.get(state.practiceQueue[0]);
@@ -1613,7 +1613,7 @@ function renderPractice() {
     ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.back)}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">春</span></span>`
     : `<span class="flashcard-face flashcard-front" aria-hidden="${state.practiceRevealed}"><span class="flashcard-label">${t("jpWordFace")}</span><strong>${front}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">春</span></span>`;
   const backFace = meaningFirst
-    ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("jpWordFace")}</span><strong>${front}</strong>${readingOnBack ? "" : (card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : "")}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
+    ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("jpWordFace")}</span><strong>${front}</strong>${card.reading && readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
     : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`;
   const speakButton = `<button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="speak-card" aria-label="${state.autoSpeak === false ? t("speakerOn") : t("speakerOff")}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? t("speakerMutedTitle") : t("speakerTitle")}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>`;
   return `<section class="practice-wrap">${lessonSelector}<div class="practice-topline">
@@ -1636,7 +1636,7 @@ function renderPractice() {
         <button class="practice-review-button practice-skip" data-action="practice-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="practice-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
       </div><div class="practice-deck-actions">
-        <button class="button button-quiet" data-action="practice-undo" ${state.lastPracticeResult ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet" data-action="practice-undo" ${state.practiceHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
         <button class="button button-quiet ${state.practiceShuffled ? "is-selected" : ""}" data-action="practice-shuffle" aria-pressed="${state.practiceShuffled}" ${remaining < 2 ? "disabled" : ""}><span aria-hidden="true">${state.practiceShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="practice-reset">${t("reset")}</button>
       </div></div>
@@ -1756,7 +1756,7 @@ function renderGrammar() {
   if (state.grammarStudyMode) {
     syncGrammarDeck(points);
     if (!state.grammarQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteGrammar", { known: state.grammarKnown.length, total: points.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="grammar-reset">${t("resetRound")}</button>${state.lastGrammarResult ? `<button class="button button-quiet" data-action="grammar-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteGrammar", { known: state.grammarKnown.length, total: points.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="grammar-reset">${t("resetRound")}</button>${state.grammarHistory.length ? `<button class="button button-quiet" data-action="grammar-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
     }
     const pointById = new Map(points.map((point) => [point.id, point]));
     const point = pointById.get(state.grammarQueue[0]);
@@ -1793,7 +1793,7 @@ function renderGrammar() {
         <button class="practice-review-button practice-skip" data-action="grammar-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="grammar-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
       </div><div class="practice-deck-actions">
-        <button class="button button-quiet" data-action="grammar-undo" ${state.lastGrammarResult ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet" data-action="grammar-undo" ${state.grammarHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
         <button class="button button-quiet ${state.grammarShuffled ? "is-selected" : ""}" data-action="grammar-shuffle" aria-pressed="${state.grammarShuffled}" ${state.grammarQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.grammarShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="grammar-reset">${t("reset")}</button>
         <button class="button button-quiet" data-action="grammar-exit-study">${t("exitStudy")}</button>
@@ -1910,7 +1910,7 @@ function renderKanji() {
     syncKanjiDeck(points);
     const allCards = kanjiStudyCards(points);
     if (!state.kanjiQueue.length) {
-      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteKanji", { known: state.kanjiKnown.length, total: allCards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="kanji-reset">${t("resetRound")}</button>${state.lastKanjiResult ? `<button class="button button-quiet" data-action="kanji-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteKanji", { known: state.kanjiKnown.length, total: allCards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="kanji-reset">${t("resetRound")}</button>${state.kanjiHistory.length ? `<button class="button button-quiet" data-action="kanji-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
     }
     const cardById = new Map(allCards.map((card) => [card.id, card]));
     const card = cardById.get(state.kanjiQueue[0]);
@@ -1927,8 +1927,8 @@ function renderKanji() {
       ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
       : `<span class="flashcard-face flashcard-front" aria-hidden="${state.kanjiRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
     const kanjiBackFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong><small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
-      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${!readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
+      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
     return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${allCards.length - known}</i>${t("notKnownBadge")}</span>
@@ -1950,7 +1950,7 @@ function renderKanji() {
         <button class="practice-review-button practice-skip" data-action="kanji-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="kanji-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
       </div><div class="practice-deck-actions">
-        <button class="button button-quiet" data-action="kanji-undo" ${state.lastKanjiResult ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet" data-action="kanji-undo" ${state.kanjiHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
         <button class="button button-quiet ${state.kanjiShuffled ? "is-selected" : ""}" data-action="kanji-shuffle" aria-pressed="${state.kanjiShuffled}" ${state.kanjiQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.kanjiShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="kanji-reset">${t("reset")}</button>
         <button class="button button-quiet" data-action="kanji-exit-study">${t("exitStudy")}</button>
@@ -2699,6 +2699,9 @@ async function initializeFirebase() {
       state.kanjiStudyMode = false;
       state.kanjiOpenId = null;
       state.knownProgress = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
+      state.practiceHistory = [];
+      state.grammarHistory = [];
+      state.kanjiHistory = [];
       state.students = [];
       state.selectedStudentId = null;
       state.studentError = "";
@@ -3742,7 +3745,7 @@ function commitPracticeResult(result) {
   if (state.route !== "practice" || !state.practiceQueue.length) return;
   const cardId = state.practiceQueue.shift();
   const known = result === "known";
-  state.lastPracticeResult = { cardId, cardKey: cardId, result: known ? "known" : "not-known" };
+  state.practiceHistory.push({ cardId, cardKey: cardId, result: known ? "known" : "not-known" });
   updateLearningSessionResult(known);
   if (known) {
     if (!state.practiceKnown.includes(cardId)) state.practiceKnown.push(cardId);
@@ -3768,10 +3771,11 @@ function recordPracticeResult(result) {
   commitPracticeResult(result);
 }
 
-// Undo the last answer: "known" -> card returns to the front of the queue and is removed
-// from the known list; "not-known" -> pull the card from the queue tail back to the front
+// Undo answers one step at a time (a full history stack): "known" -> card returns to
+// the front of the queue and is removed from the known list; "not-known" -> pull the
+// card from the queue tail back to the front. Repeated presses keep walking back.
 function undoPracticeResult() {
-  const last = state.lastPracticeResult;
+  const last = state.practiceHistory.pop();
   if (!last) return;
   const index = state.practiceQueue.indexOf(last.cardId);
   if (index !== -1) state.practiceQueue.splice(index, 1);
@@ -3785,7 +3789,6 @@ function undoPracticeResult() {
     session.completedCards = Math.max(0, session.completedCards - 1);
     if (last.result === "known") session.knownCards = Math.max(0, session.knownCards - 1);
   }
-  state.lastPracticeResult = null;
   state.practiceRevealed = false;
   render();
 }
@@ -3817,7 +3820,7 @@ function commitGrammarResult(result) {
     return;
   }
   const cardKey = knownItemKey(point);
-  state.lastGrammarResult = { cardId, cardKey, result: known ? "known" : "not-known" };
+  state.grammarHistory.push({ cardId, cardKey, result: known ? "known" : "not-known" });
   if (known) {
     if (!state.grammarKnown.includes(cardId)) state.grammarKnown.push(cardId);
     markKnownProgress("grammar", cardKey, true);
@@ -3832,7 +3835,7 @@ function commitGrammarResult(result) {
 }
 
 function undoGrammarResult() {
-  const last = state.lastGrammarResult;
+  const last = state.grammarHistory.pop();
   if (!last) return;
   const index = state.grammarQueue.indexOf(last.cardId);
   if (index !== -1) state.grammarQueue.splice(index, 1);
@@ -3841,7 +3844,6 @@ function undoGrammarResult() {
     state.grammarKnown = state.grammarKnown.filter((id) => id !== last.cardId);
     markKnownProgress("grammar", last.cardKey, false);
   }
-  state.lastGrammarResult = null;
   state.grammarRevealed = false;
   render();
 }
@@ -3888,7 +3890,7 @@ function commitKanjiResult(result) {
     return;
   }
   const cardKey = kanjiCardKey(card);
-  state.lastKanjiResult = { cardId, cardKey, result: known ? "known" : "not-known" };
+  state.kanjiHistory.push({ cardId, cardKey, result: known ? "known" : "not-known" });
   if (known) {
     if (!state.kanjiKnown.includes(cardId)) state.kanjiKnown.push(cardId);
     markKnownProgress("kanji", cardKey, true);
@@ -3903,7 +3905,7 @@ function commitKanjiResult(result) {
 }
 
 function undoKanjiResult() {
-  const last = state.lastKanjiResult;
+  const last = state.kanjiHistory.pop();
   if (!last) return;
   const index = state.kanjiQueue.indexOf(last.cardId);
   if (index !== -1) state.kanjiQueue.splice(index, 1);
@@ -3912,7 +3914,6 @@ function undoKanjiResult() {
     state.kanjiKnown = state.kanjiKnown.filter((id) => id !== last.cardId);
     markKnownProgress("kanji", last.cardKey, false);
   }
-  state.lastKanjiResult = null;
   state.kanjiRevealed = false;
   render();
 }
@@ -4293,7 +4294,7 @@ document.addEventListener("click", async (event) => {
       break;
     case "practice-shuffle": {
       if (state.practiceQueue.length < 2) break;
-      state.lastPracticeResult = null;
+      state.practiceHistory = [];
       if (state.practiceShuffled) {
         const remaining = new Set(state.practiceQueue);
         state.practiceQueue = state.practiceOriginalQueue.filter((cardId) => remaining.has(cardId));
@@ -4319,7 +4320,7 @@ document.addEventListener("click", async (event) => {
       state.practiceKnown = [];
       state.practiceShuffled = false;
       state.practiceRevealed = false;
-      state.lastPracticeResult = null;
+      state.practiceHistory = [];
       render();
       break;
     }
@@ -4349,7 +4350,7 @@ document.addEventListener("click", async (event) => {
       break;
     case "grammar-shuffle": {
       if (state.grammarQueue.length < 2) break;
-      state.lastGrammarResult = null;
+      state.grammarHistory = [];
       if (state.grammarShuffled) {
         const remaining = new Set(state.grammarQueue);
         state.grammarQueue = state.grammarOriginalQueue.filter((cardId) => remaining.has(cardId));
@@ -4375,7 +4376,7 @@ document.addEventListener("click", async (event) => {
       state.grammarKnown = [];
       state.grammarShuffled = false;
       state.grammarRevealed = false;
-      state.lastGrammarResult = null;
+      state.grammarHistory = [];
       render();
       break;
     }
@@ -4436,7 +4437,7 @@ document.addEventListener("click", async (event) => {
       break;
     case "kanji-shuffle": {
       if (state.kanjiQueue.length < 2) break;
-      state.lastKanjiResult = null;
+      state.kanjiHistory = [];
       if (state.kanjiShuffled) {
         const remaining = new Set(state.kanjiQueue);
         state.kanjiQueue = state.kanjiOriginalQueue.filter((cardId) => remaining.has(cardId));
@@ -4463,7 +4464,7 @@ document.addEventListener("click", async (event) => {
       state.kanjiKnown = [];
       state.kanjiShuffled = false;
       state.kanjiRevealed = false;
-      state.lastKanjiResult = null;
+      state.kanjiHistory = [];
       render();
       break;
     }
