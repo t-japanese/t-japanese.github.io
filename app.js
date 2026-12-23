@@ -179,6 +179,8 @@ const STRINGS = {
     meaning: "Nghĩa",
     usage: "Cách dùng",
     examples: "Ví dụ",
+    tables: "Bảng chia",
+    mistakes: "Lỗi thường gặp",
     notes: "⚠ Lưu ý",
     noGrammar: "Chưa có ngữ pháp",
     adminAddGrammar: "Quản trị viên cần thêm ngữ pháp trong phần quản trị.",
@@ -672,6 +674,8 @@ const STRINGS = {
     meaning: "Meaning",
     usage: "Usage",
     examples: "Examples",
+    tables: "Conjugation tables",
+    mistakes: "Common mistakes",
     notes: "⚠ Notes",
     noGrammar: "No grammar yet",
     adminAddGrammar: "The administrator needs to add grammar in the admin area.",
@@ -1290,6 +1294,12 @@ const kanjiPoints = () => {
   return accessibleKanji().filter((item) => kanjiItemLevel(item) === level && (!selected.size || selected.has(Number(item.lessonNumber) || 0)));
 };
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+// Grammar data carries <ruby>kanji<rt>kana</rt></ruby> markup. Render it safely:
+// escape everything first, then restore only whitelisted ruby/rt tag pairs.
+const renderRuby = (value = "") => escapeHtml(value)
+  .replace(/&lt;ruby&gt;((?:(?!&lt;ruby&gt;).)*?)&lt;rt&gt;((?:(?!&lt;\/rt&gt;).)*?)&lt;\/rt&gt;&lt;\/ruby&gt;/g, '<ruby>$1<rt>$2</rt></ruby>');
+// Plain-text version for TTS: ruby base only (drop the reading annotations and tags)
+const stripRuby = (value = "") => String(value).replace(/<ruby>(.*?)<rt>.*?<\/rt><\/ruby>/g, "$1");
 
 const routeFromHash = () => (location.hash.replace(/^#\/?/, "").split("/")[0] || "practice");
 const setRoute = (route) => { location.hash = `/${route}`; };
@@ -1737,11 +1747,15 @@ function renderGrammarDetail(point) {
   const meaning = String(point.meaning || "").trim();
   const notes = (Array.isArray(point.notes) ? point.notes : []).filter((note) => String(note || "").trim());
   const examples = (Array.isArray(point.examples) ? point.examples : []).filter((example) => example && (String(example.ja || "").trim() || String(example.vi || "").trim()));
+  const tables = (Array.isArray(point.tables) ? point.tables : []).filter((table) => table && Array.isArray(table.rows) && table.rows.length);
+  const mistakes = (Array.isArray(point.mistakes) ? point.mistakes : []).filter((item) => item && (String(item.ng || "").trim() || String(item.ok || "").trim()));
   return `<div class="grammar-detail">
-    ${meaning ? `<div class="grammar-zone grammar-meaning"><span class="grammar-zone-label">${t("meaning")}</span><p lang="vi">${escapeHtml(meaning)}</p></div>` : ""}
-    ${usage ? `<div class="grammar-zone grammar-usage"><span class="grammar-zone-label">${t("usage")}</span><p lang="vi">${escapeHtml(usage)}</p></div>` : ""}
-    ${examples.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">${t("examples")}</span>${examples.map((example) => `<div class="grammar-example">${String(example.ja || "").trim() ? `<p lang="ja">${escapeHtml(example.ja)}</p>` : ""}${String(example.vi || "").trim() ? `<small lang="vi">${escapeHtml(example.vi)}</small>` : ""}</div>`).join("")}</div>` : ""}
-    ${notes.length ? `<div class="grammar-zone grammar-notes"><span class="grammar-zone-label">${t("notes")}</span>${notes.map((note) => `<p lang="vi">${escapeHtml(note)}</p>`).join("")}</div>` : ""}
+    ${meaning ? `<div class="grammar-zone grammar-meaning"><span class="grammar-zone-label">${t("meaning")}</span><p lang="vi">${renderRuby(meaning)}</p></div>` : ""}
+    ${usage ? `<div class="grammar-zone grammar-usage"><span class="grammar-zone-label">${t("usage")}</span><p lang="vi">${renderRuby(usage)}</p></div>` : ""}
+    ${tables.length ? `<div class="grammar-zone grammar-tables"><span class="grammar-zone-label">${t("tables")}</span>${tables.map((table) => `<table class="grammar-table"><thead><tr>${(table.headers || []).map((header) => `<th>${renderRuby(header)}</th>`).join("")}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${renderRuby(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("")}</div>` : ""}
+    ${examples.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">${t("examples")}</span>${examples.map((example) => `<div class="grammar-example">${String(example.ja || "").trim() ? `<p lang="ja">${renderRuby(example.ja)}</p>` : ""}${String(example.vi || "").trim() ? `<small lang="vi">${renderRuby(example.vi)}</small>` : ""}</div>`).join("")}</div>` : ""}
+    ${mistakes.length ? `<div class="grammar-zone grammar-mistakes"><span class="grammar-zone-label">${t("mistakes")}</span>${mistakes.map((item) => `<div class="grammar-mistake"><span class="grammar-mistake-ng" lang="ja">✗ ${renderRuby(item.ng)}</span><span class="grammar-mistake-ok" lang="ja">✓ ${renderRuby(item.ok)}</span>${String(item.why || "").trim() ? `<small lang="vi">${renderRuby(item.why)}</small>` : ""}</div>`).join("")}</div>` : ""}
+    ${notes.length ? `<div class="grammar-zone grammar-notes"><span class="grammar-zone-label">${t("notes")}</span>${notes.map((note) => `<p lang="vi">${renderRuby(note)}</p>`).join("")}</div>` : ""}
   </div>`;
 }
 
@@ -1767,10 +1781,10 @@ function renderGrammar() {
     const meaning = String(point.meaning || "").trim() || String(point.title || "").trim();
     const meaningFirst = state.meaningFirst === true;
     const grammarFrontFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">${t("meaningLabel")}</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${t("tapSeePattern")}</small><span class="card-watermark" aria-hidden="true">文</span></span>`
-      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>${t("tapSeeMeaning")}</small><span class="card-watermark" aria-hidden="true">文</span></span>`;
+      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">${t("meaningLabel")}</span><strong lang="vi">${renderRuby(meaning)}</strong><small>${t("tapSeePattern")}</small><span class="card-watermark" aria-hidden="true">文</span></span>`
+      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${renderRuby(pattern)}</strong><small>${t("tapSeeMeaning")}</small><span class="card-watermark" aria-hidden="true">文</span></span>`;
     const grammarBackFace = meaningFirst
-      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${escapeHtml(pattern)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${renderRuby(pattern)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
       : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("meaningLabel")}</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`;
     return `${lessonSelector}
       <section class="practice-wrap"><div class="practice-topline">
@@ -1807,7 +1821,7 @@ function renderGrammar() {
     return `<article class="grammar-card ${isOpen ? "open" : ""}">
       <button type="button" class="grammar-card-head" data-action="grammar-toggle" data-id="${escapeHtml(point.id)}" aria-expanded="${isOpen}">
         <span class="grammar-number">${point.order}</span>
-        <span class="grammar-head-main"><strong lang="vi">${escapeHtml(point.title || "")}</strong>${pattern ? `<span class="grammar-pattern" lang="ja">${escapeHtml(pattern)}</span>` : ""}</span>
+        <span class="grammar-head-main"><strong lang="vi">${escapeHtml(point.title || "")}</strong>${pattern ? `<span class="grammar-pattern" lang="ja">${renderRuby(pattern)}</span>` : ""}</span>
         <span class="grammar-chevron" aria-hidden="true">⌄</span>
       </button>
       ${isOpen ? renderGrammarDetail(point) : ""}
@@ -2201,6 +2215,14 @@ async function saveGrammar(form) {
     published: formData.get("published") === "on",
     updatedAt: new Date().toISOString()
   };
+  // The form cannot edit tables/mistakes/subtitle - carry them over from the existing
+  // point so saving an edit never drops that imported data
+  const existingPoint = id ? state.grammarLessons.find((item) => item.id === id) : null;
+  if (existingPoint) {
+    if (Array.isArray(existingPoint.tables)) point.tables = existingPoint.tables;
+    if (Array.isArray(existingPoint.mistakes)) point.mistakes = existingPoint.mistakes;
+    if (typeof existingPoint.subtitle === "string") point.subtitle = existingPoint.subtitle;
+  }
   if (!Number.isFinite(lessonNumber) || lessonNumber < 1 || !Number.isFinite(order) || order < 1 || !point.title) {
     showToast(t("requiredFields"), "error");
     return;
@@ -2280,6 +2302,17 @@ async function importGrammarFiles(input) {
           const notes = (Array.isArray(entry.notes) ? entry.notes : []).slice(0, 30)
             .map((note) => (typeof note === "string" ? note.trim().slice(0, 500) : ""))
             .filter(Boolean);
+          // Tables (headers + rows) and mistakes (ng/ok/why) pass through as-is - the
+          // detail view renders them and they may contain ruby markup
+          const tables = (Array.isArray(entry.tables) ? entry.tables : []).slice(0, 5).map((table) => ({
+            headers: (Array.isArray(table?.headers) ? table.headers : []).slice(0, 6).map((header) => String(header || "").slice(0, 100)),
+            rows: (Array.isArray(table?.rows) ? table.rows : []).slice(0, 20).map((row) => (Array.isArray(row) ? row : []).slice(0, 6).map((cell) => String(cell || "").slice(0, 300)))
+          })).filter((table) => table.rows.length);
+          const mistakes = (Array.isArray(entry.mistakes) ? entry.mistakes : []).slice(0, 10).map((item) => ({
+            ng: typeof item?.ng === "string" ? item.ng.trim().slice(0, 200) : "",
+            ok: typeof item?.ok === "string" ? item.ok.trim().slice(0, 200) : "",
+            why: typeof item?.why === "string" ? item.why.trim().slice(0, 500) : ""
+          })).filter((item) => item.ng || item.ok);
           batch.set(doc(state.db, "grammar", grammarDocId(lessonNumber, order)), {
             lessonNumber,
             order,
@@ -2290,6 +2323,8 @@ async function importGrammarFiles(input) {
             usage: typeof entry.usage === "string" ? entry.usage.trim().slice(0, 2000) : "",
             examples,
             notes,
+            tables,
+            mistakes,
             published: entry.published !== false,
             updatedAt: serverTimestamp()
           }, { merge: true });
@@ -3868,7 +3903,7 @@ function speakGrammarCard(force = false) {
   const points = grammarPoints();
   const point = points.find((item) => item.id === state.grammarQueue[0]);
   if (!point) return;
-  speakJapaneseText(String(point.pattern || point.title || ""), force);
+  speakJapaneseText(stripRuby(String(point.pattern || point.title || "")), force);
   const button = document.querySelector(".flashcard-speak");
   if (button) {
     button.classList.toggle("is-muted", state.autoSpeak === false);
