@@ -13,7 +13,7 @@ const STRINGS = {
     statusPending: "Chờ duyệt",
     statusSuspended: "Tạm dừng",
     themeNames: { dark: "Tối", light: "Sáng", blue: "Xanh dương", pink: "Hồng", red: "Đỏ" },
-    labels: { practice: "Từ vựng", kanji: "Kanji", grammar: "Ngữ pháp", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" },
+    labels: { practice: "Từ vựng", kanji: "Kanji", grammar: "Ngữ pháp", looklearn: "Look & Learn", dictionary: "Từ điển", profile: "Hồ sơ", settings: "Cài đặt", admin: "Quản trị" },
     navCaption: "KHÔNG GIAN HỌC",
     connecting: "Đang kết nối...",
     connected: "Đã kết nối",
@@ -173,6 +173,7 @@ const STRINGS = {
     roundCompleteCards: "Bạn đã thuộc {known} / {total} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
     roundCompleteGrammar: "Bạn đã thuộc {known} / {total} mẫu câu. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
     roundCompleteKanji: "Bạn đã thuộc {known} / {total} từ vựng. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
+    roundCompleteLookLearn: "Bạn đã thuộc {known} / {total} thẻ. Các thẻ đã thuộc sẽ không xuất hiện lại cho đến khi bạn nhấn Đặt lại.",
     startStudy: "🎴 Luyện thẻ",
     grammarCount: "mẫu câu",
     grammarHeading: "Ngữ pháp",
@@ -189,11 +190,19 @@ const STRINGS = {
     kanjiHeading: "Kanji",
     noKanji: "Chưa có kanji",
     adminAddKanji: "Quản trị viên cần thêm kanji trong phần quản trị.",
+    noLookLearn: "Chưa có Look & Learn",
+    looklearnEyebrow: "Thẻ trực quan",
+    looklearnAdminSub: "Quản lý bộ thẻ Look & Learn - cùng cấu trúc với Kanji.",
+    looklearnList: "Danh sách Look & Learn",
+    noLookLearnAdmin: "Chưa có nội dung",
+    noLookLearnAdminHint: "Dùng \u201cNhập JSON\u201d để nhập các tệp bài học cùng lúc, hoặc \u201cMới\u201d để thêm thủ công.",
+    adminAddLookLearn: "Quản trị viên cần thêm nội dung Look & Learn trong phần quản trị.",
     loginKanji: "Đăng nhập để học kanji",
     readings: "Cách đọc",
     vocab: "Từ vựng",
     kanjiCount: "kanji",
     pickKanjiAria: "Chọn bài kanji",
+    pickLookLearnAria: "Chọn bài Look & Learn",
     dictionaryHeading: "Từ điển",
     dictionarySub: "Từ vựng tiếng Nhật và tra từ điển.",
     searchPlaceholder: "Tiếng Nhật, romaji, tiếng Việt",
@@ -508,7 +517,7 @@ const STRINGS = {
     statusPending: "Pending",
     statusSuspended: "Paused",
     themeNames: { dark: "Dark", light: "Light", blue: "Blue", pink: "Pink", red: "Red" },
-    labels: { practice: "Vocabulary", kanji: "Kanji", grammar: "Grammar", dictionary: "Dictionary", profile: "Profile", settings: "Settings", admin: "Admin" },
+    labels: { practice: "Vocabulary", kanji: "Kanji", grammar: "Grammar", looklearn: "Look & Learn", dictionary: "Dictionary", profile: "Profile", settings: "Settings", admin: "Admin" },
     navCaption: "STUDY SPACE",
     connecting: "Connecting...",
     connected: "Connected",
@@ -668,6 +677,7 @@ const STRINGS = {
     roundCompleteCards: "You know {known} / {total} cards. Known cards stay hidden until you press Reset.",
     roundCompleteGrammar: "You know {known} / {total} patterns. Known cards stay hidden until you press Reset.",
     roundCompleteKanji: "You know {known} / {total} words. Known cards stay hidden until you press Reset.",
+    roundCompleteLookLearn: "You know {known} / {total} cards. Known cards stay hidden until you press Reset.",
     startStudy: "🎴 Flashcards",
     grammarCount: "patterns",
     grammarHeading: "Grammar",
@@ -684,11 +694,19 @@ const STRINGS = {
     kanjiHeading: "Kanji",
     noKanji: "No kanji yet",
     adminAddKanji: "The administrator needs to add kanji in the admin area.",
+    noLookLearn: "No Look & Learn yet",
+    looklearnEyebrow: "Visual cards",
+    looklearnAdminSub: "Manage the Look & Learn deck - same structure as Kanji.",
+    looklearnList: "Look & Learn list",
+    noLookLearnAdmin: "Nothing here yet",
+    noLookLearnAdminHint: "Use \"Import JSON\" to import lesson files at once, or \"New\" to add manually.",
+    adminAddLookLearn: "The administrator needs to add Look & Learn content in the admin area.",
     loginKanji: "Sign in to study kanji",
     readings: "Readings",
     vocab: "Vocabulary",
     kanjiCount: "kanji",
     pickKanjiAria: "Pick kanji lessons",
+    pickLookLearnAria: "Pick Look & Learn lessons",
     dictionaryHeading: "Dictionary",
     dictionarySub: "Japanese vocabulary and word lookup.",
     searchPlaceholder: "Japanese, romaji, Vietnamese",
@@ -1066,6 +1084,19 @@ const state = {
   kanjiEditId: null,
   kanjiQueue: [],
   kanjiKnown: [],
+  looklearnLessons: [],
+  looklearnLevel: "N5",
+  looklearnSelectedNumbers: [],
+  looklearnMultiSelect: false,
+  looklearnStudyMode: false,
+  looklearnOpenId: null,
+  looklearnEditId: null,
+  looklearnQueue: [],
+  looklearnKnown: [],
+  looklearnOriginalQueue: [],
+  looklearnShuffled: false,
+  looklearnRevealed: false,
+  looklearnHistory: [],
   knownProgress: { flashcards: new Set(), grammar: new Set(), kanji: new Set() },
   contentVersion: 0,
   contentCacheValid: false,
@@ -1181,7 +1212,8 @@ const practiceLessonOptions = () => accessibleLessons()
 const pickerFields = {
   practice: { level: "practiceLevel", selected: "practiceSelectedLessons", multi: "practiceMultiSelect", signature: "practiceDeckSignature" },
   grammar: { level: "grammarLevel", selected: "grammarSelectedNumbers", multi: "grammarMultiSelect", signature: "grammarDeckSignature" },
-  kanji: { level: "kanjiLevel", selected: "kanjiSelectedNumbers", multi: "kanjiMultiSelect", signature: "kanjiDeckSignature" }
+  kanji: { level: "kanjiLevel", selected: "kanjiSelectedNumbers", multi: "kanjiMultiSelect", signature: "kanjiDeckSignature" },
+  looklearn: { level: "looklearnLevel", selected: "looklearnSelectedNumbers", multi: "looklearnMultiSelect", signature: "looklearnDeckSignature" }
 };
 const practiceLevels = () => {
   const levels = [...new Set(practiceLessonOptions().map((lesson) => lesson.level || "N5"))];
@@ -1292,6 +1324,30 @@ const kanjiPoints = () => {
   const selected = new Set(selectedKanjiNumbers());
   const level = selectedKanjiLevel();
   return accessibleKanji().filter((item) => kanjiItemLevel(item) === level && (!selected.size || selected.has(Number(item.lessonNumber) || 0)));
+};
+// Look & Learn: identical structure to Kanji (lessons -> study cards per vocabulary word)
+const looklearnDocId = kanjiDocId;
+const accessibleLookLearn = () => {
+  if (hasManagementAccess()) return state.looklearnLessons;
+  if (!state.user || !studentAccessReady()) return [];
+  return state.looklearnLessons.filter((item) => item.published !== false);
+};
+const looklearnItemLevel = (item) => item.level || "N5";
+const looklearnLevels = () => {
+  const levels = [...new Set(accessibleLookLearn().map(looklearnItemLevel))];
+  return levelOrder.filter((level) => levels.includes(level));
+};
+const selectedLookLearnLevel = () => looklearnLevels().includes(state.looklearnLevel) ? state.looklearnLevel : looklearnLevels()[0] || "N5";
+const looklearnLessonNumbers = (level = selectedLookLearnLevel()) => [...new Set(accessibleLookLearn().filter((item) => looklearnItemLevel(item) === level).map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
+const looklearnPickerLessons = () => looklearnLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: t("lessonN", { number }) }));
+const selectedLookLearnNumbers = () => {
+  const valid = new Set(looklearnLessonNumbers());
+  return state.looklearnSelectedNumbers.map(Number).filter((number) => valid.has(number));
+};
+const looklearnPoints = () => {
+  const selected = new Set(selectedLookLearnNumbers());
+  const level = selectedLookLearnLevel();
+  return accessibleLookLearn().filter((item) => looklearnItemLevel(item) === level && (!selected.size || selected.has(Number(item.lessonNumber) || 0)));
 };
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 // Grammar data carries <ruby>kanji<rt>kana</rt></ruby> markup. Render it safely:
@@ -1430,18 +1486,21 @@ function updateUserChrome() {
   document.querySelectorAll('[data-nav="dictionary"]').forEach((item) => {
     item.hidden = !state.authReady || !state.user;
   });
+  document.querySelectorAll('[data-nav="looklearn"]').forEach((item) => {
+    item.hidden = !state.authReady || !state.user;
+  });
   applyStaticChrome();
 }
 
 function render() {
   if (!routeLabel(state.route)) state.route = "practice";
-  if (["admin", "settings", "dictionary", "grammar", "kanji"].includes(state.route) && !state.authReady) {
+  if (["admin", "settings", "dictionary", "grammar", "kanji", "looklearn"].includes(state.route) && !state.authReady) {
     document.querySelector("#page-label").textContent = t("loading");
     updateUserChrome();
     view.innerHTML = `<div class="setup-notice"><span class="notice-symbol">i</span><div><strong>${t("verifying")}</strong><p>${t("pleaseWait")}</p></div></div>`;
     return;
   }
-  if (["dictionary", "settings", "grammar", "kanji"].includes(state.route) && !state.user) {
+  if (["dictionary", "settings", "grammar", "kanji", "looklearn"].includes(state.route) && !state.user) {
     setRoute("profile");
     return;
   }
@@ -1451,7 +1510,7 @@ function render() {
     return;
   }
   // Study pages show the Japanese subtitle in the topbar instead of a duplicated in-page heading
-  const pageEm = { practice: "練習", grammar: "文法", kanji: "漢字" }[state.route];
+  const pageEm = { practice: "練習", grammar: "文法", kanji: "漢字", looklearn: "見学" }[state.route];
   const pageLabel = document.querySelector("#page-label");
   if (state.route === "profile" && !state.user) pageLabel.textContent = t("login");
   else pageLabel.innerHTML = `${escapeHtml(routeLabel(state.route))}${pageEm ? ` <em lang="ja">${pageEm}</em>` : ""}`;
@@ -1460,6 +1519,7 @@ function render() {
   if (state.route === "practice") view.innerHTML = renderPractice();
   if (state.route === "grammar") view.innerHTML = renderGrammar();
   if (state.route === "kanji") view.innerHTML = renderKanji();
+  if (state.route === "looklearn") view.innerHTML = renderLookLearn();
   if (state.route === "dictionary") view.innerHTML = renderDictionary();
   if (state.route === "profile") view.innerHTML = renderProfile();
   if (state.route === "settings") view.innerHTML = renderSettings();
@@ -1513,6 +1573,20 @@ function syncKanjiDeck(points) {
   state.kanjiShuffled = false;
   state.kanjiRevealed = false;
   state.kanjiHistory = [];
+}
+
+function syncLookLearnDeck(points) {
+  const cards = kanjiStudyCards(points);
+  const signature = JSON.stringify(cards.map((card) => [card.id, card.word, card.reading, card.meaning]));
+  if (state.looklearnDeckSignature === signature) return;
+  state.looklearnDeckSignature = signature;
+  const known = state.knownProgress.looklearn;
+  state.looklearnQueue = cards.filter((card) => !known.has(kanjiCardKey(card))).map((card) => card.id);
+  state.looklearnOriginalQueue = cards.map((card) => card.id);
+  state.looklearnKnown = cards.filter((card) => known.has(kanjiCardKey(card))).map((card) => card.id);
+  state.looklearnShuffled = false;
+  state.looklearnRevealed = false;
+  state.looklearnHistory = [];
 }
 
 const lessonPickerSummary = (lessons, selectedKeys) => {
@@ -1708,6 +1782,8 @@ function toggleAutoSpeak() {
     speakGrammarCard(true);
   } else if (state.route === "kanji") {
     speakKanjiCard(true);
+  } else if (state.route === "looklearn") {
+    speakLookLearnCard(true);
   } else if (state.route === "settings") {
     render();
   }
@@ -1882,12 +1958,13 @@ function handleLessonPickerAction(page, verb, target) {
   state[fields.signature] = "";
   if (page === "grammar") state.grammarOpenId = null;
   if (page === "kanji") state.kanjiOpenId = null;
+  if (page === "looklearn") state.looklearnOpenId = null;
   render();
 }
 
 function applyLessonRange(page) {
   const fields = pickerFields[page];
-  const lessons = page === "practice" ? practicePickerLessons() : page === "grammar" ? grammarPickerLessons() : kanjiPickerLessons();
+  const lessons = page === "practice" ? practicePickerLessons() : page === "grammar" ? grammarPickerLessons() : page === "looklearn" ? looklearnPickerLessons() : kanjiPickerLessons();
   const from = Number(document.querySelector(`#${page}-range-from`)?.value);
   const to = Number(document.querySelector(`#${page}-range-to`)?.value);
   if (!lessons.length || !Number.isFinite(from) || !Number.isFinite(to)) return;
@@ -1896,6 +1973,7 @@ function applyLessonRange(page) {
   state[fields.signature] = "";
   if (page === "grammar") state.grammarOpenId = null;
   if (page === "kanji") state.kanjiOpenId = null;
+  if (page === "looklearn") state.looklearnOpenId = null;
   render();
 }
 
@@ -1909,6 +1987,87 @@ function renderKanjiDetail(point) {
     ${kunReading || onReading ? `<div class="grammar-zone kanji-readings"><span class="grammar-zone-label">${t("readings")}</span>${kunReading ? `<p class="kanji-kun" lang="ja"><strong>Kun</strong>${escapeHtml(kunReading)}</p>` : ""}${onReading ? `<p class="kanji-on" lang="ja"><strong>On</strong>${escapeHtml(onReading)}</p>` : ""}</div>` : ""}
     ${words.length ? `<div class="grammar-zone grammar-examples"><span class="grammar-zone-label">${t("vocab")}</span>${words.map((word) => `<div class="kanji-word"><p lang="ja"><strong>${escapeHtml(word.word || "")}</strong>${String(word.reading || "").trim() ? `<span lang="ja">${escapeHtml(word.reading)}</span>` : ""}</p>${String(word.meaning || "").trim() ? `<small lang="vi">${escapeHtml(word.meaning)}</small>` : ""}</div>`).join("")}</div>` : ""}
   </div>`;
+}
+
+// Look & Learn: same study/list UI as Kanji, backed by the "looklearn" collection
+function renderLookLearn() {
+  const points = looklearnPoints();
+  const lessonSelector = renderLookLearnLessonSelector();
+  if (!points.length) {
+    const guest = !state.user && !hasManagementAccess();
+    const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
+    return `${lessonSelector}<div class="empty-state"><span>見</span><strong>${guest ? t("loginKanji") : accessPending ? t("noAccessTitle") : t("noLookLearn")}</strong><p>${guest ? `<a href="#/profile">${t("loginOrCreate")}</a>${t("loginOrCreateSuffix")}` : accessPending ? t("needLevelActivate") : t("adminAddLookLearn")}</p></div>`;
+  }
+  if (state.looklearnStudyMode) {
+    syncLookLearnDeck(points);
+    const allCards = kanjiStudyCards(points);
+    if (!state.looklearnQueue.length) {
+      return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteLookLearn", { known: state.looklearnKnown.length, total: allCards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="looklearn-reset">${t("resetRound")}</button>${state.looklearnHistory.length ? `<button class="button button-quiet" data-action="looklearn-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
+    }
+    const cardById = new Map(allCards.map((card) => [card.id, card]));
+    const card = cardById.get(state.looklearnQueue[0]);
+    if (!card) return "";
+    const known = state.looklearnKnown.length;
+    const progressPercent = allCards.length ? Math.round((known / allCards.length) * 100) : 0;
+    const meaningFirst = state.meaningFirst === true;
+    const readingOnBack = state.kanjiReadingSide === "back" && Boolean(card.reading);
+    const wordFront = card.reading && !readingOnBack
+      ? `<ruby><span lang="ja">${escapeHtml(card.word)}</span><rt lang="ja">${escapeHtml(card.reading)}</rt></ruby>`
+      : `<span lang="ja">${escapeHtml(card.word)}</span>`;
+    const watermark = card.kanji.slice(0, 1) || "見";
+    const frontFace = meaningFirst
+      ? `<span class="flashcard-face flashcard-front" aria-hidden="${state.looklearnRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
+      : `<span class="flashcard-face flashcard-front" aria-hidden="${state.looklearnRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong><small>${t("tapToFlip")}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
+    const backFace = meaningFirst
+      ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.looklearnRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
+      : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.looklearnRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
+    return `${lessonSelector}
+      <section class="practice-wrap"><div class="practice-topline">
+        <span class="practice-badge practice-badge-learning"><i>${allCards.length - known}</i>${t("notKnownBadge")}</span>
+        <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${allCards.length}" aria-valuenow="${known}" aria-label="${t("kanjiProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
+        <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
+      </div>
+      <div class="practice-deck${state.meaningFirst ? " meaning-first" : ""}">
+        <div class="flashcard ${state.looklearnRevealed ? "is-flipped" : ""}" id="looklearn-flashcard" role="button" tabindex="0" aria-label="${t("flipToSeeMeaning")}" aria-pressed="${state.looklearnRevealed}">
+          <button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="looklearn-speak-card" aria-label="${state.autoSpeak === false ? t("speakerOn") : t("speakerOff")}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? t("speakerMutedTitle") : t("speakerTitle")}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>
+          <span class="flashcard-inner">
+            ${frontFace}
+            ${backFace}
+          </span>
+          <span class="flashcard-swipe-mark flashcard-swipe-known" aria-hidden="true">${t("swipeKnown")}</span>
+          <span class="flashcard-swipe-mark flashcard-swipe-not-known" aria-hidden="true">${t("swipeNotKnown")}</span>
+        </div>
+      </div>
+      <div class="practice-controls"><div class="practice-review-actions">
+        <button class="practice-review-button practice-skip" data-action="looklearn-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
+        <button class="practice-review-button practice-known" data-action="looklearn-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
+      </div><div class="practice-deck-actions">
+        <button class="button button-quiet" data-action="looklearn-undo" ${state.looklearnHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        <button class="button button-quiet ${state.looklearnShuffled ? "is-selected" : ""}" data-action="looklearn-shuffle" aria-pressed="${state.looklearnShuffled}" ${state.looklearnQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.looklearnShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
+        <button class="button button-quiet" data-action="looklearn-reset">${t("reset")}</button>
+        <button class="button button-quiet" data-action="looklearn-exit-study">${t("exitStudy")}</button>
+      </div></div>
+      <p class="practice-hint">${t("studyHint")}</p>
+    </section>`;
+  }
+  const list = points.map((point) => {
+    const isOpen = state.looklearnOpenId === point.id;
+    const meaning = String(point.meaning || "").trim();
+    const hanViet = String(point.hanViet || "").trim();
+    return `<article class="grammar-card kanji-card ${isOpen ? "open" : ""}">
+      <button type="button" class="grammar-card-head" data-action="looklearn-toggle" data-id="${escapeHtml(point.id)}" aria-expanded="${isOpen}">
+        <span class="kanji-glyph" lang="ja">${escapeHtml(point.kanji || "")}</span>
+        <span class="grammar-head-main"><span class="kanji-hanviet" lang="vi">${escapeHtml(hanViet)}</span>${meaning ? `<span class="grammar-pattern" lang="vi">${escapeHtml(meaning)}</span>` : ""}</span>
+        <span class="grammar-chevron" aria-hidden="true">⌄</span>
+      </button>
+      ${isOpen ? renderKanjiDetail(point) : ""}
+    </article>`;
+  }).join("");
+  return `${lessonSelector}
+    <section class="grammar-wrap">
+      <div class="grammar-toolbar"><button class="button button-primary" data-action="looklearn-enter-study">${t("startStudy")}</button><span class="grammar-count">${points.length} ${t("kanjiCount")}</span></div>
+      <div class="grammar-list">${list}</div>
+    </section>`;
 }
 
 function renderKanji() {
@@ -1990,6 +2149,20 @@ function renderKanji() {
       <div class="grammar-toolbar"><button class="button button-primary" data-action="kanji-enter-study">${t("startStudy")}</button><span class="grammar-count">${points.length} ${t("kanjiCount")}</span></div>
       <div class="grammar-list">${list}</div>
     </section>`;
+}
+
+function renderLookLearnLessonSelector() {
+  const levels = looklearnLevels();
+  const lessons = looklearnPickerLessons();
+  if (!levels.length || !lessons.length) return "";
+  return renderLessonPicker("looklearn", {
+    levels,
+    level: selectedLookLearnLevel(),
+    lessons,
+    selectedKeys: selectedLookLearnNumbers().map(String),
+    multiSelect: state.looklearnMultiSelect,
+    ariaLabel: t("pickLookLearnAria")
+  });
 }
 
 function renderDictionary() {
@@ -2102,8 +2275,9 @@ function renumberLessonFlashcards() {
 
 function renderAdmin() {
   if (!hasManagementAccess()) return renderSetupNotice();
-  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">${t("tabsLessons")}</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">${t("tabsGrammar")} <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">${t("tabsStudents")} <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">${t("tabsRoles")}</button>` : ""}</div>`;
+  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">${t("tabsLessons")}</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "looklearn" ? "selected" : ""}" data-admin-tab="looklearn">Look &amp; Learn <span>${state.looklearnLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">${t("tabsGrammar")} <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">${t("tabsStudents")} <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">${t("tabsRoles")}</button>` : ""}</div>`;
   if (state.adminTab === "kanji") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("kanjiEyebrow")}</p><h1>Kanji <em>漢字</em></h1><p>${t("kanjiAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="kanji-import">${t("importJson")}</button><input type="file" data-kanji-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-kanji">${t("newKanji")}</button></div></section>${tabs}${renderAdminKanji()}`;
+  if (state.adminTab === "looklearn") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("looklearnEyebrow")}</p><h1>Look &amp; Learn <em>見学</em></h1><p>${t("looklearnAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="looklearn-import">${t("importJson")}</button><input type="file" data-looklearn-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-looklearn">${t("newKanji")}</button></div></section>${tabs}${renderAdminLookLearn()}`;
   if (state.adminTab === "grammar") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("grammarEyebrow")}</p><h1>${t("grammarHeading")} <em>文法</em></h1><p>${t("grammarAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="grammar-import">${t("importJson")}</button><input type="file" data-grammar-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-grammar">${t("newGrammar")}</button></div></section>${tabs}${renderAdminGrammar()}`;
   if (state.adminTab === "roles" && state.isAdmin) return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("rolesEyebrow")}</p><h1>${t("tabsRoles")} <em>権限</em></h1><p>${t("rolesAdminSub")}</p></div><button class="button button-quiet" data-action="refresh-users">${t("refresh")}</button></section>${tabs}${renderAdminRoles()}`;
   if (state.adminTab === "students") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("studentsEyebrow")}</p><h1>${t("tabsStudents")} <em>学習者</em></h1><p>${t("studentsAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="refresh-students">${t("refresh")}</button></div></section>${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}${tabs}${renderAdminStudents()}`;
@@ -2392,6 +2566,12 @@ function renumberKanjiRows() {
   });
 }
 
+function renumberLookLearnRows() {
+  document.querySelectorAll("[data-looklearn-word]").forEach((row, index) => {
+    row.querySelector("[data-looklearn-number]").textContent = String(index + 1);
+  });
+}
+
 function readKanjiWords(form) {
   const rows = [...form.querySelectorAll("[data-kanji-word]")];
   if (rows.length > 50) return { words: [], error: t("maxWords") };
@@ -2538,6 +2718,192 @@ async function importKanjiFiles(input) {
     else showToast(t("kanjiImportNone"), "error");
   } catch (error) {
     console.error("Could not import kanji files.", error);
+    showToast(t("kanjiImportPartial", { count: imported }), "error");
+  } finally {
+    input.value = "";
+  }
+}
+
+// Look & Learn admin: identical editor to Kanji, writing to the "looklearn" collection
+function renderAdminLookLearn() {
+  const current = state.looklearnEditId ? state.looklearnLessons.find((item) => item.id === state.looklearnEditId) : null;
+  const grouped = new Map();
+  state.looklearnLessons.forEach((item) => {
+    const key = Number(item.lessonNumber) || 0;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(item);
+  });
+  const groups = [...grouped.entries()].sort((a, b) => a[0] - b[0]);
+  const listHtml = groups.length ? groups.map(([lessonNumber, items]) => `<div class="grammar-admin-group"><div class="grammar-admin-group-head"><strong>${t("lessonWord")} ${lessonNumber}</strong><small>${items.length} ${t("kanjiCount")}</small></div>${items.map((item) => `<article class="admin-lesson"><div class="admin-lesson-title"><span class="grammar-number small">${item.order}</span><div><strong lang="ja">${escapeHtml(item.kanji || "")}</strong><small lang="vi">${escapeHtml(item.hanViet || "")}${item.meaning ? ` · ${escapeHtml(item.meaning)}` : ""}</small></div></div><div class="admin-row-actions"><span class="publish-label ${item.published ? "published" : ""}">${item.published ? t("published") : t("draft")}</span><button class="icon-button compact" data-action="edit-looklearn" data-id="${escapeHtml(item.id)}" aria-label="${t("editKanji")}">✎</button><button class="icon-button compact danger-icon" data-action="delete-looklearn" data-id="${escapeHtml(item.id)}" aria-label="${t("deleteKanji")}">×</button></div></article>`).join("")}</div>`).join("") : `<div class="empty-state compact-empty"><strong>${t("noLookLearnAdmin")}</strong><p>${t("noLookLearnAdminHint")}</p></div>`;
+  const words = current?.words || [];
+  return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>${t("looklearnList")}</strong><small>${state.looklearnLessons.length} ${t("kanjiCount")} · ${groups.length} ${t("lessonWord").toLocaleLowerCase()}</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
+  <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? t("editingKanji") : t("creatingKanji")}</strong><small>${t("requiredMark")}</small></div>${current ? `<button class="text-button" data-action="new-looklearn">${t("cancelEdit")}</button>` : ""}</div>
+  <form id="looklearn-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
+    <div class="form-grid"><label>${t("kanjiNumber")}<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="${t("kanjiNumberPlaceholder")}"></label><label>${t("orderInLesson")}<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="${t("autoFill")}" data-auto-order="looklearn"></label><label>${t("level")}<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>${t("levelN5")}</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>${t("levelN4")}</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>${t("levelN3")}</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>${t("levelN2")}</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>${t("levelN1")}</option></select></label></div>
+    <div class="form-grid"><label>${t("kanjiGlyph")}<input name="kanji" required maxlength="10" lang="ja" value="${escapeHtml(current?.kanji || "")}" placeholder="${t("kanjiGlyphPlaceholder")}"></label><label>${t("hanViet")}<input name="hanViet" maxlength="50" value="${escapeHtml(current?.hanViet || "")}" placeholder="HỘI"></label></div>
+    <label>${t("kanjiMeaning")}<textarea name="meaning" rows="2" maxlength="1000" placeholder="${t("kanjiMeaningPlaceholder")}">${escapeHtml(current?.meaning || "")}</textarea></label>
+    <div class="form-grid"><label>${t("kunReading")}<input name="kunReading" maxlength="200" lang="ja" value="${escapeHtml(current?.kunReading || "")}" placeholder="あ・う"></label><label>${t("onReading")}<input name="onReading" maxlength="200" lang="ja" value="${escapeHtml(current?.onReading || "")}" placeholder="カイ、エ"></label></div>
+    <section class="flashcard-editor"><div><strong>${t("relatedWords")}</strong><p>${t("relatedWordsHelp")}</p></div><div id="looklearn-word-list">${words.map((word, index) => renderLookLearnWordRow(word, index)).join("")}</div><div class="flashcard-editor-actions"><button type="button" class="button button-quiet" data-action="looklearn-word-add">${t("addWord")}</button></div></section>
+    <label class="checkbox-label"><input name="published" type="checkbox" ${current?.published !== false ? "checked" : ""}> ${t("publishPublic")}</label>
+    <button class="button button-primary full-button" type="submit">${current ? t("saveChanges") : t("createKanji")} <span>→</span></button>
+  </form></section></div>`;
+}
+
+function renderLookLearnWordRow(word = {}, index = 0) {
+  word = word && typeof word === "object" ? word : {};
+  return `<fieldset class="flashcard-editor-row" data-looklearn-word>
+    <legend>${t("wordLegend")} <span data-looklearn-number>${index + 1}</span></legend>
+    <div class="form-grid kanji-word-grid"><label>${t("wordField")}<input data-looklearn-word-input maxlength="100" value="${escapeHtml(word.word || "")}" placeholder="${t("wordPlaceholder")}"></label><label>${t("wordReading")}<input data-looklearn-reading-input maxlength="100" value="${escapeHtml(word.reading || "")}" placeholder="${t("readingPlaceholder")}"></label><label>${t("wordMeaning")}<input data-looklearn-meaning-input maxlength="300" value="${escapeHtml(word.meaning || "")}" placeholder="${t("wordMeaningPlaceholder")}"></label></div>
+    <button type="button" class="text-button danger-text" data-action="looklearn-word-remove">${t("removeWord")}</button>
+  </fieldset>`;
+}
+
+function readLookLearnWords(form) {
+  const rows = [...form.querySelectorAll("[data-looklearn-word]")];
+  if (rows.length > 50) return { words: [], error: t("maxWords") };
+  const words = [];
+  for (const row of rows) {
+    const word = row.querySelector("[data-looklearn-word-input]").value.trim();
+    const reading = row.querySelector("[data-looklearn-reading-input]").value.trim();
+    const meaning = row.querySelector("[data-looklearn-meaning-input]").value.trim();
+    if (!word && !reading && !meaning) continue;
+    words.push({ word, reading, meaning });
+  }
+  return { words, error: "" };
+}
+
+async function saveLookLearn(form) {
+  const formData = new FormData(form);
+  const id = String(formData.get("id") || "").trim();
+  const wordData = readLookLearnWords(form);
+  if (wordData.error) {
+    showToast(wordData.error, "error");
+    return;
+  }
+  const lessonNumber = Number(formData.get("lessonNumber"));
+  const order = Number(formData.get("order"));
+  const point = {
+    lessonNumber,
+    order,
+    level: String(formData.get("level") || "N5").trim(),
+    kanji: String(formData.get("kanji") || "").trim(),
+    hanViet: String(formData.get("hanViet") || "").trim(),
+    meaning: String(formData.get("meaning") || "").trim(),
+    kunReading: String(formData.get("kunReading") || "").trim(),
+    onReading: String(formData.get("onReading") || "").trim(),
+    words: wordData.words,
+    published: formData.get("published") === "on",
+    updatedAt: new Date().toISOString()
+  };
+  if (!Number.isFinite(lessonNumber) || lessonNumber < 1 || !Number.isFinite(order) || order < 1 || !point.kanji) {
+    showToast(t("requiredFields"), "error");
+    return;
+  }
+  try {
+    const { doc, serverTimestamp } = state.firestore;
+    point.updatedAt = serverTimestamp();
+    const pointRef = id ? doc(state.db, "looklearn", id) : doc(state.db, "looklearn", looklearnDocId(lessonNumber, order));
+    if (!id) point.createdAt = serverTimestamp();
+    await state.firestore.setDoc(pointRef, point, { merge: true });
+    bumpContentVersion();
+    state.looklearnEditId = null;
+    await loadLookLearn();
+    render();
+    showToast(id ? t("kanjiUpdated") : t("kanjiCreated"));
+  } catch (error) {
+    const errorCode = error?.code || "unknown";
+    console.error("Could not save Look & Learn entry.", error);
+    showToast(errorCode === "permission-denied"
+      ? t("grammarSaveDenied")
+      : t("kanjiSaveFail", { code: errorCode }),
+    "error");
+  }
+}
+
+async function editLookLearn(id) {
+  const point = state.looklearnLessons.find((item) => item.id === id);
+  if (!point || !hasManagementAccess()) return;
+  state.looklearnEditId = id;
+  render();
+  view.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function deleteLookLearn(id) {
+  const point = state.looklearnLessons.find((item) => item.id === id);
+  if (!point || !window.confirm(t("kanjiDeleteConfirm", { name: point.kanji || id }))) return;
+  try {
+    await state.firestore.deleteDoc(state.firestore.doc(state.db, "looklearn", id));
+    bumpContentVersion();
+    await loadLookLearn();
+    render();
+    showToast(t("kanjiDeleted"));
+  } catch (error) {
+    showToast(t("kanjiDeleteFail"), "error");
+  }
+}
+
+async function importLookLearnFiles(input) {
+  const files = [...(input.files || [])];
+  if (!files.length) return;
+  let imported = 0;
+  let failed = 0;
+  const { doc, serverTimestamp, writeBatch } = state.firestore;
+  try {
+    for (const file of files) {
+      if (file.size > 512 * 1024) {
+        failed += 1;
+        continue;
+      }
+      try {
+        const parsed = JSON.parse(await file.text());
+        const entries = Array.isArray(parsed) ? parsed : parsed?.kanji;
+        if (!Array.isArray(entries)) throw new Error("not-array");
+        const batch = writeBatch(state.db);
+        let batchCount = 0;
+        for (const entry of entries) {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error("bad-entry");
+          const lessonNumber = Number(entry.lessonNumber);
+          const order = Number(entry.order);
+          if (!Number.isFinite(lessonNumber) || !Number.isFinite(order)) throw new Error("bad-entry");
+          const kanji = typeof entry.kanji === "string" ? entry.kanji.trim() : "";
+          if (!kanji) throw new Error("bad-entry");
+          const words = (Array.isArray(entry.words) ? entry.words : []).slice(0, 50).map((word) => ({
+            word: typeof word?.word === "string" ? word.word.trim().slice(0, 100) : "",
+            reading: typeof word?.reading === "string" ? word.reading.trim().slice(0, 100) : "",
+            meaning: typeof word?.meaning === "string" ? word.meaning.trim().slice(0, 300) : ""
+          }));
+          batch.set(doc(state.db, "looklearn", looklearnDocId(lessonNumber, order)), {
+            lessonNumber,
+            order,
+            level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : levelFromLessonNumber(lessonNumber),
+            kanji: kanji.slice(0, 10),
+            hanViet: typeof entry.hanViet === "string" ? entry.hanViet.trim().slice(0, 50) : "",
+            meaning: typeof entry.meaning === "string" ? entry.meaning.trim().slice(0, 1000) : "",
+            kunReading: typeof entry.kunReading === "string" ? entry.kunReading.trim().slice(0, 200) : "",
+            onReading: typeof entry.onReading === "string" ? entry.onReading.trim().slice(0, 200) : "",
+            words,
+            published: entry.published !== false,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          batchCount += 1;
+          imported += 1;
+          if (batchCount >= 400) {
+            await batch.commit();
+            batchCount = 0;
+          }
+        }
+        if (batchCount) await batch.commit();
+      } catch {
+        failed += 1;
+      }
+    }
+    if (imported) bumpContentVersion();
+    await loadLookLearn();
+    render();
+    if (imported) showToast(t("kanjiImported", { count: imported, failed: failed ? ` \u00b7 ${failed} ${t("filesFailed")}` : "" }));
+    else showToast(t("kanjiImportNone"), "error");
+  } catch (error) {
+    console.error("Could not import Look & Learn files.", error);
     showToast(t("kanjiImportPartial", { count: imported }), "error");
   } finally {
     input.value = "";
@@ -2733,10 +3099,14 @@ async function initializeFirebase() {
       state.kanjiEditId = null;
       state.kanjiStudyMode = false;
       state.kanjiOpenId = null;
-      state.knownProgress = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
+      state.looklearnEditId = null;
+      state.looklearnStudyMode = false;
+      state.looklearnOpenId = null;
+      state.knownProgress = { flashcards: new Set(), grammar: new Set(), kanji: new Set(), looklearn: new Set() };
       state.practiceHistory = [];
       state.grammarHistory = [];
       state.kanjiHistory = [];
+      state.looklearnHistory = [];
       state.students = [];
       state.selectedStudentId = null;
       state.studentError = "";
@@ -2799,6 +3169,7 @@ async function initializeFirebase() {
       await loadLessons();
       await loadGrammar();
       await loadKanji();
+      await loadLookLearn();
       if (hasManagementAccess()) await loadManagedUsers();
       if (hasManagementAccess()) await loadStudents();
       state.authReady = true;
@@ -2824,7 +3195,8 @@ async function initializeFirebase() {
 const CONTENT_CACHE_KEYS = {
   lessons: "haru-cache-lessons",
   grammar: "haru-cache-grammar",
-  kanji: "haru-cache-kanji"
+  kanji: "haru-cache-kanji",
+  looklearn: "haru-cache-looklearn"
 };
 const CONTENT_CACHE_VERSION_KEY = "haru-cache-content-version";
 const CONTENT_CACHE_TIME_KEY = "haru-cache-content-time";
@@ -3023,10 +3395,46 @@ async function loadKanji() {
   }
 }
 
+async function loadLookLearn() {
+  if (!state.firebaseReady) return;
+  if (!state.user && !hasManagementAccess()) {
+    state.looklearnLessons = [];
+    return;
+  }
+  if (!hasManagementAccess() && state.user && !studentAccessReady()) {
+    state.looklearnLessons = [];
+    return;
+  }
+  // Students: reuse the cached entries while the content version is unchanged
+  if (!hasManagementAccess() && state.contentCacheValid) {
+    const cached = readContentCache("looklearn");
+    if (cached) {
+      state.looklearnLessons = cached;
+      return;
+    }
+  }
+  const { collection, getDocs, query, where } = state.firestore;
+  try {
+    const ref = collection(state.db, "looklearn");
+    const q = hasManagementAccess() ? ref : query(ref, where("published", "==", true));
+    const snapshot = await getDocs(q);
+    state.looklearnLessons = snapshot.docs
+      .map((item) => ({ id: item.id, ...item.data() }))
+      .sort((a, b) => (Number(a.lessonNumber) || 0) - (Number(b.lessonNumber) || 0) || (Number(a.order) || 0) - (Number(b.order) || 0));
+    if (!hasManagementAccess()) {
+      writeContentCache("looklearn", state.looklearnLessons);
+      storeContentCacheVersion();
+    }
+  } catch (error) {
+    console.error("Could not load Look & Learn entries.", error);
+    state.looklearnLessons = [];
+  }
+}
+
 // Persistent "known" tracking: students/{uid}/progress/{page} stores knownIds[] of stable card keys.
 // Known cards stay hidden across sessions until the deck's reset button clears them.
 async function loadKnownProgress() {
-  const emptySets = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
+  const emptySets = { flashcards: new Set(), grammar: new Set(), kanji: new Set(), looklearn: new Set() };
   if (!state.user || hasManagementAccess() || !state.firestore) {
     state.knownProgress = emptySets;
     return;
@@ -3034,7 +3442,7 @@ async function loadKnownProgress() {
   const { collection, getDocs } = state.firestore;
   try {
     const snapshot = await getDocs(collection(state.db, "students", state.user.uid, "progress"));
-    const sets = { flashcards: new Set(), grammar: new Set(), kanji: new Set() };
+    const sets = { flashcards: new Set(), grammar: new Set(), kanji: new Set(), looklearn: new Set() };
     snapshot.docs.forEach((docSnapshot) => {
       if (!sets[docSnapshot.id]) return;
       const ids = docSnapshot.data().knownIds;
@@ -3772,7 +4180,9 @@ let suppressPracticeFlipCard = null;
 let grammarSwipe = null;
 let suppressGrammarFlipCard = null;
 let kanjiSwipe = null;
+let looklearnSwipe = null;
 let suppressKanjiFlipCard = null;
+let suppressLookLearnFlipCard = null;
 
 let practiceAnimating = false;
 
@@ -3968,9 +4378,79 @@ function animateKanjiResult(result) {
   }, 240);
 }
 
+// Look & Learn: same commit/undo/animate flow as kanji, against its own deck
+function commitLookLearnResult(result) {
+  if (state.route !== "looklearn" || !state.looklearnStudyMode || !state.looklearnQueue.length) return;
+  const cardId = state.looklearnQueue.shift();
+  const known = result === "known";
+  const card = kanjiStudyCards(looklearnPoints()).find((item) => item.id === cardId);
+  if (!card) {
+    // Card no longer in the deck (lesson just edited/deleted) - skip, never write a wrong key
+    state.looklearnRevealed = false;
+    render();
+    return;
+  }
+  const cardKey = kanjiCardKey(card);
+  state.looklearnHistory.push({ cardId, cardKey, result: known ? "known" : "not-known" });
+  if (known) {
+    if (!state.looklearnKnown.includes(cardId)) state.looklearnKnown.push(cardId);
+    markKnownProgress("looklearn", cardKey, true);
+  } else {
+    state.looklearnQueue.push(cardId);
+    markKnownProgress("looklearn", cardKey, false);
+  }
+  state.looklearnRevealed = false;
+  render();
+  const nextCard = document.querySelector("#looklearn-flashcard");
+  if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
+}
+
+function undoLookLearnResult() {
+  const last = state.looklearnHistory.pop();
+  if (!last) return;
+  const index = state.looklearnQueue.indexOf(last.cardId);
+  if (index !== -1) state.looklearnQueue.splice(index, 1);
+  state.looklearnQueue.unshift(last.cardId);
+  if (last.result === "known") {
+    state.looklearnKnown = state.looklearnKnown.filter((id) => id !== last.cardId);
+    markKnownProgress("looklearn", last.cardKey, false);
+  }
+  state.looklearnRevealed = false;
+  render();
+}
+
+function animateLookLearnResult(result) {
+  if (practiceAnimating) return;
+  const cardEl = document.querySelector("#looklearn-flashcard");
+  if (!cardEl) {
+    commitLookLearnResult(result);
+    return;
+  }
+  practiceAnimating = true;
+  cardEl.classList.add(result === "known" ? "swipe-out-right" : "swipe-out-left");
+  window.setTimeout(() => {
+    practiceAnimating = false;
+    commitLookLearnResult(result);
+  }, 240);
+}
+
 function speakKanjiCard(force = false) {
   if (state.route !== "kanji" || !state.kanjiStudyMode || !state.kanjiQueue.length) return;
   const card = kanjiStudyCards(kanjiPoints()).find((item) => item.id === state.kanjiQueue[0]);
+  if (!card) return;
+  speakJapaneseText(card.reading ? `${card.word}。 ${card.reading}` : card.word, force);
+  const button = document.querySelector(".flashcard-speak");
+  if (button) {
+    button.classList.toggle("is-muted", state.autoSpeak === false);
+    if (state.autoSpeak === false) return;
+    button.classList.add("is-speaking");
+    window.setTimeout(() => button.classList.remove("is-speaking"), 1200);
+  }
+}
+
+function speakLookLearnCard(force = false) {
+  if (state.route !== "looklearn" || !state.looklearnStudyMode || !state.looklearnQueue.length) return;
+  const card = kanjiStudyCards(looklearnPoints()).find((item) => item.id === state.looklearnQueue[0]);
   if (!card) return;
   speakJapaneseText(card.reading ? `${card.word}。 ${card.reading}` : card.word, force);
   const button = document.querySelector(".flashcard-speak");
@@ -4028,6 +4508,20 @@ document.addEventListener("pointerdown", (event) => {
       };
     }
   }
+  if (state.route === "looklearn" && state.looklearnStudyMode && !looklearnSwipe) {
+    const card = event.target.closest("#looklearn-flashcard");
+    if (card) {
+      looklearnSwipe = {
+        card,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        deltaX: 0,
+        deltaY: 0,
+        dragging: false
+      };
+    }
+  }
 });
 
 document.addEventListener("pointermove", (event) => {
@@ -4037,7 +4531,9 @@ document.addEventListener("pointermove", (event) => {
       ? grammarSwipe
       : kanjiSwipe && event.pointerId === kanjiSwipe.pointerId
         ? kanjiSwipe
-        : null;
+        : looklearnSwipe && event.pointerId === looklearnSwipe.pointerId
+          ? looklearnSwipe
+          : null;
   if (!swipe) return;
   swipe.deltaX = event.clientX - swipe.startX;
   swipe.deltaY = event.clientY - swipe.startY;
@@ -4046,7 +4542,8 @@ document.addEventListener("pointermove", (event) => {
     if (Math.abs(swipe.deltaY) >= Math.abs(swipe.deltaX)) {
       if (swipe === practiceSwipe) practiceSwipe = null;
       else if (swipe === grammarSwipe) grammarSwipe = null;
-      else kanjiSwipe = null;
+      else if (swipe === kanjiSwipe) kanjiSwipe = null;
+      else looklearnSwipe = null;
       return;
     }
     swipe.dragging = true;
@@ -4066,11 +4563,13 @@ document.addEventListener("pointerup", (event) => {
   const isPractice = practiceSwipe && event.pointerId === practiceSwipe.pointerId;
   const isGrammar = grammarSwipe && event.pointerId === grammarSwipe.pointerId;
   const isKanji = kanjiSwipe && event.pointerId === kanjiSwipe.pointerId;
-  if (!isPractice && !isGrammar && !isKanji) return;
-  const swipe = isPractice ? practiceSwipe : isGrammar ? grammarSwipe : kanjiSwipe;
+  const isLookLearn = looklearnSwipe && event.pointerId === looklearnSwipe.pointerId;
+  if (!isPractice && !isGrammar && !isKanji && !isLookLearn) return;
+  const swipe = isPractice ? practiceSwipe : isGrammar ? grammarSwipe : isKanji ? kanjiSwipe : looklearnSwipe;
   if (isPractice) practiceSwipe = null;
   else if (isGrammar) grammarSwipe = null;
-  else kanjiSwipe = null;
+  else if (isKanji) kanjiSwipe = null;
+  else looklearnSwipe = null;
   if (!swipe.dragging) return;
 
   if (isPractice) {
@@ -4083,10 +4582,15 @@ document.addEventListener("pointerup", (event) => {
     window.setTimeout(() => {
       if (suppressGrammarFlipCard === swipe.card) suppressGrammarFlipCard = null;
     }, 500);
-  } else {
+  } else if (isKanji) {
     suppressKanjiFlipCard = swipe.card;
     window.setTimeout(() => {
       if (suppressKanjiFlipCard === swipe.card) suppressKanjiFlipCard = null;
+    }, 500);
+  } else {
+    suppressLookLearnFlipCard = swipe.card;
+    window.setTimeout(() => {
+      if (suppressLookLearnFlipCard === swipe.card) suppressLookLearnFlipCard = null;
     }, 500);
   }
   const accepted = Math.abs(swipe.deltaX) >= 100 && Math.abs(swipe.deltaX) > Math.abs(swipe.deltaY) * 1.2;
@@ -4106,6 +4610,7 @@ document.addEventListener("pointerup", (event) => {
     if (isPractice && state.route === "practice") recordPracticeResult(result);
     if (isGrammar && state.route === "grammar" && state.grammarStudyMode) commitGrammarResult(result);
     if (isKanji && state.route === "kanji" && state.kanjiStudyMode) commitKanjiResult(result);
+    if (isLookLearn && state.route === "looklearn" && state.looklearnStudyMode) commitLookLearnResult(result);
   }, 260);
 });
 
@@ -4113,11 +4618,13 @@ document.addEventListener("pointercancel", (event) => {
   const isPractice = practiceSwipe && event.pointerId === practiceSwipe.pointerId;
   const isGrammar = grammarSwipe && event.pointerId === grammarSwipe.pointerId;
   const isKanji = kanjiSwipe && event.pointerId === kanjiSwipe.pointerId;
-  if (!isPractice && !isGrammar && !isKanji) return;
-  const { card, dragging } = isPractice ? practiceSwipe : isGrammar ? grammarSwipe : kanjiSwipe;
+  const isLookLearn = looklearnSwipe && event.pointerId === looklearnSwipe.pointerId;
+  if (!isPractice && !isGrammar && !isKanji && !isLookLearn) return;
+  const { card, dragging } = isPractice ? practiceSwipe : isGrammar ? grammarSwipe : isKanji ? kanjiSwipe : looklearnSwipe;
   if (isPractice) practiceSwipe = null;
   else if (isGrammar) grammarSwipe = null;
-  else kanjiSwipe = null;
+  else if (isKanji) kanjiSwipe = null;
+  else looklearnSwipe = null;
   if (!dragging) return;
   card.classList.remove("is-dragging", "drag-left", "drag-right");
   card.style.removeProperty("--swipe-x");
@@ -4127,10 +4634,10 @@ document.addEventListener("pointercancel", (event) => {
 
 document.addEventListener("click", async (event) => {
   if (!event.target.closest(".account-menu-wrap")) closeAccountMenu();
-  const target = event.target.closest("[data-action], [data-admin-tab], #flashcard, #grammar-flashcard, #kanji-flashcard, #theme-button, #profile-shortcut, #signout-button");
+  const target = event.target.closest("[data-action], [data-admin-tab], #flashcard, #grammar-flashcard, #kanji-flashcard, #looklearn-flashcard, #theme-button, #profile-shortcut, #signout-button");
   if (!target) return;
   if (target.dataset.nav) return;
-  const pickerMatch = typeof target.dataset.action === "string" ? target.dataset.action.match(/^(practice|grammar|kanji)-(level|multi|lesson|clear|range|picker-open|picker-close|picker-backdrop|picker-card)$/) : null;
+  const pickerMatch = typeof target.dataset.action === "string" ? target.dataset.action.match(/^(practice|grammar|kanji|looklearn)-(level|multi|lesson|clear|range|picker-open|picker-close|picker-backdrop|picker-card)$/) : null;
   if (pickerMatch) {
     handleLessonPickerAction(pickerMatch[1], pickerMatch[2], target);
     return;
@@ -4222,7 +4729,7 @@ document.addEventListener("click", async (event) => {
     updateSpeakButtons();
     return;
   }
-  if (target.dataset.action === "kanji-speak-card") {
+  if (target.dataset.action === "kanji-speak-card" || target.dataset.action === "looklearn-speak-card") {
     event.stopPropagation();
     toggleAutoSpeak();
     updateSpeakButtons();
@@ -4280,6 +4787,21 @@ document.addEventListener("click", async (event) => {
     target.setAttribute("aria-label", state.kanjiRevealed ? t("flippedKanji") : t("flipToSeeMeaning"));
     target.querySelector(".flashcard-front").setAttribute("aria-hidden", String(state.kanjiRevealed));
     target.querySelector(".flashcard-back-face").setAttribute("aria-hidden", String(!state.kanjiRevealed));
+    return;
+  }
+  if (target.id === "looklearn-flashcard") {
+    if (suppressLookLearnFlipCard === target) {
+      suppressLookLearnFlipCard = null;
+      return;
+    }
+    state.looklearnRevealed = !state.looklearnRevealed;
+    // Flipping to the Japanese face with speaker on -> speak; flipping back stays silent
+    if (state.looklearnRevealed && state.autoSpeak !== false) speakLookLearnCard();
+    target.classList.toggle("is-flipped", state.looklearnRevealed);
+    target.setAttribute("aria-pressed", String(state.looklearnRevealed));
+    target.setAttribute("aria-label", state.looklearnRevealed ? t("flippedKanji") : t("flipToSeeMeaning"));
+    target.querySelector(".flashcard-front").setAttribute("aria-hidden", String(state.looklearnRevealed));
+    target.querySelector(".flashcard-back-face").setAttribute("aria-hidden", String(!state.looklearnRevealed));
     return;
   }
   switch (target.dataset.action) {
@@ -4506,6 +5028,64 @@ document.addEventListener("click", async (event) => {
     case "kanji-import":
       document.querySelector("[data-kanji-json-file]")?.click();
       break;
+    // Look & Learn mirrors the kanji actions against its own deck/collection
+    case "looklearn-toggle":
+      state.looklearnOpenId = state.looklearnOpenId === target.dataset.id ? null : target.dataset.id;
+      render();
+      break;
+    case "looklearn-enter-study":
+      state.looklearnStudyMode = true;
+      state.looklearnOpenId = null;
+      state.looklearnDeckSignature = "";
+      render();
+      break;
+    case "looklearn-exit-study":
+      state.looklearnStudyMode = false;
+      state.looklearnRevealed = false;
+      render();
+      break;
+    case "looklearn-skip":
+      animateLookLearnResult("not-known");
+      break;
+    case "looklearn-known":
+      animateLookLearnResult("known");
+      break;
+    case "looklearn-undo":
+      undoLookLearnResult();
+      break;
+    case "looklearn-shuffle": {
+      if (state.looklearnQueue.length < 2) break;
+      state.looklearnHistory = [];
+      if (state.looklearnShuffled) {
+        const remaining = new Set(state.looklearnQueue);
+        state.looklearnQueue = state.looklearnOriginalQueue.filter((cardId) => remaining.has(cardId));
+        state.looklearnShuffled = false;
+      } else {
+        for (let index = state.looklearnQueue.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [state.looklearnQueue[index], state.looklearnQueue[swapIndex]] = [state.looklearnQueue[swapIndex], state.looklearnQueue[index]];
+        }
+        state.looklearnShuffled = true;
+      }
+      state.looklearnRevealed = false;
+      render();
+      break;
+    }
+    case "looklearn-reset": {
+      const looklearnEntries = looklearnPoints();
+      syncLookLearnDeck(looklearnEntries);
+      const looklearnCards = kanjiStudyCards(looklearnEntries);
+      if (state.looklearnKnown.length && !window.confirm(t("resetKnownConfirm", { count: state.looklearnKnown.length }))) break;
+      resetKnownProgressForDeck("looklearn", looklearnCards, state.looklearnKnown, kanjiCardKey);
+      state.looklearnQueue = looklearnCards.map((card) => card.id);
+      state.looklearnOriginalQueue = state.looklearnQueue.slice();
+      state.looklearnKnown = [];
+      state.looklearnShuffled = false;
+      state.looklearnRevealed = false;
+      state.looklearnHistory = [];
+      render();
+      break;
+    }
     case "new-kanji":
       state.kanjiEditId = null;
       render();
@@ -4525,6 +5105,29 @@ document.addEventListener("click", async (event) => {
     case "kanji-word-remove":
       target.closest("[data-kanji-word]").remove();
       renumberKanjiRows();
+      break;
+    case "looklearn-import":
+      document.querySelector("[data-looklearn-json-file]")?.click();
+      break;
+    case "new-looklearn":
+      state.looklearnEditId = null;
+      render();
+      break;
+    case "edit-looklearn":
+      await editLookLearn(target.dataset.id);
+      break;
+    case "delete-looklearn":
+      await deleteLookLearn(target.dataset.id);
+      break;
+    case "looklearn-word-add": {
+      const wordList = document.querySelector("#looklearn-word-list");
+      wordList.insertAdjacentHTML("beforeend", renderLookLearnWordRow({}, wordList.children.length));
+      renumberLookLearnRows();
+      break;
+    }
+    case "looklearn-word-remove":
+      target.closest("[data-looklearn-word]").remove();
+      renumberLookLearnRows();
       break;
     case "toggle-auth-mode":
       state.authMode = state.authMode === "signin" ? "signup" : "signin";
@@ -4614,7 +5217,9 @@ document.addEventListener("input", (event) => {
     const orderInput = event.target.closest("form")?.querySelector("[data-auto-order]");
     if (orderInput && !orderInput.dataset.userEdited) {
       const lessonNumber = Number(event.target.value);
-      const source = orderInput.dataset.autoOrder === "kanji" ? state.kanjiLessons : state.grammarLessons;
+      const source = orderInput.dataset.autoOrder === "kanji" ? state.kanjiLessons
+        : orderInput.dataset.autoOrder === "looklearn" ? state.looklearnLessons
+          : state.grammarLessons;
       const maxOrder = source
         .filter((item) => (Number(item.lessonNumber) || 0) === lessonNumber)
         .reduce((max, item) => Math.max(max, Number(item.order) || 0), 0);
@@ -4659,6 +5264,10 @@ document.addEventListener("change", (event) => {
     void importKanjiFiles(event.target);
     return;
   }
+  if (event.target.matches("[data-looklearn-json-file]")) {
+    void importLookLearnFiles(event.target);
+    return;
+  }
 });
 
 document.addEventListener("keydown", (event) => {
@@ -4687,7 +5296,8 @@ document.addEventListener("keydown", (event) => {
     const studyRoute = state.route === "practice" && state.practiceQueue.length ? "practice"
       : state.route === "grammar" && state.grammarStudyMode && state.grammarQueue.length ? "grammar"
         : state.route === "kanji" && state.kanjiStudyMode && state.kanjiQueue.length ? "kanji"
-          : null;
+          : state.route === "looklearn" && state.looklearnStudyMode && state.looklearnQueue.length ? "looklearn"
+            : null;
     if (!studyRoute) return;
     event.preventDefault();
     if (event.key === "a" || event.key === "A") {
@@ -4697,13 +5307,15 @@ document.addEventListener("keydown", (event) => {
     } else if (arrowKey === "right") {
       if (studyRoute === "practice") animatePracticeResult("known");
       else if (studyRoute === "grammar") animateGrammarResult("known");
+      else if (studyRoute === "looklearn") animateLookLearnResult("known");
       else animateKanjiResult("known");
     } else if (arrowKey === "left") {
       if (studyRoute === "practice") animatePracticeResult("not-known");
       else if (studyRoute === "grammar") animateGrammarResult("not-known");
+      else if (studyRoute === "looklearn") animateLookLearnResult("not-known");
       else animateKanjiResult("not-known");
     } else {
-      const card = document.querySelector(studyRoute === "practice" ? "#flashcard" : studyRoute === "grammar" ? "#grammar-flashcard" : "#kanji-flashcard");
+      const card = document.querySelector(studyRoute === "practice" ? "#flashcard" : studyRoute === "grammar" ? "#grammar-flashcard" : studyRoute === "looklearn" ? "#looklearn-flashcard" : "#kanji-flashcard");
       if (card) card.click();
     }
     return;
@@ -4731,6 +5343,14 @@ document.addEventListener("keydown", (event) => {
     else if (arrowKey === "left") animateKanjiResult("not-known");
     else {
       const card = document.querySelector("#kanji-flashcard");
+      if (card) card.click();
+    }
+  } else if (state.route === "looklearn" && state.looklearnStudyMode && state.looklearnQueue.length) {
+    event.preventDefault();
+    if (arrowKey === "right") animateLookLearnResult("known");
+    else if (arrowKey === "left") animateLookLearnResult("not-known");
+    else {
+      const card = document.querySelector("#looklearn-flashcard");
       if (card) card.click();
     }
   }
@@ -4795,6 +5415,10 @@ document.addEventListener("submit", async (event) => {
   if (event.target.matches("form#kanji-form")) {
     event.preventDefault();
     await saveKanji(event.target);
+  }
+  if (event.target.matches("form#looklearn-form")) {
+    event.preventDefault();
+    await saveLookLearn(event.target);
   }
   if (event.target.matches("form#student-level-form")) {
     event.preventDefault();

@@ -64,6 +64,12 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // looklearn (Look & Learn): same model as kanji
+    match /looklearn/{looklearnId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
     // meta: content version marker so students can cache lessons/grammar/kanji locally
     match /meta/{docId} {
       allow read: if isSignedIn();
