@@ -192,6 +192,9 @@ const STRINGS = {
     adminAddKanji: "Quản trị viên cần thêm kanji trong phần quản trị.",
     noLookLearn: "Chưa có Look & Learn",
     looklearnEyebrow: "Thẻ trực quan",
+    looklearnNumberPlaceholder: "Ví dụ: 1-32 (N5-N4), 33-67 (N3-N2)",
+    looklearnRangeNN54: "bài 1-32",
+    looklearnRangeNN32: "bài 33-67",
     looklearnAdminSub: "Quản lý bộ thẻ Look & Learn - cùng cấu trúc với Kanji.",
     looklearnList: "Danh sách Look & Learn",
     noLookLearnAdmin: "Chưa có nội dung",
@@ -696,6 +699,9 @@ const STRINGS = {
     adminAddKanji: "The administrator needs to add kanji in the admin area.",
     noLookLearn: "No Look & Learn yet",
     looklearnEyebrow: "Visual cards",
+    looklearnNumberPlaceholder: "e.g. 1-32 (N5-N4), 33-67 (N3-N2)",
+    looklearnRangeNN54: "lessons 1-32",
+    looklearnRangeNN32: "lessons 33-67",
     looklearnAdminSub: "Manage the Look & Learn deck - same structure as Kanji.",
     looklearnList: "Look & Learn list",
     noLookLearnAdmin: "Nothing here yet",
@@ -1085,7 +1091,7 @@ const state = {
   kanjiQueue: [],
   kanjiKnown: [],
   looklearnLessons: [],
-  looklearnLevel: "N5",
+  looklearnLevel: "N5-N4",
   looklearnSelectedNumbers: [],
   looklearnMultiSelect: false,
   looklearnStudyMode: false,
@@ -1325,19 +1331,32 @@ const kanjiPoints = () => {
   const level = selectedKanjiLevel();
   return accessibleKanji().filter((item) => kanjiItemLevel(item) === level && (!selected.size || selected.has(Number(item.lessonNumber) || 0)));
 };
-// Look & Learn: identical structure to Kanji (lessons -> study cards per vocabulary word)
+// Look & Learn: identical structure to Kanji (lessons -> study cards per vocabulary word).
+// Levels come in pairs with continuous numbering: N5-N4 = lessons 1-32, N3-N2 = lessons 33-67.
 const looklearnDocId = kanjiDocId;
+const looklearnLevelFromLesson = (lessonNumber) => {
+  const n = Number(lessonNumber) || 0;
+  if (n <= 32) return "N5-N4";
+  if (n <= 67) return "N3-N2";
+  return "N1";
+};
 const accessibleLookLearn = () => {
   if (hasManagementAccess()) return state.looklearnLessons;
   if (!state.user || !studentAccessReady()) return [];
   return state.looklearnLessons.filter((item) => item.published !== false);
 };
-const looklearnItemLevel = (item) => item.level || "N5";
+// Legacy entries may carry a single level (N5/N4/N3/N2) - fold them into the pair groups
+const looklearnItemLevel = (item) => {
+  const level = item.level || looklearnLevelFromLesson(item.lessonNumber);
+  if (level === "N5" || level === "N4") return "N5-N4";
+  if (level === "N3" || level === "N2") return "N3-N2";
+  return level;
+};
 const looklearnLevels = () => {
   const levels = [...new Set(accessibleLookLearn().map(looklearnItemLevel))];
-  return levelOrder.filter((level) => levels.includes(level));
+  return ["N5-N4", "N3-N2", "N1"].filter((level) => levels.includes(level));
 };
-const selectedLookLearnLevel = () => looklearnLevels().includes(state.looklearnLevel) ? state.looklearnLevel : looklearnLevels()[0] || "N5";
+const selectedLookLearnLevel = () => looklearnLevels().includes(state.looklearnLevel) ? state.looklearnLevel : looklearnLevels()[0] || "N5-N4";
 const looklearnLessonNumbers = (level = selectedLookLearnLevel()) => [...new Set(accessibleLookLearn().filter((item) => looklearnItemLevel(item) === level).map((item) => Number(item.lessonNumber) || 0))].sort((left, right) => left - right);
 const looklearnPickerLessons = () => looklearnLessonNumbers().map((number) => ({ key: String(number), number, label: "", title: t("lessonN", { number }) }));
 const selectedLookLearnNumbers = () => {
@@ -2739,7 +2758,7 @@ function renderAdminLookLearn() {
   return `<div class="admin-layout"><section class="admin-list-panel"><div class="admin-panel-heading"><div><strong>${t("looklearnList")}</strong><small>${state.looklearnLessons.length} ${t("kanjiCount")} · ${groups.length} ${t("lessonWord").toLocaleLowerCase()}</small></div></div><div class="admin-lesson-list">${listHtml}</div></section>
   <section class="admin-form-panel"><div class="admin-panel-heading"><div><strong>${current ? t("editingKanji") : t("creatingKanji")}</strong><small>${t("requiredMark")}</small></div>${current ? `<button class="text-button" data-action="new-looklearn">${t("cancelEdit")}</button>` : ""}</div>
   <form id="looklearn-form" class="lesson-form"><input type="hidden" name="id" value="${escapeHtml(current?.id || "")}">
-    <div class="form-grid"><label>${t("kanjiNumber")}<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="${t("kanjiNumberPlaceholder")}"></label><label>${t("orderInLesson")}<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="${t("autoFill")}" data-auto-order="looklearn"></label><label>${t("level")}<select name="level"><option value="N5" ${current?.level === "N5" || !current ? "selected" : ""}>${t("levelN5")}</option><option value="N4" ${current?.level === "N4" ? "selected" : ""}>${t("levelN4")}</option><option value="N3" ${current?.level === "N3" ? "selected" : ""}>${t("levelN3")}</option><option value="N2" ${current?.level === "N2" ? "selected" : ""}>${t("levelN2")}</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>${t("levelN1")}</option></select></label></div>
+    <div class="form-grid"><label>${t("kanjiNumber")}<input name="lessonNumber" type="number" min="1" max="154" required value="${escapeHtml(current?.lessonNumber ?? "")}" placeholder="${t("looklearnNumberPlaceholder")}"></label><label>${t("orderInLesson")}<input name="order" type="number" min="1" max="99" required value="${escapeHtml(current?.order ?? "")}" placeholder="${t("autoFill")}" data-auto-order="looklearn"></label><label>${t("level")}<select name="level"><option value="N5-N4" ${current?.level === "N5-N4" || !current ? "selected" : ""}>N5-N4 (${t("looklearnRangeNN54")})</option><option value="N3-N2" ${current?.level === "N3-N2" ? "selected" : ""}>N3-N2 (${t("looklearnRangeNN32")})</option><option value="N1" ${current?.level === "N1" ? "selected" : ""}>N1</option></select></label></div>
     <div class="form-grid"><label>${t("kanjiGlyph")}<input name="kanji" required maxlength="10" lang="ja" value="${escapeHtml(current?.kanji || "")}" placeholder="${t("kanjiGlyphPlaceholder")}"></label><label>${t("hanViet")}<input name="hanViet" maxlength="50" value="${escapeHtml(current?.hanViet || "")}" placeholder="HỘI"></label></div>
     <label>${t("kanjiMeaning")}<textarea name="meaning" rows="2" maxlength="1000" placeholder="${t("kanjiMeaningPlaceholder")}">${escapeHtml(current?.meaning || "")}</textarea></label>
     <div class="form-grid"><label>${t("kunReading")}<input name="kunReading" maxlength="200" lang="ja" value="${escapeHtml(current?.kunReading || "")}" placeholder="あ・う"></label><label>${t("onReading")}<input name="onReading" maxlength="200" lang="ja" value="${escapeHtml(current?.onReading || "")}" placeholder="カイ、エ"></label></div>
@@ -2785,7 +2804,7 @@ async function saveLookLearn(form) {
   const point = {
     lessonNumber,
     order,
-    level: String(formData.get("level") || "N5").trim(),
+    level: String(formData.get("level") || "N5-N4").trim(),
     kanji: String(formData.get("kanji") || "").trim(),
     hanViet: String(formData.get("hanViet") || "").trim(),
     meaning: String(formData.get("meaning") || "").trim(),
@@ -2875,7 +2894,7 @@ async function importLookLearnFiles(input) {
           batch.set(doc(state.db, "looklearn", looklearnDocId(lessonNumber, order)), {
             lessonNumber,
             order,
-            level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : levelFromLessonNumber(lessonNumber),
+            level: typeof entry.level === "string" && entry.level.trim() ? entry.level.trim() : looklearnLevelFromLesson(lessonNumber),
             kanji: kanji.slice(0, 10),
             hanViet: typeof entry.hanViet === "string" ? entry.hanViet.trim().slice(0, 50) : "",
             meaning: typeof entry.meaning === "string" ? entry.meaning.trim().slice(0, 1000) : "",
