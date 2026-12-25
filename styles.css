@@ -140,6 +140,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .reading-side-option { min-height: 34px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 600; }
 .reading-side-option:hover { border-color: var(--accent); }
 .reading-side-option.selected { border-color: var(--accent); background: var(--accent-dark); color: var(--accent); }
+.kanji-mode-switch { display: inline-flex; gap: 8px; margin-bottom: 10px; }
+.kanji-mode-option { min-height: 34px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 600; }
+.kanji-mode-option:hover { border-color: var(--accent); }
+.kanji-mode-option.selected { border-color: var(--accent); background: var(--accent-dark); color: var(--accent); }
 .icon-button { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 17px; transition: .18s; }
 .icon-button:hover { border-color: var(--border-strong); color: var(--accent); }
 .icon-button.compact { width: 28px; height: 28px; font-size: 14px; }

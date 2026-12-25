@@ -191,6 +191,11 @@ const STRINGS = {
     noKanji: "Chưa có kanji",
     adminAddKanji: "Quản trị viên cần thêm kanji trong phần quản trị.",
     noLookLearn: "Chưa có Look & Learn",
+    kanjiModeLabel: "Chế độ học Kanji",
+    adminTabKanjiStd: "Kanji - Standard",
+    adminTabKanjiLL: "Kanji - Look & Learn",
+    kanjiModeStandard: "Standard",
+    kanjiModeLookLearn: "Look & Learn",
     looklearnEyebrow: "Thẻ trực quan",
     looklearnNumberPlaceholder: "Ví dụ: 1-32 (N5-N4), 33-67 (N3-N2)",
     looklearnRangeNN54: "bài 1-32",
@@ -698,6 +703,11 @@ const STRINGS = {
     noKanji: "No kanji yet",
     adminAddKanji: "The administrator needs to add kanji in the admin area.",
     noLookLearn: "No Look & Learn yet",
+    kanjiModeLabel: "Kanji study mode",
+    adminTabKanjiStd: "Kanji - Standard",
+    adminTabKanjiLL: "Kanji - Look & Learn",
+    kanjiModeStandard: "Standard",
+    kanjiModeLookLearn: "Look & Learn",
     looklearnEyebrow: "Visual cards",
     looklearnNumberPlaceholder: "e.g. 1-32 (N5-N4), 33-67 (N3-N2)",
     looklearnRangeNN54: "lessons 1-32",
@@ -1090,6 +1100,8 @@ const state = {
   kanjiEditId: null,
   kanjiQueue: [],
   kanjiKnown: [],
+  // Kanji page mode: "standard" (kanji collection) or "looklearn" (Look & Learn deck)
+  kanjiMode: "standard",
   looklearnLessons: [],
   looklearnLevel: "N5-N4",
   looklearnSelectedNumbers: [],
@@ -1505,9 +1517,6 @@ function updateUserChrome() {
   document.querySelectorAll('[data-nav="dictionary"]').forEach((item) => {
     item.hidden = !state.authReady || !state.user;
   });
-  document.querySelectorAll('[data-nav="looklearn"]').forEach((item) => {
-    item.hidden = !state.authReady || !state.user;
-  });
   applyStaticChrome();
 }
 
@@ -1533,7 +1542,8 @@ function render() {
   const pageLabel = document.querySelector("#page-label");
   if (state.route === "profile" && !state.user) pageLabel.textContent = t("login");
   else pageLabel.innerHTML = `${escapeHtml(routeLabel(state.route))}${pageEm ? ` <em lang="ja">${pageEm}</em>` : ""}`;
-  document.querySelectorAll("[data-nav]").forEach((item) => item.classList.toggle("active", item.dataset.nav === state.route));
+  // Look & Learn lives under the Kanji nav item
+  document.querySelectorAll("[data-nav]").forEach((item) => item.classList.toggle("active", item.dataset.nav === state.route || (state.route === "looklearn" && item.dataset.nav === "kanji")));
   updateUserChrome();
   if (state.route === "practice") view.innerHTML = renderPractice();
   if (state.route === "grammar") view.innerHTML = renderGrammar();
@@ -1996,6 +2006,12 @@ function applyLessonRange(page) {
   render();
 }
 
+// Kanji page mode switcher: Standard (kanji collection) vs Look & Learn deck
+function renderKanjiModeSwitch() {
+  const modes = [["standard", t("kanjiModeStandard")], ["looklearn", t("kanjiModeLookLearn")]];
+  return `<div class="kanji-mode-switch" role="tablist" aria-label="${t("kanjiModeLabel")}">${modes.map(([mode, label]) => `<button type="button" class="kanji-mode-option${(state.kanjiMode || "standard") === mode ? " selected" : ""}" data-action="set-kanji-mode" data-mode="${mode}" role="tab" aria-selected="${(state.kanjiMode || "standard") === mode}">${label}</button>`).join("")}</div>`;
+}
+
 function renderKanjiDetail(point) {
   const meaning = String(point.meaning || "").trim();
   const kunReading = String(point.kunReading || "").trim();
@@ -2011,7 +2027,7 @@ function renderKanjiDetail(point) {
 // Look & Learn: same study/list UI as Kanji, backed by the "looklearn" collection
 function renderLookLearn() {
   const points = looklearnPoints();
-  const lessonSelector = renderLookLearnLessonSelector();
+  const lessonSelector = renderKanjiModeSwitch() + renderLookLearnLessonSelector();
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
@@ -2091,7 +2107,7 @@ function renderLookLearn() {
 
 function renderKanji() {
   const points = kanjiPoints();
-  const lessonSelector = renderKanjiLessonSelector();
+  const lessonSelector = renderKanjiModeSwitch() + renderKanjiLessonSelector();
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
@@ -2294,9 +2310,9 @@ function renumberLessonFlashcards() {
 
 function renderAdmin() {
   if (!hasManagementAccess()) return renderSetupNotice();
-  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">${t("tabsLessons")}</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">Kanji <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "looklearn" ? "selected" : ""}" data-admin-tab="looklearn">Look &amp; Learn <span>${state.looklearnLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">${t("tabsGrammar")} <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">${t("tabsStudents")} <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">${t("tabsRoles")}</button>` : ""}</div>`;
-  if (state.adminTab === "kanji") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("kanjiEyebrow")}</p><h1>Kanji <em>漢字</em></h1><p>${t("kanjiAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="kanji-import">${t("importJson")}</button><input type="file" data-kanji-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-kanji">${t("newKanji")}</button></div></section>${tabs}${renderAdminKanji()}`;
-  if (state.adminTab === "looklearn") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("looklearnEyebrow")}</p><h1>Look &amp; Learn <em>見学</em></h1><p>${t("looklearnAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="looklearn-import">${t("importJson")}</button><input type="file" data-looklearn-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-looklearn">${t("newKanji")}</button></div></section>${tabs}${renderAdminLookLearn()}`;
+  const tabs = `<div class="admin-tabs"><button class="admin-tab ${state.adminTab === "lessons" ? "selected" : ""}" data-admin-tab="lessons">${t("tabsLessons")}</button><button class="admin-tab ${state.adminTab === "kanji" ? "selected" : ""}" data-admin-tab="kanji">${t("adminTabKanjiStd")} <span>${state.kanjiLessons.length}</span></button><button class="admin-tab ${state.adminTab === "looklearn" ? "selected" : ""}" data-admin-tab="looklearn">${t("adminTabKanjiLL")} <span>${state.looklearnLessons.length}</span></button><button class="admin-tab ${state.adminTab === "grammar" ? "selected" : ""}" data-admin-tab="grammar">${t("tabsGrammar")} <span>${state.grammarLessons.length}</span></button><button class="admin-tab ${state.adminTab === "students" ? "selected" : ""}" data-admin-tab="students">${t("tabsStudents")} <span>${state.students.length}</span></button>${state.isAdmin ? `<button class="admin-tab ${state.adminTab === "roles" ? "selected" : ""}" data-admin-tab="roles">${t("tabsRoles")}</button>` : ""}</div>`;
+  if (state.adminTab === "kanji") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("kanjiEyebrow")}</p><h1>${t("adminTabKanjiStd")} <em>漢字</em></h1><p>${t("kanjiAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="kanji-import">${t("importJson")}</button><input type="file" data-kanji-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-kanji">${t("newKanji")}</button></div></section>${tabs}${renderAdminKanji()}`;
+  if (state.adminTab === "looklearn") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("looklearnEyebrow")}</p><h1>${t("adminTabKanjiLL")} <em>見学</em></h1><p>${t("looklearnAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="looklearn-import">${t("importJson")}</button><input type="file" data-looklearn-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-looklearn">${t("newKanji")}</button></div></section>${tabs}${renderAdminLookLearn()}`;
   if (state.adminTab === "grammar") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("grammarEyebrow")}</p><h1>${t("grammarHeading")} <em>文法</em></h1><p>${t("grammarAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="grammar-import">${t("importJson")}</button><input type="file" data-grammar-json-file accept=".json,application/json" multiple hidden><button class="button button-primary" data-action="new-grammar">${t("newGrammar")}</button></div></section>${tabs}${renderAdminGrammar()}`;
   if (state.adminTab === "roles" && state.isAdmin) return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("rolesEyebrow")}</p><h1>${t("tabsRoles")} <em>権限</em></h1><p>${t("rolesAdminSub")}</p></div><button class="button button-quiet" data-action="refresh-users">${t("refresh")}</button></section>${tabs}${renderAdminRoles()}`;
   if (state.adminTab === "students") return `<section class="page-intro admin-heading"><div><p class="eyebrow">${t("studentsEyebrow")}</p><h1>${t("tabsStudents")} <em>学習者</em></h1><p>${t("studentsAdminSub")}</p></div><div class="admin-heading-actions"><button class="button button-quiet" data-action="refresh-students">${t("refresh")}</button></div></section>${state.studentError ? `<div class="error-banner" role="alert">${escapeHtml(state.studentError)}</div>` : ""}${tabs}${renderAdminStudents()}`;
@@ -2529,7 +2545,8 @@ async function importGrammarFiles(input) {
           }
         }
         if (batchCount) await batch.commit();
-      } catch {
+      } catch (error) {
+        console.error(`Import failed for a file (imported so far: ${imported}).`, error);
         failed += 1;
       }
     }
@@ -2726,7 +2743,8 @@ async function importKanjiFiles(input) {
           }
         }
         if (batchCount) await batch.commit();
-      } catch {
+      } catch (error) {
+        console.error(`Import failed for a file (imported so far: ${imported}).`, error);
         failed += 1;
       }
     }
@@ -2912,7 +2930,8 @@ async function importLookLearnFiles(input) {
           }
         }
         if (batchCount) await batch.commit();
-      } catch {
+      } catch (error) {
+        console.error(`Import failed for a file (imported so far: ${imported}).`, error);
         failed += 1;
       }
     }
@@ -5048,6 +5067,17 @@ document.addEventListener("click", async (event) => {
       document.querySelector("[data-kanji-json-file]")?.click();
       break;
     // Look & Learn mirrors the kanji actions against its own deck/collection
+    case "set-kanji-mode": {
+      const mode = target.dataset.mode === "looklearn" ? "looklearn" : "standard";
+      if (mode === state.kanjiMode) break;
+      state.kanjiMode = mode;
+      localStorage.setItem("haru-kanji-mode", mode);
+      // Leaving study mode so the other deck starts fresh
+      state.kanjiStudyMode = false;
+      state.looklearnStudyMode = false;
+      setRoute(mode === "looklearn" ? "looklearn" : "kanji");
+      break;
+    }
     case "looklearn-toggle":
       state.looklearnOpenId = state.looklearnOpenId === target.dataset.id ? null : target.dataset.id;
       render();
@@ -5521,6 +5551,7 @@ document.documentElement.dataset.theme = themeOrder.includes(localStorage.getIte
   : "dark";
 if (localStorage.getItem("haru-lang") === "en" || localStorage.getItem("haru-lang") === "vi") state.lang = localStorage.getItem("haru-lang");
 if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadingSide = "back";
+if (localStorage.getItem("haru-kanji-mode") === "looklearn") state.kanjiMode = "looklearn";
 if (localStorage.getItem("haru-auto-speak") === "") state.autoSpeak = false;
 if (localStorage.getItem("haru-meaning-first") === "1") state.meaningFirst = true;
 const todayLocale = state.lang === "en" ? "en-US" : "vi-VN";
