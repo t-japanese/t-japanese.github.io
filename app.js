@@ -1,4 +1,5 @@
 import firebaseConfig from "./firebase-config.js";
+import { formatN4Pattern, formatN4Usage } from "./grammar-format.mjs";
 
 const themeOrder = ["dark", "light", "blue", "pink", "red"];
 
@@ -1848,7 +1849,7 @@ function renderGrammarLessonSelector() {
 }
 
 function renderGrammarDetail(point) {
-  const usage = String(point.usage || "").trim();
+  const usage = grammarItemLevel(point) === "N4" ? formatN4Usage(point.usage) : String(point.usage || "").trim();
   const meaning = String(point.meaning || "").trim();
   const notes = (Array.isArray(point.notes) ? point.notes : []).filter((note) => String(note || "").trim());
   const examples = (Array.isArray(point.examples) ? point.examples : []).filter((example) => example && (String(example.ja || "").trim() || String(example.vi || "").trim()));
@@ -1923,10 +1924,11 @@ function renderGrammar() {
   const list = points.map((point) => {
     const isOpen = state.grammarOpenId === point.id;
     const pattern = String(point.pattern || "").trim();
+    const displayPattern = grammarItemLevel(point) === "N4" ? formatN4Pattern(pattern) : pattern;
     return `<article class="grammar-card ${isOpen ? "open" : ""}">
       <button type="button" class="grammar-card-head" data-action="grammar-toggle" data-id="${escapeHtml(point.id)}" aria-expanded="${isOpen}">
         <span class="grammar-number">${point.order}</span>
-        <span class="grammar-head-main"><strong lang="vi">${escapeHtml(point.title || "")}</strong>${pattern ? `<span class="grammar-pattern" lang="ja">${renderRuby(pattern)}</span>` : ""}</span>
+        <span class="grammar-head-main"><strong lang="vi">${escapeHtml(point.title || "")}</strong>${pattern ? `<span class="grammar-pattern${grammarItemLevel(point) === "N4" ? " grammar-pattern-multiline" : ""}" lang="ja">${renderRuby(displayPattern)}</span>` : ""}</span>
         <span class="grammar-chevron" aria-hidden="true">⌄</span>
       </button>
       ${isOpen ? renderGrammarDetail(point) : ""}

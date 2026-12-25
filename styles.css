@@ -349,6 +349,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .grammar-head-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .grammar-head-main strong { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 .grammar-pattern { color: var(--muted); font-family: "Noto Sans JP", sans-serif; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.grammar-pattern-multiline { white-space: pre-line; }
 .grammar-chevron { flex: 0 0 auto; color: var(--quiet); font-size: 13px; transition: transform .2s ease; }
 .grammar-card.open .grammar-chevron { transform: rotate(180deg); }
 .grammar-detail { display: grid; gap: 8px; padding: 0 13px 13px; }
