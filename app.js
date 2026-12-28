@@ -1262,6 +1262,13 @@ const practiceFlashcards = () => {
 };
 // Grammar helpers: deterministic doc id per (lesson, order) keeps imports idempotent
 const grammarDocId = (lessonNumber, order) => `bai-${String(lessonNumber).padStart(2, "0")}-${String(order).padStart(2, "0")}`;
+// Vocabulary lessons: deterministic doc id from the title keeps re-imports idempotent
+// (same title overwrites instead of creating a duplicate lesson)
+const lessonDocId = (title) => {
+  const slug = String(title || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9\u4e00-\u9faf\u3040-\u30ff]+/g, "-").replace(/^-+|-+$/g, "");
+  return `lesson-${slug || `n-${Date.now()}`}`.slice(0, 120);
+};
 // Lesson numbers are disjoint per level (same as kanji): N5=1..25, N4=26..50, N3=51..68, N2=69..92, N1=93..154
 const levelFromLessonNumber = (lessonNumber) => {
   const n = Number(lessonNumber) || 0;
@@ -4120,7 +4127,7 @@ async function importLessonFlashcards(input) {
               updatedAt: serverTimestamp(),
               createdAt: serverTimestamp()
             };
-            await state.firestore.setDoc(doc(collection(state.db, "lessons")), lesson);
+            await state.firestore.setDoc(doc(state.db, "lessons", lessonDocId(lesson.title)), lesson, { merge: true });
             importedLessons += 1;
             importedCards += cards.length;
           }
@@ -4154,7 +4161,7 @@ async function importLessonFlashcards(input) {
           updatedAt: serverTimestamp(),
           createdAt: serverTimestamp()
         };
-        await state.firestore.setDoc(doc(collection(state.db, "lessons")), lesson);
+        await state.firestore.setDoc(doc(state.db, "lessons", lessonDocId(lesson.title)), lesson, { merge: true });
         importedLessons += 1;
         importedCards += cards.length;
       } catch (error) {
