@@ -1107,7 +1107,7 @@ const state = {
   kanjiEditId: null,
   kanjiQueue: [],
   kanjiKnown: [],
-  // Kanji page mode: "standard" (kanji collection) or "looklearn" (Look & Learn deck)
+  // Kanji page mode, derived from the route in renderKanji/renderLookLearn
   kanjiMode: "standard",
   // Look & Learn focus: false = all words, true = only highlighted (main) words
   looklearnFocusHighlight: false,
@@ -2055,6 +2055,8 @@ function renderKanjiDetail(point, options = {}) {
 
 // Look & Learn: same study/list UI as Kanji, backed by the "looklearn" collection
 function renderLookLearn() {
+  // Mode follows the route: #/kanji = Standard, #/looklearn = Look & Learn
+  state.kanjiMode = "looklearn";
   const points = looklearnPoints();
   const lessonSelector = renderKanjiModeSwitch() + renderLookLearnFocusToggle() + renderLookLearnLessonSelector();
   if (!points.length) {
@@ -2135,6 +2137,8 @@ function renderLookLearn() {
 }
 
 function renderKanji() {
+  // Mode follows the route: #/kanji = Standard, #/looklearn = Look & Learn
+  state.kanjiMode = "standard";
   const points = kanjiPoints();
   const lessonSelector = renderKanjiModeSwitch() + renderKanjiLessonSelector();
   if (!points.length) {
@@ -5101,8 +5105,6 @@ document.addEventListener("click", async (event) => {
     case "set-kanji-mode": {
       const mode = target.dataset.mode === "looklearn" ? "looklearn" : "standard";
       if (mode === state.kanjiMode) break;
-      state.kanjiMode = mode;
-      localStorage.setItem("haru-kanji-mode", mode);
       // Leaving study mode so the other deck starts fresh
       state.kanjiStudyMode = false;
       state.looklearnStudyMode = false;
@@ -5593,7 +5595,6 @@ document.documentElement.dataset.theme = themeOrder.includes(localStorage.getIte
   : "dark";
 if (localStorage.getItem("haru-lang") === "en" || localStorage.getItem("haru-lang") === "vi") state.lang = localStorage.getItem("haru-lang");
 if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadingSide = "back";
-if (localStorage.getItem("haru-kanji-mode") === "looklearn") state.kanjiMode = "looklearn";
 if (localStorage.getItem("haru-looklearn-focus") === "1") state.looklearnFocusHighlight = true;
 if (localStorage.getItem("haru-auto-speak") === "") state.autoSpeak = false;
 if (localStorage.getItem("haru-meaning-first") === "1") state.meaningFirst = true;
