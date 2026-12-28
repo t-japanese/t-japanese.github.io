@@ -145,14 +145,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .kanji-mode-option:hover { border-color: var(--accent); }
 .kanji-mode-option.selected { border-color: var(--accent); background: var(--accent-dark); color: var(--accent); }
 .kanji-word-main-badge { margin-left: 5px; color: var(--accent); font-size: 10px; }
-/* Sliding switch: Tất cả <-> Từ highlighted (label sits in the track, thumb slides over it) */
+/* Sliding switch: Tất cả <-> Từ highlighted (label sits opposite the thumb, never covered) */
 .focus-switch { border: 0; padding: 0; background: transparent; cursor: pointer; }
-.focus-switch-track { position: relative; display: inline-flex; align-items: center; width: 128px; height: 28px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--border-strong); background: var(--surface); transition: background .18s ease, border-color .18s ease; }
+.lesson-picker-bar .focus-switch { margin-left: 6px; }
+.focus-switch-track { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; width: 128px; height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--border-strong); background: var(--surface); transition: background .18s ease, border-color .18s ease; }
 .focus-switch-label { color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; transition: color .18s ease; }
-.focus-switch-thumb { position: absolute; top: 2px; left: 2px; width: 34px; height: 22px; border-radius: 99px; background: var(--surface-3, #fff); border: 1px solid var(--border-strong); box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: transform .18s ease; }
-.focus-switch.on .focus-switch-track { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.focus-switch-thumb { position: absolute; top: 2px; left: 2px; width: 38px; height: 22px; border-radius: 99px; background: var(--surface-3, #fff); border: 1px solid var(--border-strong); box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: transform .18s ease; }
+.focus-switch.on .focus-switch-track { justify-content: flex-start; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 .focus-switch.on .focus-switch-label { color: var(--accent); }
-.focus-switch.on .focus-switch-thumb { transform: translateX(88px); }
+.focus-switch.on .focus-switch-thumb { transform: translateX(84px); }
 .icon-button { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 17px; transition: .18s; }
 .icon-button:hover { border-color: var(--border-strong); color: var(--accent); }
 .icon-button.compact { width: 28px; height: 28px; font-size: 14px; }
