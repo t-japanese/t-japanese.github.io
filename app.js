@@ -1674,6 +1674,10 @@ function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiS
   const minNumber = Math.min(...numbers);
   const maxNumber = Math.max(...numbers);
   const levelChips = levels.map((item) => `<button type="button" class="lesson-chip lesson-chip-level${item === level ? " is-selected" : ""}" data-action="${page}-level" data-level="${item}" aria-pressed="${item === level}">${item}</button>`).join("");
+  // Look & Learn only: toggle between all words and highlighted (main) words
+  const focusChip = page === "looklearn"
+    ? `<button type="button" class="lesson-chip lesson-chip-mode${state.looklearnFocusHighlight ? " is-selected" : ""}" data-action="set-looklearn-focus" data-focus="${state.looklearnFocusHighlight ? "all" : "main"}" aria-pressed="${state.looklearnFocusHighlight}" title="${t("focusLabel")}"><span aria-hidden="true">★</span>${state.looklearnFocusHighlight ? t("focusMainWords") : t("focusAllWords")}</button>`
+    : "";
   const lessonChips = visibleLessons.length ? visibleLessons.map((lesson) => {
     const isSelected = selectedSet.has(lesson.key);
     const name = lesson.title || `${t("lessonWord")} ${lesson.number}`;
@@ -1688,6 +1692,7 @@ function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiS
         <div class="lesson-picker-bar">
           <span class="lesson-picker-caption">${t("level")}</span>${levelChips}
           <span class="lesson-picker-sep" aria-hidden="true"></span>
+          ${focusChip}
           <button type="button" class="lesson-chip lesson-chip-mode${multiSelect ? " is-selected" : ""}" data-action="${page}-multi" aria-pressed="${multiSelect}">${t("multiSelect")}</button>
           <span class="lesson-range"><input type="number" inputmode="numeric" id="${page}-range-from" min="${minNumber}" max="${maxNumber}" placeholder="${t("fromLesson")}" aria-label="${t("fromLesson")}"><span class="lesson-range-arrow" aria-hidden="true">→</span><input type="number" inputmode="numeric" id="${page}-range-to" min="${minNumber}" max="${maxNumber}" placeholder="${t("toLesson")}" aria-label="${t("toLesson")}"><button type="button" class="lesson-chip lesson-chip-apply" data-action="${page}-range">${t("apply")}</button></span>
         </div>
@@ -2031,12 +2036,6 @@ function renderKanjiModeSwitch() {
   return `<div class="kanji-mode-switch" role="tablist" aria-label="${t("kanjiModeLabel")}">${modes.map(([mode, label]) => `<button type="button" class="kanji-mode-option${(state.kanjiMode || "standard") === mode ? " selected" : ""}" data-action="set-kanji-mode" data-mode="${mode}" role="tab" aria-selected="${(state.kanjiMode || "standard") === mode}">${label}</button>`).join("")}</div>`;
 }
 
-// Look & Learn word scope: all words or only the highlighted (main) ones
-function renderLookLearnFocusToggle() {
-  const options = [["all", t("focusAllWords")], ["main", t("focusMainWords")]];
-  return `<div class="kanji-mode-switch" role="radiogroup" aria-label="${t("focusLabel")}">${options.map(([value, label]) => `<button type="button" class="kanji-mode-option${(state.looklearnFocusHighlight ? "main" : "all") === value ? " selected" : ""}" data-action="set-looklearn-focus" data-focus="${value}" role="radio" aria-checked="${(state.looklearnFocusHighlight ? "main" : "all") === value}">${label}</button>`).join("")}</div>`;
-}
-
 function renderKanjiDetail(point, options = {}) {
   const isLookLearn = options.looklearn === true;
   const meaning = String(point.meaning || "").trim();
@@ -2058,7 +2057,7 @@ function renderLookLearn() {
   // Mode follows the route: #/kanji = Standard, #/looklearn = Look & Learn
   state.kanjiMode = "looklearn";
   const points = looklearnPoints();
-  const lessonSelector = renderKanjiModeSwitch() + renderLookLearnFocusToggle() + renderLookLearnLessonSelector();
+  const lessonSelector = renderKanjiModeSwitch() + renderLookLearnLessonSelector();
   if (!points.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
@@ -5112,13 +5111,16 @@ document.addEventListener("click", async (event) => {
       break;
     }
     case "set-looklearn-focus": {
+      // Toggle chip inside the lesson picker; data-focus = the state to switch TO
       const focusMain = target.dataset.focus === "main";
-      if (focusMain === state.looklearnFocusHighlight) break;
       state.looklearnFocusHighlight = focusMain;
       localStorage.setItem("haru-looklearn-focus", focusMain ? "1" : "");
       // Reset the deck signature so the queue rebuilds with the new word scope
       state.looklearnDeckSignature = "";
       state.looklearnStudyMode = false;
+      render();
+      // render() resets the open picker - reopen it so the admin keeps their place
+      state.lessonPickerOpen = "looklearn";
       render();
       break;
     }
