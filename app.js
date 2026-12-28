@@ -1674,9 +1674,9 @@ function renderLessonPicker(page, { levels, level, lessons, selectedKeys, multiS
   const minNumber = Math.min(...numbers);
   const maxNumber = Math.max(...numbers);
   const levelChips = levels.map((item) => `<button type="button" class="lesson-chip lesson-chip-level${item === level ? " is-selected" : ""}" data-action="${page}-level" data-level="${item}" aria-pressed="${item === level}">${item}</button>`).join("");
-  // Look & Learn only: toggle between all words and highlighted (main) words
+  // Look & Learn only: sliding switch between all words and highlighted (main) words
   const focusChip = page === "looklearn"
-    ? `<button type="button" class="lesson-chip lesson-chip-mode${state.looklearnFocusHighlight ? " is-selected" : ""}" data-action="set-looklearn-focus" data-focus="${state.looklearnFocusHighlight ? "all" : "main"}" aria-pressed="${state.looklearnFocusHighlight}" title="${t("focusLabel")}"><span aria-hidden="true">★</span>${state.looklearnFocusHighlight ? t("focusMainWords") : t("focusAllWords")}</button>`
+    ? `<button type="button" class="focus-switch${state.looklearnFocusHighlight ? " on" : ""}" data-action="set-looklearn-focus" data-focus="${state.looklearnFocusHighlight ? "all" : "main"}" role="switch" aria-checked="${state.looklearnFocusHighlight}" title="${t("focusLabel")}"><span class="focus-switch-track"><span class="focus-switch-label">${state.looklearnFocusHighlight ? t("focusMainWords") : t("focusAllWords")}</span><span class="focus-switch-thumb"></span></span></button>`
     : "";
   const lessonChips = visibleLessons.length ? visibleLessons.map((lesson) => {
     const isSelected = selectedSet.has(lesson.key);
