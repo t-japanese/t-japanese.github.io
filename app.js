@@ -1439,7 +1439,7 @@ function authErrorMessage(error) {
 }
 
 function adjustTextScale(change) {
-  state.textScale = Math.min(1.3, Math.max(0.8, Number((state.textScale + change).toFixed(2))));
+  state.textScale = Math.min(1.6, Math.max(0.8, Number((state.textScale + change).toFixed(2))));
   document.documentElement.style.setProperty("--ui-scale", String(state.textScale));
   localStorage.setItem("haru-text-scale", String(state.textScale));
 }
@@ -1462,7 +1462,7 @@ function applyStoredPreferences(preferences) {
     localStorage.setItem("haru-auto-speak", preferences.autoSpeak ? "1" : "");
   }
   const textScale = Number(preferences?.textScale);
-  if (!themeOrder.includes(preferences?.theme) || !Number.isFinite(textScale) || textScale < 0.8 || textScale > 1.3) return false;
+  if (!themeOrder.includes(preferences?.theme) || !Number.isFinite(textScale) || textScale < 0.8 || textScale > 1.6) return false;
   document.documentElement.dataset.theme = preferences.theme;
   state.textScale = textScale;
   document.documentElement.style.setProperty("--ui-scale", String(textScale));
@@ -5598,6 +5598,14 @@ if (localStorage.getItem("haru-kanji-reading-side") === "back") state.kanjiReadi
 if (localStorage.getItem("haru-looklearn-focus") === "1") state.looklearnFocusHighlight = true;
 if (localStorage.getItem("haru-auto-speak") === "") state.autoSpeak = false;
 if (localStorage.getItem("haru-meaning-first") === "1") state.meaningFirst = true;
+// Restore the text scale on boot (clamped to the 0.8-1.6 range)
+{
+  const storedScale = Number(localStorage.getItem("haru-text-scale"));
+  if (Number.isFinite(storedScale) && storedScale >= 0.8 && storedScale <= 1.6) {
+    state.textScale = storedScale;
+    document.documentElement.style.setProperty("--ui-scale", String(storedScale));
+  }
+}
 const todayLocale = state.lang === "en" ? "en-US" : "vi-VN";
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat(todayLocale, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 render();

@@ -337,7 +337,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .practice-hint { margin: 10px 0 0; color: var(--quiet); font-size: 10px; text-align: center; }
 
 /* Grammar section */
-.grammar-wrap { width: min(100%, 900px); margin: 0 auto; }
+.grammar-wrap { width: min(100%, 1040px); margin: 0 auto; }
 .grammar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
 .grammar-count { color: var(--quiet); font-size: 10px; font-weight: 700; letter-spacing: .5px; }
 .grammar-list { display: grid; gap: 8px; }
@@ -349,14 +349,14 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .grammar-number.small { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 7px; font-size: 10px; }
 .grammar-head-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .grammar-head-main strong { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
-.grammar-pattern { color: var(--muted); font-family: "Noto Sans JP", sans-serif; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.grammar-pattern { color: var(--muted); font-family: "Noto Sans JP", sans-serif; font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
 .grammar-pattern-multiline { white-space: pre-line; }
 .grammar-chevron { flex: 0 0 auto; color: var(--quiet); font-size: 13px; transition: transform .2s ease; }
 .grammar-card.open .grammar-chevron { transform: rotate(180deg); }
 .grammar-detail { display: grid; gap: 8px; padding: 0 13px 13px; }
 .grammar-zone { display: grid; gap: 5px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); }
 .grammar-zone-label { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; }
-.grammar-zone p { margin: 0; font-size: 11.5px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.grammar-zone p { margin: 0; font-size: 13.5px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-line; }
 .grammar-meaning { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .grammar-meaning .grammar-zone-label { color: var(--accent); }
 .grammar-meaning p { font-weight: 600; }
@@ -365,11 +365,12 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .grammar-examples { border-color: var(--border-strong); }
 .grammar-example { display: grid; gap: 2px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
 .grammar-example:last-child { border-bottom: 0; padding-bottom: 0; }
-.grammar-example p { margin: 0; font-family: "Noto Sans JP", sans-serif; font-size: 12px; line-height: 1.55; }
-.grammar-example small { color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+.grammar-example p { margin: 0; font-family: "Noto Sans JP", sans-serif; font-size: 14px; line-height: 1.9; }
+.grammar-example rt, .grammar-zone rt { font-size: 0.55em; }
+.grammar-example small { color: var(--muted); font-size: 12px; line-height: 1.6; }
 .grammar-notes { border-color: color-mix(in srgb, #ff8a45 40%, var(--border)); background: color-mix(in srgb, #ff8a45 7%, transparent); }
 .grammar-notes .grammar-zone-label { color: #ff8a45; }
-.grammar-notes p { font-size: 11px; }
+.grammar-notes p { font-size: 13px; }
 .grammar-tables { border-color: color-mix(in srgb, #b58aff 40%, var(--border)); background: color-mix(in srgb, #b58aff 6%, transparent); }
 .grammar-tables .grammar-zone-label { color: #b58aff; }
 .grammar-table { border-collapse: collapse; width: 100%; font-size: 11px; }
@@ -378,11 +379,11 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .grammar-table td { font-family: "Noto Sans JP", sans-serif; }
 .grammar-mistakes { border-color: color-mix(in srgb, #ff5d5d 40%, var(--border)); background: color-mix(in srgb, #ff5d5d 6%, transparent); }
 .grammar-mistakes .grammar-zone-label { color: #ff5d5d; }
-.grammar-mistake { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 11px; }
+.grammar-mistake { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
 .grammar-mistake:last-child { border-bottom: 0; padding-bottom: 0; }
 .grammar-mistake-ng { color: #ff5d5d; font-family: "Noto Sans JP", sans-serif; }
 .grammar-mistake-ok { color: var(--accent); font-family: "Noto Sans JP", sans-serif; }
-.grammar-mistake small { color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+.grammar-mistake small { color: var(--muted); font-size: 12px; line-height: 1.6; }
 .grammar-note-row { display: flex; align-items: center; gap: 8px; }
 .grammar-note-row input { flex: 1; min-height: 36px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 11px; }
 .grammar-example-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
