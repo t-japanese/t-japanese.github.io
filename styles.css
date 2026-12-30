@@ -154,6 +154,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .focus-switch.on .focus-switch-track { justify-content: flex-start; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 .focus-switch.on .focus-switch-label { color: var(--accent); }
 .focus-switch.on .focus-switch-thumb { transform: translateX(84px); }
+/* Resume banner: "continue where you left off?" above the study deck */
+.resume-banner { width: min(100%, 1040px); display: flex; align-items: center; gap: 12px; margin: 0 auto 14px; padding: 10px 16px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); border-radius: 11px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font-size: 12px; }
+.resume-banner > span:first-child { color: var(--accent); font-size: 16px; }
+.resume-yes { min-height: 30px; padding: 0 14px; font-size: 11px; }
+.resume-no { color: var(--muted); font-size: 11px; }
 .icon-button { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 17px; transition: .18s; }
 .icon-button:hover { border-color: var(--border-strong); color: var(--accent); }
 .icon-button.compact { width: 28px; height: 28px; font-size: 14px; }
@@ -329,6 +334,8 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard.drag-right .flashcard-swipe-known, .flashcard.drag-left .flashcard-swipe-not-known { opacity: var(--swipe-progress, 0); }
 .practice-controls { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .practice-review-actions, .practice-deck-actions, .practice-undo-actions { display: flex; align-items: center; gap: 10px; }
+.practice-undo-actions { margin-right: auto; }
+.practice-deck-actions { margin-left: auto; }
 .practice-review-button { min-width: 0; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface-2); color: var(--text); cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 700; transition: transform .16s ease, filter .16s ease; }
 .practice-review-button:hover { filter: brightness(1.12); transform: translateY(-2px); }
 .practice-review-button > span { font-size: 14px; line-height: 1; }

@@ -194,6 +194,9 @@ const STRINGS = {
     noLookLearn: "Chưa có Look & Learn",
     kanjiModeLabel: "Chế độ học Kanji",
     focusLabel: "Phạm vi từ vựng",
+    resumeAsk: "Tiếp tục học từ vị trí lần trước?",
+    resumeContinue: "Tiếp tục",
+    resumeStartOver: "Học từ đầu",
     focusAllWords: "Tất cả",
     focusMainWords: "Từ highlighted",
     adminTabKanjiStd: "Kanji - Standard",
@@ -709,6 +712,9 @@ const STRINGS = {
     noLookLearn: "No Look & Learn yet",
     kanjiModeLabel: "Kanji study mode",
     focusLabel: "Word scope",
+    resumeAsk: "Continue from where you left off?",
+    resumeContinue: "Continue",
+    resumeStartOver: "Start over",
     focusAllWords: "All",
     focusMainWords: "Highlighted words",
     adminTabKanjiStd: "Kanji - Standard",
@@ -1111,6 +1117,8 @@ const state = {
   kanjiMode: "standard",
   // Look & Learn focus: false = all words, true = only highlighted (main) words
   looklearnFocusHighlight: false,
+  // Resume prompt: page + saved card id awaiting the user's continue/dismiss choice
+  resumePrompt: null,
   looklearnLessons: [],
   looklearnLevel: "N5-N4",
   looklearnSelectedNumbers: [],
@@ -1589,6 +1597,49 @@ function renderSetupNotice() {
   return `<div class="setup-notice"><span class="notice-symbol">i</span><div>${notice}</div></div>`;
 }
 
+// Resume position: remember the last studied card per page so returning to the same
+// deck can offer "continue where you left off". Stored in localStorage as
+// haru-resume-<page> = { signature, cardId }. Cleared when the deck is reset/finished.
+const RESUME_PAGES = ["practice", "grammar", "kanji", "looklearn"];
+const resumeStorageKey = (page) => `haru-resume-${page}`;
+const readResumePosition = (page) => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(resumeStorageKey(page)) || "null");
+    return raw && typeof raw.signature === "string" && typeof raw.cardId === "string" ? raw : null;
+  } catch {
+    return null;
+  }
+};
+const writeResumePosition = (page, signature, cardId) => {
+  try {
+    localStorage.setItem(resumeStorageKey(page), JSON.stringify({ signature, cardId }));
+  } catch { /* storage full - resume is best-effort */ }
+};
+const clearResumePosition = (page) => {
+  try {
+    localStorage.removeItem(resumeStorageKey(page));
+  } catch { /* ignore */ }
+};
+
+// Called right after a deck sync inside render: if a saved position exists for this
+// exact deck and it still points to a queued card, offer to continue from there (once).
+const maybeOfferResume = (page, signature, queue, cardIdOf) => {
+  if (state.resumePrompt) return; // a prompt is already pending
+  const saved = readResumePosition(page);
+  if (!saved || saved.signature !== signature || saved.cardId === queue[0]) return;
+  if (!queue.includes(saved.cardId)) {
+    clearResumePosition(page);
+    return;
+  }
+  state.resumePrompt = { page, signature, cardId: saved.cardId };
+};
+
+// Banner shown at the top of the study deck when a saved position exists
+const renderResumeBanner = () => {
+  if (!state.resumePrompt) return "";
+  return `<div class="resume-banner" role="status"><span aria-hidden="true">↻</span><span>${t("resumeAsk")}</span><button type="button" class="button button-primary resume-yes" data-action="resume-continue">${t("resumeContinue")}</button><button type="button" class="text-button resume-no" data-action="resume-dismiss">${t("resumeStartOver")}</button></div>`;
+};
+
 function syncPracticeDeck(cards) {
   const signature = JSON.stringify(cards.map((card) => [card.id, card.front, card.reading, card.back]));
   if (state.practiceDeckSignature === signature) return;
@@ -1730,6 +1781,7 @@ function renderPractice() {
   void ensurePracticeLearningSession(cards);
   const lessonSelector = renderPracticeLessonSelector();
   syncPracticeDeck(cards);
+  maybeOfferResume("practice", state.practiceDeckSignature, state.practiceQueue, (id) => id);
   if (!cards.length) {
     const guest = !state.user && !hasManagementAccess();
     const accessPending = state.user && !hasManagementAccess() && !studentAccessReady();
@@ -1759,7 +1811,7 @@ function renderPractice() {
     ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("jpWordFace")}</span><strong>${front}</strong>${card.reading && readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`
     : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.practiceRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.back)}</strong>${readingOnBack ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${card.lessonTitle}${card.level ? ` · ${card.level}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">知</span></span>`;
   const speakButton = `<button type="button" class="flashcard-speak${state.autoSpeak === false ? " is-muted" : ""}" data-action="speak-card" aria-label="${state.autoSpeak === false ? t("speakerOn") : t("speakerOff")}" aria-pressed="${state.autoSpeak !== false}" title="${state.autoSpeak === false ? t("speakerMutedTitle") : t("speakerTitle")}">${state.autoSpeak === false ? "🔇" : "🔊"}</button>`;
-  return `<section class="practice-wrap">${lessonSelector}<div class="practice-topline">
+  return `<section class="practice-wrap">${lessonSelector}${renderResumeBanner()}<div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${notKnown}</i>${t("notKnownBadge")}</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${cards.length}" aria-valuenow="${known}" aria-label="${t("practiceProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
@@ -1905,6 +1957,7 @@ function renderGrammar() {
   }
   if (state.grammarStudyMode) {
     syncGrammarDeck(points);
+    maybeOfferResume("grammar", state.grammarDeckSignature, state.grammarQueue, (id) => id);
     if (!state.grammarQueue.length) {
       return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteGrammar", { known: state.grammarKnown.length, total: points.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="grammar-reset">${t("resetRound")}</button>${state.grammarHistory.length ? `<button class="button button-quiet" data-action="grammar-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
     }
@@ -1923,7 +1976,7 @@ function renderGrammar() {
       ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("patternLabel")}</span><strong lang="ja">${renderRuby(pattern)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`
       : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.grammarRevealed}"><span class="flashcard-label">${t("meaningLabel")}</span><strong lang="vi">${escapeHtml(meaning)}</strong><small>${escapeHtml(t("grammarCardOf", { number: point.lessonNumber, title: point.title || "" }))}</small><span class="card-watermark" aria-hidden="true">意</span></span>`;
     return `${lessonSelector}
-      <section class="practice-wrap"><div class="practice-topline">
+      ${renderResumeBanner()}<section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${points.length - known}</i>${t("notKnownBadge")}</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${points.length}" aria-valuenow="${known}" aria-label="${t("grammarProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
@@ -2074,6 +2127,7 @@ function renderLookLearn() {
   }
   if (state.looklearnStudyMode) {
     syncLookLearnDeck(points);
+    maybeOfferResume("looklearn", state.looklearnDeckSignature, state.looklearnQueue, (id) => id);
     const allCards = kanjiStudyCards(points, { wordFilter: state.looklearnFocusHighlight ? looklearnWordIsMain : null });
     if (!state.looklearnQueue.length) {
       return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteLookLearn", { known: state.looklearnKnown.length, total: allCards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="looklearn-reset">${t("resetRound")}</button>${state.looklearnHistory.length ? `<button class="button button-quiet" data-action="looklearn-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
@@ -2096,7 +2150,7 @@ function renderLookLearn() {
       ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.looklearnRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
       : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.looklearnRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
     return `${lessonSelector}
-      <section class="practice-wrap"><div class="practice-topline">
+      ${renderResumeBanner()}<section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${allCards.length - known}</i>${t("notKnownBadge")}</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${allCards.length}" aria-valuenow="${known}" aria-label="${t("kanjiProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
@@ -2158,6 +2212,7 @@ function renderKanji() {
   if (state.kanjiStudyMode) {
     const points = kanjiPoints();
     syncKanjiDeck(points);
+    maybeOfferResume("kanji", state.kanjiDeckSignature, state.kanjiQueue, (id) => id);
     const allCards = kanjiStudyCards(points);
     if (!state.kanjiQueue.length) {
       return `${lessonSelector}<section class="practice-complete"><span aria-hidden="true">✓</span><h2>${t("roundComplete")}</h2><p>${t("roundCompleteKanji", { known: state.kanjiKnown.length, total: allCards.length })}</p><div class="practice-complete-actions"><button class="button button-primary" data-action="kanji-reset">${t("resetRound")}</button>${state.kanjiHistory.length ? `<button class="button button-quiet" data-action="kanji-undo">${t("undoLastCard")}</button>` : ""}</div></section>`;
@@ -2180,7 +2235,7 @@ function renderKanji() {
       ? `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vocabFace")}</span><strong>${wordFront}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}${card.meaning ? ` · ${card.meaning}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`
       : `<span class="flashcard-face flashcard-back-face" aria-hidden="${!state.kanjiRevealed}"><span class="flashcard-label">${t("vietFace")}</span><strong lang="vi">${escapeHtml(card.meaning || card.hanViet)}</strong>${readingOnBack && card.reading ? `<small class="flashcard-back-reading" lang="ja">${escapeHtml(card.reading)}</small>` : ""}<small>${escapeHtml(`${t("lessonWord")} ${card.lessonNumber}${card.hanViet ? ` · ${card.hanViet}` : ""}`)}</small><span class="card-watermark" aria-hidden="true">${escapeHtml(watermark)}</span></span>`;
     return `${lessonSelector}
-      <section class="practice-wrap"><div class="practice-topline">
+      ${renderResumeBanner()}<section class="practice-wrap"><div class="practice-topline">
         <span class="practice-badge practice-badge-learning"><i>${allCards.length - known}</i>${t("notKnownBadge")}</span>
         <div class="practice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${allCards.length}" aria-valuenow="${known}" aria-label="${t("kanjiProgress")}"><span class="practice-progress-fill" style="width:${progressPercent}%"></span></div>
         <span class="practice-badge practice-badge-known"><i>${known}</i>${t("knownBadge")}</span>
@@ -4289,6 +4344,7 @@ function commitPracticeResult(result) {
       showToast(t("studyTimeSaveFail"), "error");
     });
   }
+  writeResumePosition("practice", state.practiceDeckSignature, state.practiceQueue[0] || "");
   render();
   const nextCard = document.querySelector("#flashcard");
   if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
@@ -4357,6 +4413,7 @@ function commitGrammarResult(result) {
     markKnownProgress("grammar", cardKey, false);
   }
   state.grammarRevealed = false;
+  writeResumePosition("grammar", state.grammarDeckSignature, state.grammarQueue[0] || "");
   render();
   const nextCard = document.querySelector("#grammar-flashcard");
   if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
@@ -4427,6 +4484,7 @@ function commitKanjiResult(result) {
     markKnownProgress("kanji", cardKey, false);
   }
   state.kanjiRevealed = false;
+  writeResumePosition("kanji", state.kanjiDeckSignature, state.kanjiQueue[0] || "");
   render();
   const nextCard = document.querySelector("#kanji-flashcard");
   if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
@@ -4483,6 +4541,7 @@ function commitLookLearnResult(result) {
     markKnownProgress("looklearn", cardKey, false);
   }
   state.looklearnRevealed = false;
+  writeResumePosition("looklearn", state.looklearnDeckSignature, state.looklearnQueue[0] || "");
   render();
   const nextCard = document.querySelector("#looklearn-flashcard");
   if (nextCard) nextCard.classList.add(known ? "enter-from-left" : "enter-from-right");
@@ -4951,6 +5010,7 @@ document.addEventListener("click", async (event) => {
       break;
     }
     case "practice-reset": {
+      clearResumePosition("practice");
       const cards = practiceFlashcards();
       syncPracticeDeck(cards);
       if (state.practiceKnown.length && !window.confirm(t("resetKnownConfirm", { count: state.practiceKnown.length }))) break;
@@ -5007,6 +5067,7 @@ document.addEventListener("click", async (event) => {
       break;
     }
     case "grammar-reset": {
+      clearResumePosition("grammar");
       const points = grammarPoints();
       syncGrammarDeck(points);
       if (state.grammarKnown.length && !window.confirm(t("resetKnownGrammarConfirm", { count: state.grammarKnown.length }))) break;
@@ -5094,6 +5155,7 @@ document.addEventListener("click", async (event) => {
       break;
     }
     case "kanji-reset": {
+      clearResumePosition("kanji");
       const kanjiEntries = kanjiPoints();
       syncKanjiDeck(kanjiEntries);
       const kanjiCards = kanjiStudyCards(kanjiEntries);
@@ -5112,6 +5174,23 @@ document.addEventListener("click", async (event) => {
       document.querySelector("[data-kanji-json-file]")?.click();
       break;
     // Look & Learn mirrors the kanji actions against its own deck/collection
+    case "resume-continue": {
+      const prompt = state.resumePrompt;
+      state.resumePrompt = null;
+      if (!prompt) break;
+      const queues = { practice: state.practiceQueue, grammar: state.grammarQueue, kanji: state.kanjiQueue, looklearn: state.looklearnQueue };
+      const queue = queues[prompt.page];
+      const index = queue ? queue.indexOf(prompt.cardId) : -1;
+      if (index > 0) queue.unshift(...queue.splice(index, 1));
+      render();
+      break;
+    }
+    case "resume-dismiss":
+      // Start over: forget the saved position for this page
+      if (state.resumePrompt) clearResumePosition(state.resumePrompt.page);
+      state.resumePrompt = null;
+      render();
+      break;
     case "set-kanji-mode": {
       const mode = target.dataset.mode === "looklearn" ? "looklearn" : "standard";
       if (mode === state.kanjiMode) break;
@@ -5178,6 +5257,7 @@ document.addEventListener("click", async (event) => {
       break;
     }
     case "looklearn-reset": {
+      clearResumePosition("looklearn");
       const looklearnEntries = looklearnPoints();
       syncLookLearnDeck(looklearnEntries);
       const looklearnCards = kanjiStudyCards(looklearnEntries, { wordFilter: state.looklearnFocusHighlight ? looklearnWordIsMain : null });
