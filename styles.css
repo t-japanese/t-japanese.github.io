@@ -327,9 +327,10 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard-swipe-known { left: 7%; color: var(--accent); transform: rotate(-8deg); }
 .flashcard-swipe-not-known { right: 7%; color: #ff8a45; transform: rotate(8deg); }
 .flashcard.drag-right .flashcard-swipe-known, .flashcard.drag-left .flashcard-swipe-not-known { opacity: var(--swipe-progress, 0); }
-.practice-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
-.practice-review-actions, .practice-deck-actions { display: flex; align-items: center; gap: 10px; }
+.practice-controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; }
+.practice-review-actions, .practice-deck-actions, .practice-undo-actions { display: flex; align-items: center; gap: 10px; }
 .practice-review-actions { grid-column: 2; justify-content: center; }
+.practice-undo-actions { grid-column: 1; }
 .practice-deck-actions { grid-column: 3; justify-self: end; }
 .practice-review-button { min-width: 0; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface-2); color: var(--text); cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 700; transition: transform .16s ease, filter .16s ease; }
 .practice-review-button:hover { filter: brightness(1.12); transform: translateY(-2px); }
@@ -765,6 +766,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
   .practice-controls { grid-template-columns: 1fr; gap: 12px; }
   .practice-review-actions { grid-column: 1; width: 100%; }
   .practice-review-button { min-width: 0; flex: 1; }
+  .practice-undo-actions { grid-column: 1; justify-content: center; }
   .practice-deck-actions { grid-column: 1; justify-self: stretch; justify-content: center; }
   .dictionary-search-card { padding: 18px 14px; }
   .dictionary-search-card h1 { font-size: 27px; }

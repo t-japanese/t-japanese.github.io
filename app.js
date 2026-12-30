@@ -1778,8 +1778,9 @@ function renderPractice() {
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="practice-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="practice-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
-      </div><div class="practice-deck-actions">
+      </div></div><div class="practice-undo-actions">
         <button class="button button-quiet" data-action="practice-undo" ${state.practiceHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        </div><div class="practice-deck-actions">
         <button class="button button-quiet ${state.practiceShuffled ? "is-selected" : ""}" data-action="practice-shuffle" aria-pressed="${state.practiceShuffled}" ${remaining < 2 ? "disabled" : ""}><span aria-hidden="true">${state.practiceShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="practice-reset">${t("reset")}</button>
       </div></div>
@@ -1941,8 +1942,9 @@ function renderGrammar() {
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="grammar-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="grammar-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
-      </div><div class="practice-deck-actions">
+      </div></div><div class="practice-undo-actions">
         <button class="button button-quiet" data-action="grammar-undo" ${state.grammarHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        </div><div class="practice-deck-actions">
         <button class="button button-quiet ${state.grammarShuffled ? "is-selected" : ""}" data-action="grammar-shuffle" aria-pressed="${state.grammarShuffled}" ${state.grammarQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.grammarShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="grammar-reset">${t("reset")}</button>
         <button class="button button-quiet" data-action="grammar-exit-study">${t("exitStudy")}</button>
@@ -2113,8 +2115,9 @@ function renderLookLearn() {
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="looklearn-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="looklearn-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
-      </div><div class="practice-deck-actions">
+      </div></div><div class="practice-undo-actions">
         <button class="button button-quiet" data-action="looklearn-undo" ${state.looklearnHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        </div><div class="practice-deck-actions">
         <button class="button button-quiet ${state.looklearnShuffled ? "is-selected" : ""}" data-action="looklearn-shuffle" aria-pressed="${state.looklearnShuffled}" ${state.looklearnQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.looklearnShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="looklearn-reset">${t("reset")}</button>
         <button class="button button-quiet" data-action="looklearn-exit-study">${t("exitStudy")}</button>
@@ -2196,8 +2199,9 @@ function renderKanji() {
       <div class="practice-controls"><div class="practice-review-actions">
         <button class="practice-review-button practice-skip" data-action="kanji-skip" aria-label="${t("notKnown")}"><span aria-hidden="true">×</span><span class="review-text">${t("notKnown")}</span></button>
         <button class="practice-review-button practice-known" data-action="kanji-known" aria-label="${t("known")}"><span aria-hidden="true">✓</span><span class="review-text">${t("known")}</span></button>
-      </div><div class="practice-deck-actions">
+      </div></div><div class="practice-undo-actions">
         <button class="button button-quiet" data-action="kanji-undo" ${state.kanjiHistory.length ? "" : "disabled"} title="${t("undoLastTitle")}">${t("undoLast")}</button>
+        </div><div class="practice-deck-actions">
         <button class="button button-quiet ${state.kanjiShuffled ? "is-selected" : ""}" data-action="kanji-shuffle" aria-pressed="${state.kanjiShuffled}" ${state.kanjiQueue.length < 2 ? "disabled" : ""}><span aria-hidden="true">${state.kanjiShuffled ? "✓" : "⇄"}</span>${t("shuffle")}</button>
         <button class="button button-quiet" data-action="kanji-reset">${t("reset")}</button>
         <button class="button button-quiet" data-action="kanji-exit-study">${t("exitStudy")}</button>
