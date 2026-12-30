@@ -333,6 +333,10 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
 .flashcard-swipe-not-known { right: 7%; color: #ff8a45; transform: rotate(8deg); }
 .flashcard.drag-right .flashcard-swipe-known, .flashcard.drag-left .flashcard-swipe-not-known { opacity: var(--swipe-progress, 0); }
 .practice-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+@media (max-width: 900px) {
+  .practice-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .practice-undo-actions, .practice-deck-actions { margin: 0; }
+}
 .practice-review-actions, .practice-deck-actions, .practice-undo-actions { display: flex; align-items: center; gap: 10px; }
 .practice-undo-actions { grid-column: 1; justify-self: start; }
 .practice-review-actions { grid-column: 2; }
@@ -768,7 +772,7 @@ h2 { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.55px; }
   .flashcard { height: clamp(240px, 44vh, 380px); }
   .flashcard-face { padding: 26px 20px; }
   .flashcard-speak { top: 10px; left: 10px; width: 36px; height: 36px; font-size: 15px; }
-  .practice-controls { display: flex; flex-direction: column; gap: 12px; }
+  .practice-controls { flex-direction: column; gap: 12px; }
   .practice-review-actions { width: 100%; }
   .practice-review-button { min-width: 0; flex: 1; }
   .practice-undo-actions { justify-content: center; }
